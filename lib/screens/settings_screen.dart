@@ -111,6 +111,44 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   /// Fires one notification ~10 seconds from now and reports the real result.
+  Future<NotificationDiagnostics>? _diagFuture;
+
+  Widget _diagRow(String label, String value) => Padding(
+        padding: const EdgeInsets.symmetric(vertical: 3),
+        child: Row(
+          children: [
+            Expanded(
+              child: Text(label, style: GoogleFonts.cairo(fontSize: 12.5)),
+            ),
+            Text(value,
+                style: GoogleFonts.cairo(
+                    fontSize: 12.5, fontWeight: FontWeight.w600)),
+          ],
+        ),
+      );
+
+  Future<void> _testImmediate() async {
+    if (!await _ensureNotificationPermission()) return;
+    final ok = await NotificationService.instance.showImmediateTest();
+    if (ok) {
+      _showSnackBar('بعتناه — لو مش ظاهر، افتح «حالة الإشعارات على الجهاز»');
+    } else {
+      _showSnackBar(
+          'فشل الإشعار الفوري: ${NotificationService.instance.lastError ?? 'خطأ غير معروف'}');
+    }
+    if (mounted) {
+      setState(() => _diagFuture = NotificationService.instance.diagnose());
+    }
+  }
+
+  Future<void> _recreateChannel() async {
+    await NotificationService.instance.recreateChannel();
+    _showSnackBar('اتعملت قناة جديدة — جرّب «إشعار فوري»');
+    if (mounted) {
+      setState(() => _diagFuture = NotificationService.instance.diagnose());
+    }
+  }
+
   Future<void> _testNotification() async {
     if (!await _ensureNotificationPermission()) return;
     if (!await NotificationService.instance.canScheduleExact()) {
@@ -119,6 +157,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final ok = await NotificationService.instance.showTestNotification();
     if (ok) {
       _showSnackBar('هيوصل تنبيه تجريبي خلال ١٠ ثواني');
+      return;
+    }
+    final immediate = await NotificationService.instance.showImmediateTest();
+    if (immediate) {
+      _showSnackBar('المسار المجدول فشل، بس بعتنا إشعار فوري بدله');
     } else {
       _showSnackBar(
           'تعذر جدولة التنبيه: ${NotificationService.instance.lastError ?? 'خطأ غير معروف'}');
@@ -681,16 +724,103 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   ),
                 const Divider(height: 1),
                 ListTile(
-                  leading: Icon(Icons.notifications_active_outlined,
+                  leading: Icon(Icons.bolt_rounded,
                       color: theme.colorScheme.primary),
-                  title: Text('جرّب تنبيه دلوقتي',
+                  title: Text('إشعار فوري', style: GoogleFonts.cairo()),
+                  subtitle: Text(
+                    'بيختبر إذن الإشعارات والقناة على طول',
+                    style: GoogleFonts.cairo(fontSize: 12),
+                  ),
+                  trailing: const Icon(Icons.chevron_left),
+                  onTap: _testImmediate,
+                ),
+                const Divider(height: 1),
+                ListTile(
+                  leading: Icon(Icons.schedule_rounded,
+                      color: theme.colorScheme.primary),
+                  title: Text('إشعار بعد ١٠ ثواني',
                       style: GoogleFonts.cairo()),
                   subtitle: Text(
-                    'هيوصل تنبيه تجريبي بعد ١٠ ثواني للتأكد إن الإشعارات شغالة',
+                    'بيختبر مسار التنبيه المجدول (الألارم)',
                     style: GoogleFonts.cairo(fontSize: 12),
                   ),
                   trailing: const Icon(Icons.chevron_left),
                   onTap: _testNotification,
+                ),
+                const Divider(height: 1),
+                ListTile(
+                  leading: Icon(Icons.cleaning_services_rounded,
+                      color: theme.colorScheme.primary),
+                  title: Text('إعادة إنشاء قناة الإشعارات',
+                      style: GoogleFonts.cairo()),
+                  subtitle: Text(
+                    'لو القناة متقفلة من النظام، بنعمل واحدة جديدة بنفس الاسم',
+                    style: GoogleFonts.cairo(fontSize: 12),
+                  ),
+                  trailing: const Icon(Icons.chevron_left),
+                  onTap: _recreateChannel,
+                ),
+                const Divider(height: 1),
+                ExpansionTile(
+                  leading: Icon(Icons.fact_check_rounded,
+                      color: theme.colorScheme.primary),
+                  title: Text('حالة الإشعارات على الجهاز',
+                      style: GoogleFonts.cairo()),
+                  childrenPadding:
+                      const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                  onExpansionChanged: (open) {
+                    if (open) {
+                      setState(() => _diagFuture =
+                          NotificationService.instance.diagnose());
+                    }
+                  },
+                  children: [
+                    FutureBuilder<NotificationDiagnostics>(
+                      future: _diagFuture,
+                      builder: (context, snapshot) {
+                        final d = snapshot.data;
+                        if (d == null) {
+                          return const Padding(
+                            padding: EdgeInsets.all(12),
+                            child: Center(
+                                child: SizedBox(
+                                    width: 20,
+                                    height: 20,
+                                    child: CircularProgressIndicator(
+                                        strokeWidth: 2))),
+                          );
+                        }
+                        String yn(bool v) => v ? 'نعم' : 'لا';
+                        return Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            _diagRow('تهيئة الإشعارات', yn(d.initialized)),
+                            _diagRow('إذن الإشعارات (POST_NOTIFICATIONS)',
+                                yn(d.notificationsEnabled)),
+                            _diagRow('قناة الإشعارات موجودة',
+                                yn(d.channelExists)),
+                            _diagRow('القناة متقفلة',
+                                d.channelBlocked ? 'نعم' : 'لا'),
+                            _diagRow('أهمية القناة',
+                                d.channelImportance ?? 'غير معروفة'),
+                            _diagRow('التنبيهات الدقيقة مسموحة',
+                                yn(d.exactAllowed)),
+                            _diagRow('أيقونة احتياطية',
+                                d.usingFallbackIcon ? 'نعم' : 'لا'),
+                            if (d.lastError != null)
+                              _diagRow('آخر خطأ', d.lastError!),
+                            const SizedBox(height: 8),
+                            Text(
+                              'على أوبو (ColorOS) لازم كمان: الإعدادات ← التطبيقات ← أذكاري ← الإشعارات (اسمح بها) ← التشغيل التلقائي (اسمح)، '
+                              'والإعدادات ← البطارية ← تشغيل التطبيق في الخلفية بدون قيود.',
+                              style: GoogleFonts.cairo(
+                                  fontSize: 11.5, height: 1.6),
+                            ),
+                          ],
+                        );
+                      },
+                    ),
+                  ],
                 ),
               ],
             ),

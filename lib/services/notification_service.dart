@@ -7,6 +7,31 @@ import 'package:timezone/timezone.dart' as tz;
 /// exactly what happened instead of silently doing nothing.
 enum PermissionOutcome { granted, denied, unavailable, error }
 
+
+/// Everything the app can actually read about the notification path, so a
+/// failure is diagnosable on the device instead of guessed at.
+class NotificationDiagnostics {
+  final bool initialized;
+  final bool notificationsEnabled;
+  final bool exactAllowed;
+  final bool channelExists;
+  final bool channelBlocked;
+  final String? channelImportance;
+  final bool usingFallbackIcon;
+  final String? lastError;
+
+  const NotificationDiagnostics({
+    required this.initialized,
+    required this.notificationsEnabled,
+    required this.exactAllowed,
+    required this.channelExists,
+    required this.channelBlocked,
+    required this.channelImportance,
+    required this.usingFallbackIcon,
+    required this.lastError,
+  });
+}
+
 /// Wraps flutter_local_notifications for the two daily azkar reminders plus a
 /// test notification the user can fire on demand.
 class NotificationService {
@@ -173,6 +198,96 @@ class NotificationService {
     );
   }
 
+
+  /// Posts a notification right now. This asks only one question: can this
+  /// device show a notification from this app at all?
+  Future<bool> showImmediateTest() async {
+    if (!await init()) return false;
+    final details = _details();
+    try {
+      await _plugin.show(
+        testNotificationId,
+        'الإشعارات شغالة ✅',
+        'لو شفت الرسالة دي، إذن الإشعارات والقناة تمام.',
+        details,
+      );
+      return true;
+    } catch (e) {
+      lastError = 'show: $e';
+      return false;
+    }
+  }
+
+  /// Reads the real state of every notification switch we can query.
+  Future<NotificationDiagnostics> diagnose() async {
+    final ok = await init();
+    var enabled = false;
+    var exact = false;
+    var channelExists = false;
+    var channelBlocked = false;
+    String? importance;
+    try {
+      enabled = await _android?.areNotificationsEnabled() ?? false;
+      exact = await _android?.canScheduleExactNotifications() ?? false;
+      final channels = await _android?.getNotificationChannels();
+      if (channels != null) {
+        for (final c in channels) {
+          if (c.id == _channelId) {
+            channelExists = true;
+            importance = c.importance.name;
+            channelBlocked = c.importance == Importance.none;
+          }
+        }
+      }
+    } catch (e) {
+      lastError = 'diagnose: $e';
+    }
+    return NotificationDiagnostics(
+      initialized: ok,
+      notificationsEnabled: enabled,
+      exactAllowed: exact,
+      channelExists: channelExists,
+      channelBlocked: channelBlocked,
+      channelImportance: importance,
+      usingFallbackIcon: _usingFallbackIcon,
+      lastError: lastError,
+    );
+  }
+
+  /// Android caches the user's block per channel id, so the way out of a
+  /// blocked channel is a fresh id, not a new notification on the old one.
+  Future<void> recreateChannel() async {
+    if (!await init()) return;
+    try {
+      await _android?.deleteNotificationChannel(_channelId);
+      await _android?.createNotificationChannel(
+        const AndroidNotificationChannel(
+          _channelId,
+          _channelName,
+          description: _channelDescription,
+          importance: Importance.high,
+          playSound: true,
+        ),
+      );
+      lastError = null;
+    } catch (e) {
+      lastError = 'recreateChannel: $e';
+    }
+  }
+
+  NotificationDetails _details() => NotificationDetails(
+        android: AndroidNotificationDetails(
+          _channelId,
+          _channelName,
+          channelDescription: _channelDescription,
+          icon: _usingFallbackIcon ? null : _icon,
+          importance: Importance.high,
+          priority: Priority.high,
+          enableVibration: true,
+        ),
+        iOS: const DarwinNotificationDetails(),
+      );
+
   Future<void> cancelMorningReminder() async {
     await init();
     await _plugin.cancel(morningNotificationId);
@@ -206,18 +321,7 @@ class NotificationService {
     required String body,
     required bool repeatDaily,
   }) async {
-    final details = NotificationDetails(
-      android: AndroidNotificationDetails(
-        _channelId,
-        _channelName,
-        channelDescription: _channelDescription,
-        icon: _usingFallbackIcon ? null : _icon,
-        importance: Importance.high,
-        priority: Priority.high,
-        enableVibration: true,
-      ),
-      iOS: DarwinNotificationDetails(),
-    );
+    final details = _details();
 
     final exact = await canScheduleExact();
     final modes = <AndroidScheduleMode>[
