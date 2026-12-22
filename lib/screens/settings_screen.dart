@@ -184,11 +184,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
   String _themeColorLabel(AppThemeColor color) {
     switch (color) {
       case AppThemeColor.green:
-        return 'أخضر';
+        return L.t('colour.green');
       case AppThemeColor.blue:
-        return 'أزرق';
+        return L.t('colour.blue');
       case AppThemeColor.gold:
-        return 'ذهبي';
+        return L.t('colour.gold');
     }
   }
 
@@ -645,7 +645,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       Icon(Icons.format_size, color: theme.colorScheme.primary),
                       const SizedBox(width: 12),
                       Text(
-                        'حجم الخط',
+                        L.t('settings.fontSize'),
                         style: GoogleFonts.cairo(
                           fontSize: 16,
                           fontWeight: FontWeight.w600,
@@ -813,7 +813,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           color: theme.colorScheme.primary),
                       const SizedBox(width: 12),
                       Text(
-                        'محاذاة النص',
+                        L.t('settings.align'),
                         style: GoogleFonts.cairo(
                           fontSize: 16,
                           fontWeight: FontWeight.w600,
@@ -869,7 +869,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             child: SwitchListTile(
               secondary:
                   Icon(Icons.visibility_off, color: theme.colorScheme.primary),
-              title: Text('إخفاء الأذكار المكتملة', style: GoogleFonts.cairo()),
+              title: Text(L.t('settings.hideCompleted'), style: GoogleFonts.cairo()),
               subtitle: Text(
                 'إخفاء الذكر تلقائياً عند وصول العداد إلى صفر',
                 style: GoogleFonts.cairo(fontSize: 12),
