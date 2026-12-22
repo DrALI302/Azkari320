@@ -86,6 +86,19 @@ void main() {
     await render(tester, '02-prayer-azkar', const PrayerAzkarScreen());
   });
 
+  testWidgets('one azkar category, open', (tester) async {
+    await render(tester, '02b-azkar-category', const PrayerAzkarScreen());
+    // Open the first category, the way he would.
+    await tester.tap(find.text('أذكار الأذان').first);
+    for (var i = 0; i < 6; i++) {
+      await tester.pump(const Duration(milliseconds: 120));
+    }
+    await expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile('renders/02b-azkar-category.png'),
+    );
+  });
+
   testWidgets('approach times', (tester) async {
     await render(tester, '03-approach', const ApproachScreen());
   });
