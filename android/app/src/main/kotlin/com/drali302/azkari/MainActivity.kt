@@ -182,6 +182,9 @@ class MainActivity : FlutterActivity(), SensorEventListener {
                             }
                         }
                     }
+                    "timeZoneName" -> {
+                        result.success(java.util.TimeZone.getDefault().id)
+                    }
                     "installerSource" -> {
                         try {
                             val installer = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {

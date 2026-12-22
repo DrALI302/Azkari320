@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/data/latest_all.dart' as tz_data;
 import 'package:timezone/timezone.dart' as tz;
@@ -77,10 +78,24 @@ class NotificationService {
   /// used, so the diagnostics can say whether the OS refused alarmClock.
   String? lastScheduleMode;
 
+  /// Puts package:timezone on the device's own zone. Without this, tz.local
+  /// is UTC and every wall-clock conversion is a guess.
+  Future<void> ensureLocalTimeZone() async {
+    try {
+      tz_data.initializeTimeZones();
+      final name = await _powerChannel.invokeMethod<String>('timeZoneName');
+      if (name == null || name.isEmpty) return;
+      tz.setLocalLocation(tz.getLocation(name));
+    } catch (e) {
+      lastError = 'timezone: $e';
+    }
+  }
+
   Future<bool> init() async {
     if (_initialized) return true;
     try {
       tz_data.initializeTimeZones();
+      await ensureLocalTimeZone();
       await _plugin.initialize(
         const InitializationSettings(
           android: AndroidInitializationSettings(_icon),
@@ -534,11 +549,23 @@ class NotificationService {
   Future<void> cancelMorningReminder() async {
     await init();
     await _plugin.cancel(morningNotificationId);
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.remove('reminder_next_$morningNotificationId');
+    } catch (_) {
+      // Nothing to clear.
+    }
   }
 
   Future<void> cancelEveningReminder() async {
     await init();
     await _plugin.cancel(eveningNotificationId);
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.remove('reminder_next_$eveningNotificationId');
+    } catch (_) {
+      // Nothing to clear.
+    }
   }
 
   Future<bool> _schedule({
@@ -548,13 +575,23 @@ class NotificationService {
     required String body,
   }) async {
     if (!await init()) return false;
-    return _zonedSchedule(
+    final when = _nextInstanceOf(time);
+    final ok = await _zonedSchedule(
       id: id,
-      when: _nextInstanceOf(time),
+      when: when,
       title: title,
       body: body,
       repeatDaily: true,
     );
+    // Read-back value for the reminders screen: the exact local instant that
+    // was handed to the system, not a recomputation.
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString('reminder_next_$id', when.toIso8601String());
+    } catch (_) {
+      // The line falls back to the computed value.
+    }
+    return ok;
   }
 
   Future<bool> _zonedSchedule({
@@ -620,11 +657,18 @@ class NotificationService {
   /// the platform do the conversion instead. The schedule is rebuilt on every
   /// app launch, so a DST change corrects itself the next time the app opens.
   tz.TZDateTime _nextInstanceOf(TimeOfDay time) {
-    final now = DateTime.now();
-    var next = DateTime(now.year, now.month, now.day, time.hour, time.minute);
+    final now = tz.TZDateTime.now(tz.local);
+    var next = tz.TZDateTime(
+      tz.local,
+      now.year,
+      now.month,
+      now.day,
+      time.hour,
+      time.minute,
+    );
     if (!next.isAfter(now)) {
       next = next.add(const Duration(days: 1));
     }
-    return tz.TZDateTime.from(next.toUtc(), tz.UTC);
+    return next;
   }
 }

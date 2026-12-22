@@ -44,6 +44,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     super.initState();
     _settings = widget.settings;
     _loadWatchdogCheck();
+    _loadArmedNext();
   }
 
   /// When the WorkManager watchdog last ran, read straight from the shared
@@ -60,6 +61,37 @@ class _SettingsScreenState extends State<SettingsScreen> {
       });
     } catch (_) {
       // Leaving the line empty is better than a wrong time.
+    }
+  }
+
+  /// The instant the app handed to the system for the next reminder, read back
+  /// from what was stored when it was armed. This is the acceptance test: it
+  /// must show the exact time he picked, in local time.
+  DateTime? _armedNext;
+  int? _armedId;
+
+  Future<void> _loadArmedNext() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      DateTime? best;
+      int? bestId;
+      for (final id in [1001, 1002]) {
+        final raw = prefs.getString('reminder_next_$id');
+        if (raw == null) continue;
+        final at = DateTime.tryParse(raw);
+        if (at == null) continue;
+        if (best == null || at.isBefore(best)) {
+          best = at;
+          bestId = id;
+        }
+      }
+      if (!mounted) return;
+      setState(() {
+        _armedNext = best;
+        _armedId = bestId;
+      });
+    } catch (_) {
+      // Fall back to the computed value below.
     }
   }
 
@@ -89,6 +121,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   String _nextReminderLine() {
+    final armed = _armedNext;
+    if (armed != null) {
+      final now = DateTime.now();
+      final today = DateTime(now.year, now.month, now.day);
+      final day = DateTime(armed.year, armed.month, armed.day);
+      final label = day == today ? 'النهاردة' : 'بكرة';
+      final which = _armedId == 1001 ? 'الصباح' : 'المساء';
+      return 'التذكير الجاي: $label ${_clock(armed)} ($which)';
+    }
     final next = _nextReminder;
     if (next == null) return 'التذكير الجاي: مفيش، المفاتيح مقفولة';
     final now = DateTime.now();
@@ -112,6 +153,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
     setState(() => _settings = updated);
     await _storage.saveSettings(updated);
     widget.onSettingsChanged(updated);
+    await _loadArmedNext();
+    await _loadWatchdogCheck();
   }
 
   String _themeColorLabel(AppThemeColor color) {
