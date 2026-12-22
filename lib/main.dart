@@ -343,9 +343,11 @@ class _AzkariAppState extends State<AzkariApp> with WidgetsBindingObserver {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       navigatorKey: _navigatorKey,
+      // One arrangement for both languages: left to right, the way the English
+      // screen sat. He preferred that grid, so Arabic now flows the same way
+      // and only the words change - nothing mirrors when the language does.
       builder: (context, child) => Directionality(
-        textDirection:
-            _settings.language.rtl ? TextDirection.rtl : TextDirection.ltr,
+        textDirection: TextDirection.ltr,
         child: child ?? const SizedBox.shrink(),
       ),
       title: L.t('app.name'),

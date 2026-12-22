@@ -355,29 +355,37 @@ class _TileButton extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 6),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 5),
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: HomePalette.tile(context),
+            // The pill is drawn as wide as its words, but never wider than
+            // the tile: a longer label shrinks instead of being clipped, so
+            // every row keeps the same rhythm in either language.
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 2),
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 5),
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: HomePalette.tile(context),
+                  ),
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: HomePalette.ink(context), width: 1.6),
                 ),
-                borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: HomePalette.ink(context), width: 1.6),
-              ),
-              child: Text(
-                // One space between words, no leading or trailing space, so the
-                // pill always centres the same way.
-                tile.label.replaceAll(RegExp(r'\s+'), ' ').trim(),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                textAlign: TextAlign.center,
-                style: GoogleFonts.cairo(
-                  fontSize: 11,
-                  height: 1.15,
-                  color: HomePalette.ink(context),
-                  fontWeight: FontWeight.w600,
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    // One space between words, no leading or trailing space, so
+                    // the pill always centres the same way.
+                    tile.label.replaceAll(RegExp(r'\s+'), ' ').trim(),
+                    maxLines: 1,
+                    textAlign: TextAlign.center,
+                    style: GoogleFonts.cairo(
+                      fontSize: 11,
+                      height: 1.15,
+                      color: HomePalette.ink(context),
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
                 ),
               ),
             ),

@@ -435,7 +435,8 @@ class _PrayerDashboardScreenState extends State<PrayerDashboardScreen> {
           children: [
             Row(
               children: [
-                // الأذان عمود أول: في العربية يمين، وفي الإنجليزية يسار.
+                // الأذان عمود أول في اللغتين، والإقامة بعده: الترتيب واحد
+                // والكلمات وحدها تتغيّر.
                 header(L.t('prayer.adhan')),
                 Expanded(flex: 2, child: Container()),
                 header(L.t('prayer.iqama')),
