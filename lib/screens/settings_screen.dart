@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:file_selector/file_selector.dart' hide XFile;
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -37,9 +38,74 @@ class _SettingsScreenState extends State<SettingsScreen> {
   bool _isBackupBusy = false;
 
   @override
+  DateTime? _lastWatchdogCheck;
+
   void initState() {
     super.initState();
     _settings = widget.settings;
+    _loadWatchdogCheck();
+  }
+
+  /// When the WorkManager watchdog last ran, read straight from the shared
+  /// preferences the native worker writes. This is the proof that the second
+  /// path is alive, without a diagnostics table.
+  Future<void> _loadWatchdogCheck() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final ms = prefs.getInt('azkari_last_check');
+      if (!mounted) return;
+      setState(() {
+        _lastWatchdogCheck =
+            ms == null ? null : DateTime.fromMillisecondsSinceEpoch(ms);
+      });
+    } catch (_) {
+      // Leaving the line empty is better than a wrong time.
+    }
+  }
+
+  /// The next daily reminder that will actually fire, or null when both
+  /// switches are off.
+  DateTime? get _nextReminder {
+    final now = DateTime.now();
+    DateTime? best;
+    void consider(bool enabled, int hour, int minute) {
+      if (!enabled) return;
+      var at = DateTime(now.year, now.month, now.day, hour, minute);
+      if (!at.isAfter(now)) at = at.add(const Duration(days: 1));
+      if (best == null || at.isBefore(best!)) best = at;
+    }
+
+    consider(_settings.morningReminderEnabled, _settings.morningReminderHour,
+        _settings.morningReminderMinute);
+    consider(_settings.eveningReminderEnabled, _settings.eveningReminderHour,
+        _settings.eveningReminderMinute);
+    return best;
+  }
+
+  String _clock(DateTime at) {
+    final hour12 = at.hour % 12 == 0 ? 12 : at.hour % 12;
+    final suffix = at.hour < 12 ? 'ص' : 'م';
+    return '$hour12:${at.minute.toString().padLeft(2, '0')} $suffix';
+  }
+
+  String _nextReminderLine() {
+    final next = _nextReminder;
+    if (next == null) return 'التذكير الجاي: مفيش، المفاتيح مقفولة';
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final day = DateTime(next.year, next.month, next.day);
+    final label = day == today ? 'النهاردة' : 'بكرة';
+    return 'التذكير الجاي: $label ${_clock(next)}';
+  }
+
+  String _lastCheckLine() {
+    final at = _lastWatchdogCheck;
+    if (at == null) return 'آخر فحص: لسه ما حصلش';
+    final now = DateTime.now();
+    final sameDay = at.year == now.year && at.month == now.month && at.day == now.day;
+    return sameDay
+        ? 'آخر فحص: ${_clock(at)}'
+        : 'آخر فحص: ${at.day}/${at.month} ${_clock(at)}';
   }
 
   Future<void> _updateSettings(AppSettings updated) async {
@@ -798,6 +864,30 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       child: Text(_formatTime(_settings.eveningReminderTime)),
                     ),
                   ),
+                const Divider(height: 1),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        _lastCheckLine(),
+                        style: GoogleFonts.cairo(
+                          fontSize: 12,
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        _nextReminderLine(),
+                        style: GoogleFonts.cairo(
+                          fontSize: 12,
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
                 const Divider(height: 1),
                 ListTile(
                   leading: Icon(Icons.schedule_rounded,

@@ -33,6 +33,13 @@ class ReminderWorker(context: Context, params: WorkerParameters) : Worker(contex
 
     override fun doWork(): Result {
         try {
+            // The timestamp is the proof that the watchdog is really running,
+            // shown quietly on the reminders screen.
+            applicationContext
+                .getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                .edit()
+                .putLong("flutter.azkari_last_check", System.currentTimeMillis())
+                .apply()
             checkAndPost(applicationContext)
         } catch (_: Exception) {
             // Never crash the worker; the next run tries again.
