@@ -55,7 +55,7 @@ class MoreScreen extends StatelessWidget {
           const SizedBox(height: 12),
           _MoreRow(
             title: 'قيام الليل',
-            icon: Icons.dark_mode_outlined,
+            icon: Icons.nightlight_round,
             onTap: () => Navigator.push<void>(
               context,
               MaterialPageRoute(
@@ -95,7 +95,7 @@ class MoreScreen extends StatelessWidget {
           const SizedBox(height: 12),
           _MoreRow(
             title: 'إعدادات رمضان',
-            icon: Icons.nightlight_round,
+            icon: Icons.lightbulb_outline,
             onTap: () => Navigator.push<void>(
               context,
               MaterialPageRoute(builder: (_) => const RamadanScreen()),
@@ -113,7 +113,7 @@ class MoreScreen extends StatelessWidget {
           const SizedBox(height: 12),
           _MoreRow(
             title: 'صيام التطوع',
-            icon: Icons.nightlight_outlined,
+            icon: Icons.no_food,
             onTap: () => Navigator.push<void>(
               context,
               MaterialPageRoute(builder: (_) => const FastingScreen()),
