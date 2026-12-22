@@ -86,6 +86,37 @@ void main() {
     expect(back.salawatSoundEnabled, isTrue);
   });
 
+  test('every field survives toJson and fromJson', () {
+    // The second half of the same bug: fromJson read the reminder fields out of
+    // the map and never passed them to the constructor either, so a switch that
+    // did move came back off after a restart.
+    final all = const AppSettings().copyWith(
+      fontSize: 21,
+      fontWeight: FontWeight.w600,
+      textAlign: TextAlign.left,
+      hideCompleted: false,
+      isDark: false,
+      themeColor: AppThemeColor.blue,
+      morningReminderEnabled: true,
+      morningReminderHour: 4,
+      morningReminderMinute: 55,
+      morningSoundEnabled: false,
+      eveningReminderEnabled: true,
+      eveningReminderHour: 19,
+      eveningReminderMinute: 5,
+      eveningSoundEnabled: false,
+      salawatReminderEnabled: true,
+      salawatReminderHour: 22,
+      salawatReminderMinute: 40,
+      salawatTarget: 1000,
+      salawatSoundEnabled: false,
+      vibrationLevel: 0,
+      dailyResetEnabled: false,
+    );
+
+    expect(AppSettings.fromJson(all.toJson()).toJson(), all.toJson());
+  });
+
   test('copyWith leaves untouched fields alone', () {
     const before = AppSettings(
       salawatReminderEnabled: true,

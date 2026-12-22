@@ -154,6 +154,16 @@ class AppSettings {
           (json['eveningReminderHour'] as num?)?.toInt() ?? 17,
       eveningReminderMinute:
           (json['eveningReminderMinute'] as num?)?.toInt() ?? 0,
+      morningSoundEnabled: json['morningSoundEnabled'] as bool? ?? true,
+      eveningSoundEnabled: json['eveningSoundEnabled'] as bool? ?? true,
+      salawatSoundEnabled: json['salawatSoundEnabled'] as bool? ?? true,
+      salawatReminderEnabled:
+          json['salawatReminderEnabled'] as bool? ?? false,
+      salawatReminderHour:
+          (json['salawatReminderHour'] as num?)?.toInt() ?? 20,
+      salawatReminderMinute:
+          (json['salawatReminderMinute'] as num?)?.toInt() ?? 0,
+      salawatTarget: (json['salawatTarget'] as num?)?.toInt() ?? 100,
       vibrationLevel: (json['vibrationLevel'] as num?)?.toInt() ?? 1,
       dailyResetEnabled: json['dailyResetEnabled'] as bool? ?? true,
     );
