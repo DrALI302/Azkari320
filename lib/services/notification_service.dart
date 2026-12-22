@@ -50,6 +50,7 @@ class NotificationService {
   static const int morningNotificationId = 1001;
   static const int eveningNotificationId = 1002;
   static const int testNotificationId = 1003;
+  static const int backupTestNotificationId = 1004;
 
   /// A plain white drawable. Android rejects the adaptive launcher icon as a
   /// notification small icon, and when that happens nothing is ever shown.
@@ -156,6 +157,17 @@ class NotificationService {
       lastError = 'permission: $e';
       return PermissionOutcome.error;
     }
+  }
+
+  /// Asks for the battery-optimisation exemption, the one switch ColorOS keeps
+  /// closed by default and the one that decides whether alarms are delivered
+  /// while the app is not in the foreground.
+  Future<bool> ensureBatteryExemption() async {
+    final already = await batteryExempt();
+    if (already == true) return true;
+    await openBatterySettings();
+    final after = await batteryExempt();
+    return after ?? false;
   }
 
   /// Reads the real system state through the platform channel, so a plugin
@@ -316,13 +328,32 @@ class NotificationService {
       DateTime.now().add(const Duration(seconds: 10)).toUtc(),
       tz.UTC,
     );
-    return _zonedSchedule(
+    final ok = await _zonedSchedule(
       id: testNotificationId,
       when: when,
       title: 'التنبيهات شغالة ✅',
       body: 'دي تجربة من تطبيق أذكاري، التذكيرات اليومية هتوصل بنفس الشكل.',
       repeatDaily: false,
     );
+    // A second, independent alarm on a different path two minutes later. The
+    // plugin ties the alarm to the notification id, so this can only be a
+    // separate id - which is why it is armed for the test only, where a second
+    // notification is proof rather than a duplicate every day.
+    try {
+      await _plugin.zonedSchedule(
+        backupTestNotificationId,
+        'التنبيهات شغالة ✅ (المسار الاحتياطي)',
+        'وصلت من المسار الاحتياطي: التنبيه الأساسي اتأجل أو النظام منعه.',
+        when.add(const Duration(minutes: 2)),
+        _details(),
+        uiLocalNotificationDateInterpretation:
+            UILocalNotificationDateInterpretation.absoluteTime,
+        androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
+      );
+    } catch (e) {
+      lastError = 'backup: $e';
+    }
+    return ok;
   }
 
 

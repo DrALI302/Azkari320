@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'models/app_settings.dart';
 import 'screens/menu_screen.dart';
@@ -72,6 +73,22 @@ class _AzkariAppState extends State<AzkariApp> with WidgetsBindingObserver {
       _settingsLoaded = true;
     });
     unawaited(_syncReminders(settings));
+    unawaited(_askOnceForBatteryExemption());
+  }
+
+  /// One ask, on the first launch after install, for the switch ColorOS keeps
+  /// closed by default. After that the app does not nag.
+  Future<void> _askOnceForBatteryExemption() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      if (prefs.getBool('asked_battery_exemption') ?? false) return;
+      await prefs.setBool('asked_battery_exemption', true);
+      final notifications = NotificationService.instance;
+      if (await notifications.batteryExempt() == true) return;
+      await notifications.ensureBatteryExemption();
+    } catch (_) {
+      // Never block the app on a settings screen that may not exist.
+    }
   }
 
   /// Re-applies the saved reminder schedule on every app launch. This is a
@@ -85,6 +102,13 @@ class _AzkariAppState extends State<AzkariApp> with WidgetsBindingObserver {
     // only lists the app under Notifications after it has been asked.
     if (!await notifications.notificationsEnabled()) {
       await notifications.requestPermission();
+    }
+
+    // A reminder that never arrives because the system froze the app is worse
+    // than not having the switch, so ask for the exemption the first time a
+    // reminder is turned on.
+    if (settings.morningReminderEnabled || settings.eveningReminderEnabled) {
+      await notifications.ensureBatteryExemption();
     }
 
     if (settings.morningReminderEnabled) {

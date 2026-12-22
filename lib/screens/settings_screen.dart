@@ -799,18 +799,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   ),
                 const Divider(height: 1),
                 ListTile(
-                  leading: Icon(Icons.bolt_rounded,
-                      color: theme.colorScheme.primary),
-                  title: Text('إشعار فوري', style: GoogleFonts.cairo()),
-                  subtitle: Text(
-                    'بيختبر إذن الإشعارات والقناة على طول',
-                    style: GoogleFonts.cairo(fontSize: 12),
-                  ),
-                  trailing: const Icon(Icons.chevron_left),
-                  onTap: _testImmediate,
-                ),
-                const Divider(height: 1),
-                ListTile(
                   leading: Icon(Icons.schedule_rounded,
                       color: theme.colorScheme.primary),
                   title: Text('إشعار بعد ١٠ ثواني',
@@ -821,6 +809,37 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   ),
                   trailing: const Icon(Icons.chevron_left),
                   onTap: _testNotification,
+                ),
+                const Divider(height: 1),
+                ExpansionTile(
+                  leading: Icon(Icons.help_outline_rounded,
+                      color: theme.colorScheme.primary),
+                  title: Text('المشكلة مستمرة؟',
+                      style: GoogleFonts.cairo()),
+                  subtitle: Text(
+                    'الفحوصات التفصيلية وإعدادات النظام',
+                    style: GoogleFonts.cairo(fontSize: 12),
+                  ),
+                  childrenPadding:
+                      const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                  onExpansionChanged: (open) {
+                    if (open) {
+                      setState(() => _diagFuture =
+                          NotificationService.instance.diagnose());
+                    }
+                  },
+                  children: [
+                const Divider(height: 1),
+                ListTile(
+                  leading: Icon(Icons.bolt_rounded,
+                      color: theme.colorScheme.primary),
+                  title: Text('إشعار فوري', style: GoogleFonts.cairo()),
+                  subtitle: Text(
+                    'بيختبر إذن الإشعارات والقناة على طول',
+                    style: GoogleFonts.cairo(fontSize: 12),
+                  ),
+                  trailing: const Icon(Icons.chevron_left),
+                  onTap: _testImmediate,
                 ),
                 const Divider(height: 1),
                 ListTile(
@@ -861,21 +880,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   trailing: const Icon(Icons.chevron_left),
                   onTap: _recreateChannel,
                 ),
-                const Divider(height: 1),
-                ExpansionTile(
-                  leading: Icon(Icons.fact_check_rounded,
-                      color: theme.colorScheme.primary),
-                  title: Text('حالة الإشعارات على الجهاز',
-                      style: GoogleFonts.cairo()),
-                  childrenPadding:
-                      const EdgeInsets.fromLTRB(16, 0, 16, 12),
-                  onExpansionChanged: (open) {
-                    if (open) {
-                      setState(() => _diagFuture =
-                          NotificationService.instance.diagnose());
-                    }
-                  },
-                  children: [
                     FutureBuilder<NotificationDiagnostics>(
                       future: _diagFuture,
                       builder: (context, snapshot) {
@@ -895,6 +899,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         return Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
+                            Padding(
+                              padding: const EdgeInsets.only(top: 8, bottom: 4),
+                              child: Text('حالة الإشعارات على الجهاز',
+                                  style: GoogleFonts.cairo(
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.w700)),
+                            ),
                             _diagRow('تهيئة الإشعارات', yn(d.initialized)),
                             _diagRow('إذن الإشعارات (POST_NOTIFICATIONS)',
                                 yn(d.notificationsEnabled)),
