@@ -177,14 +177,12 @@ class _QiblaScreenState extends State<QiblaScreen> {
                               ),
                             ),
                           ),
-                          // Dial turns with the phone; the needle stays on the
-                          // qibla bearing, so both agree only when facing it.
+                          // The dial is fixed to the screen and the needle
+                          // shows the qibla relative to where the phone points:
+                          // at zero difference it points straight up.
+                          _Dial(scheme: scheme),
                           Transform.rotate(
-                            angle: ((heading ?? 0) * math.pi) / 180,
-                            child: _Dial(scheme: scheme),
-                          ),
-                          Transform.rotate(
-                            angle: (bearing * math.pi) / 180,
+                            angle: ((bearing - (heading ?? 0)) * math.pi) / 180,
                             child: Column(
                               mainAxisSize: MainAxisSize.min,
                               children: [
