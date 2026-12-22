@@ -20,10 +20,10 @@ import 'settings_screen.dart';
 /// The colours of the home grid: a warm gold ground, tiles a shade lighter,
 /// and one deep maroon for the borders, the icons and the labels.
 class HomePalette {
-  static const ground = [Color(0xFFB7A45E), Color(0xFFEFE3C2), Color(0xFFC9A24B)];
-  static const tile = [Color(0xFFF2DCA9), Color(0xFFE2C084)];
-  static const ink = Color(0xFF8A4B3A);
-  static const header = Color(0xFFC0614A);
+  static const ground = [Color(0xFFDCEDDC), Color(0xFFF6FBF6), Color(0xFFE3F0E3)];
+  static const tile = [Color(0xFFFFFFFF), Color(0xFFE8F5E9)];
+  static const ink = Color(0xFF1B5E20);
+  static const header = Color(0xFF1B5E20);
 }
 
 /// The home menu: a grid of labelled tiles, one per thing the app really does,
