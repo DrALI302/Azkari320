@@ -5,6 +5,7 @@ import '../models/app_settings.dart';
 import 'fasting_screen.dart';
 import 'ramadan_screen.dart';
 import 'special_reminder_screen.dart';
+import 'takbir_screen.dart';
 import 'home_screen.dart';
 
 const _terracotta = Color(0xFF1B5E20);
@@ -98,6 +99,15 @@ class MoreScreen extends StatelessWidget {
             onTap: () => Navigator.push<void>(
               context,
               MaterialPageRoute(builder: (_) => const RamadanScreen()),
+            ),
+          ),
+          const SizedBox(height: 12),
+          _MoreRow(
+            title: 'تكبيرات العيد والعشر من ذي الحجة',
+            icon: Icons.campaign_outlined,
+            onTap: () => Navigator.push<void>(
+              context,
+              MaterialPageRoute(builder: (_) => const TakbirScreen()),
             ),
           ),
           const SizedBox(height: 12),

@@ -1,0 +1,29 @@
+Takbir text — تكبيرات العيد والعشر من ذي الحجة
+==============================================
+
+The takbir shown on the takbir page is the wording reported from عبد الله بن
+مسعود رضي الله عنه:
+
+    اللهُ أكبرُ، اللهُ أكبرُ، لا إلهَ إلا اللهُ، واللهُ أكبرُ، اللهُ أكبرُ،
+    وللهِ الحمدُ
+
+Source and grade
+----------------
+الموسوعة الحديثية — الدرر السنية:
+https://dorar.net/h/tDtB5tU1
+Retrieved 2026-12-22.
+
+The entry reads: «عن ابنِ مسعودٍ رضي اللهُ عنهُ أنهُ كان يُكبِّرُ أيامَ
+التشريقِ: اللهُ أكبرُ اللهُ أكبرُ لا إلهَ إلا اللهُ واللهُ أكبرُ اللهُ أكبرُ
+وللهِ الحمدُ»، with «خلاصة حكم المحدث: إسناده صحيح»، «المحدث: الألباني»،
+«المصدر: إرواء الغليل»، «الصفحة أو الرقم: 3/125».
+
+What is and is not on the page
+------------------------------
+The page shows that text and that citation, and a counter. It carries no audio:
+there is no recording of the takbirat in this build, and none was invented or
+taken from an unlicensed source. If the owner supplies a recording, it goes into
+the personal source set the way his adhan recordings did.
+
+Nothing on the page was written from memory; the wording and the grade are the
+ones recorded at the source above.
