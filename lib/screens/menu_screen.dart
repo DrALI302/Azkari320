@@ -5,6 +5,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../models/app_settings.dart';
 import 'home_screen.dart';
+import 'mushaf_screen.dart';
 import 'prayer_dashboard_screen.dart';
 import 'salawat_screen.dart';
 import 'settings_screen.dart';
@@ -80,6 +81,11 @@ class MenuScreen extends StatelessWidget {
             onSettingsChanged: onSettingsChanged,
           ),
         ),
+      ),
+      _MenuTile(
+        label: 'المصحف',
+        icon: Icons.auto_stories_rounded,
+        onTap: () => _push(context, const MushafScreen()),
       ),
       _MenuTile(
         label: 'التسبيح',
