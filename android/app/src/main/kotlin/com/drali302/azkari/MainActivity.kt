@@ -186,6 +186,14 @@ class MainActivity : FlutterActivity(), SensorEventListener {
                         val id = resources.getIdentifier("adhan_omar", "raw", packageName)
                         result.success(id != 0)
                     }
+                    "personalAdhanKeys" -> {
+                        // Only the recordings actually compiled into this build,
+                        // so the picker never offers a name with no file behind it.
+                        val keys = listOf("islam", "qatami", "jazi", "omar")
+                        result.success(keys.filter {
+                            resources.getIdentifier("adhan_$it", "raw", packageName) != 0
+                        })
+                    }
                     "canUseFullScreenIntent" -> {
                         try {
                             if (Build.VERSION.SDK_INT >= 34) {

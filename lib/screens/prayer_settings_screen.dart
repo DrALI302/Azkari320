@@ -26,7 +26,7 @@ class _PrayerSettingsScreenState extends State<PrayerSettingsScreen> {
 
   @override
   bool? _fullScreenAllowed;
-  bool _personalAdhan = false;
+  List<String> _personalAdhanKeys = const [];
 
   void initState() {
     super.initState();
@@ -35,10 +35,43 @@ class _PrayerSettingsScreenState extends State<PrayerSettingsScreen> {
     _loadPersonalAdhan();
   }
 
+  /// The four recordings he supplied, in the order he named them, labelled with
+  /// the reciter's name. Only the ones compiled into this build are offered, so
+  /// a label can never point at a file that is not there.
+  static const Map<String, String> _reciters = {
+    'islam': 'إسلام صبحي',
+    'qatami': 'ناصر القطامي',
+    'jazi': 'محمد جازي',
+    'omar': 'عمر هشام',
+  };
+
   Future<void> _loadPersonalAdhan() async {
-    final has = await NotificationService.instance.hasPersonalAdhan();
+    final keys = await NotificationService.instance.personalAdhanKeys();
     if (!mounted) return;
-    setState(() => _personalAdhan = has);
+    setState(() => _personalAdhanKeys = keys);
+  }
+
+  List<DropdownMenuItem<String>> _soundItems(PrayerSettings s, PrayerKey key) {
+    return [
+      const DropdownMenuItem(value: 'cc0', child: Text('أذان (تسجيل ١)')),
+      const DropdownMenuItem(value: 'ccsa', child: Text('أذان (تسجيل ٢)')),
+      for (final k in _personalAdhanKeys)
+        if (_reciters.containsKey(k))
+          DropdownMenuItem(value: k, child: Text('أذان — ${_reciters[k]}')),
+      const DropdownMenuItem(value: 'default', child: Text('نغمة النظام')),
+      const DropdownMenuItem(value: 'silent', child: Text('صامت')),
+      if (s.customFileFor(key) != null)
+        const DropdownMenuItem(value: 'custom', child: Text('من موبايلك')),
+    ];
+  }
+
+  /// A saved choice that is no longer in the list (a recording dropped from a
+  /// build, a file he deleted) must not blow up the dropdown; it falls back to
+  /// the bundled clip, which is what the player falls back to as well.
+  String _soundValueFor(PrayerSettings s, PrayerKey key) {
+    final saved = s.soundFor(key);
+    final allowed = _soundItems(s, key).map((e) => e.value).toSet();
+    return allowed.contains(saved) ? saved : 'cc0';
   }
 
   Future<void> _loadFullScreenState() async {
@@ -407,33 +440,8 @@ class _PrayerSettingsScreenState extends State<PrayerSettingsScreen> {
                               Expanded(
                                 child: DropdownButton<String>(
                                   isExpanded: true,
-                                  value: s.soundFor(key),
-                                  items: [
-                                    const DropdownMenuItem(
-                                        value: 'cc0',
-                                        child: Text('أذان (تسجيل ١)')),
-                                    const DropdownMenuItem(
-                                        value: 'ccsa',
-                                        child: Text('أذان (تسجيل ٢)')),
-                                    if (_personalAdhan) ...[
-                                      const DropdownMenuItem(
-                                          value: 'omar',
-                                          child: Text('أذان — عمر هشام')),
-                                      const DropdownMenuItem(
-                                          value: 'islam',
-                                          child: Text('أذان — إسلام صبحي')),
-                                    ],
-                                    DropdownMenuItem(
-                                        value: 'default',
-                                        child: Text('نغمة النظام')),
-                                    DropdownMenuItem(
-                                        value: 'silent',
-                                        child: Text('صامت')),
-                                    if (s.customFileFor(key) != null)
-                                      const DropdownMenuItem(
-                                          value: 'custom',
-                                          child: Text('من موبايلك')),
-                                  ],
+                                  value: _soundValueFor(s, key),
+                                  items: _soundItems(s, key),
                                   onChanged: (v) {
                                     if (v == null) return;
                                     final map =

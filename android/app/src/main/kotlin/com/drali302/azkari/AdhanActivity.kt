@@ -29,6 +29,14 @@ class AdhanActivity : android.app.Activity() {
     private var phraseIndex = 0
     private val handler = android.os.Handler(android.os.Looper.getMainLooper())
 
+    /// The recordings he supplied, named on screen exactly as he named them.
+    private val reciters = mapOf(
+        "islam" to "إسلام صبحي",
+        "qatami" to "ناصر القطامي",
+        "jazi" to "محمد جازي",
+        "omar" to "عمر هشام",
+    )
+
     private val phrases = listOf(
         "الله أكبر",
         "الله أكبر",
@@ -85,6 +93,20 @@ class AdhanActivity : android.app.Activity() {
                 gravity = Gravity.CENTER
             }
         )
+
+        // Who is reciting, when it is one of his own recordings.
+        val reciter = if (customPath.isNotEmpty()) "من موبايلك" else reciters[sound]
+        if (reciter != null) {
+            root.addView(
+                TextView(this).apply {
+                    text = "بصوت $reciter"
+                    textSize = 16f
+                    setTextColor(0xFFD9E8DF.toInt())
+                    gravity = Gravity.CENTER
+                    setPadding(0, (padding / 2), 0, 0)
+                }
+            )
+        }
 
         val phrase = TextView(this).apply {
             text = phrases[0]
@@ -154,6 +176,8 @@ class AdhanActivity : android.app.Activity() {
                     "cc0", "custom" -> R.raw.adhan_cc0
                     "omar" -> resources.getIdentifier("adhan_omar", "raw", packageName)
                     "islam" -> resources.getIdentifier("adhan_islam", "raw", packageName)
+                    "qatami" -> resources.getIdentifier("adhan_qatami", "raw", packageName)
+                    "jazi" -> resources.getIdentifier("adhan_jazi", "raw", packageName)
                     else -> 0
                 }
                 // A missing personal recording falls back to the bundled clip

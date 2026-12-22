@@ -231,6 +231,19 @@ class NotificationService {
     }
   }
 
+  /// Which of the recordings he supplied are actually compiled into this build,
+  /// by key ('islam', 'qatami', 'jazi', 'omar'). A build without them answers
+  /// with an empty list, so a label can never point at a missing file.
+  Future<List<String>> personalAdhanKeys() async {
+    try {
+      final list =
+          await _powerChannel.invokeListMethod<String>('personalAdhanKeys');
+      return list ?? const <String>[];
+    } catch (_) {
+      return const <String>[];
+    }
+  }
+
   /// Whether the OS will let the full-screen adhan open at all. On Android 14+
   /// this is a restricted permission the user can withhold.
   Future<bool> canUseFullScreenIntent() async {
@@ -442,6 +455,8 @@ class NotificationService {
       'ccsa' => 'azkari_adhan_ccsa',
       'omar' => 'azkari_adhan_omar',
       'islam' => 'azkari_adhan_islam',
+      'qatami' => 'azkari_adhan_qatami',
+      'jazi' => 'azkari_adhan_jazi',
       _ => 'azkari_adhan_cc0',
     };
     // A file from the phone plays on the adhan screen; the notification itself
@@ -451,12 +466,16 @@ class NotificationService {
       'ccsa' => 'الأذان (تسجيل ٢)',
       'omar' => 'الأذان — عمر هشام',
       'islam' => 'الأذان — إسلام صبحي',
+      'qatami' => 'الأذان — ناصر القطامي',
+      'jazi' => 'الأذان — محمد جازي',
       _ => 'الأذان (تسجيل ١)',
     };
     final raw = switch (effective) {
       'ccsa' => 'adhan_ccsa',
       'omar' => 'adhan_omar',
       'islam' => 'adhan_islam',
+      'qatami' => 'adhan_qatami',
+      'jazi' => 'adhan_jazi',
       _ => 'adhan_cc0',
     };
 

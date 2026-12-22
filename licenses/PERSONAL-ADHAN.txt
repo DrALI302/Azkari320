@@ -1,22 +1,46 @@
 Adhan recordings supplied by the app's owner for his personal build
 ====================================================================
 
-These two files are NOT licensed for distribution and are NOT part of the
+These four files are NOT licensed for distribution and are NOT part of the
 store build.
 
-1. adhan_omar.ogg  (android/app/src/personal/res/raw/adhan_omar.ogg)
-   Recording: adhan recited by Omar Hisham Al Arabi.
+1. adhan_islam.ogg  (android/app/src/personal/res/raw/adhan_islam.ogg)
+   Reciter: إسلام صبحي (Islam Sobhi).
    Supplied by: the app's owner (Dr Ali), 2026-12-22, as an MP3 he provided.
    No source URL and no licence is claimed. This is his own copy, included at
    his instruction for the build he installs on his own phone.
+   Source file: «الأذان بصوت القارئ إسلام صبحي» (MP3, 160 kbps, 2:51).
+   Transcoded: mono Ogg Vorbis ~41 kbps, 0.85 MB, 2:51. Nothing else changed.
 
-2. adhan_islam.ogg (android/app/src/personal/res/raw/adhan_islam.ogg)
-   Recording: adhan recited by Islam Sobhi.
-   Supplied by: the app's owner (Dr Ali), 2026-12-22, as an MP3 he provided.
+2. adhan_qatami.ogg (android/app/src/personal/res/raw/adhan_qatami.ogg)
+   Reciter: ناصر القطامي (Nasser Al-Qatami).
+   Supplied by: the app's owner, 2026-12-22, as an MP3 he provided.
    No source URL and no licence is claimed.
+   Source file: adhan_qatami.mp3 (160 kbps, 2:15, with cover art).
+   Transcoded: mono Ogg Vorbis ~39 kbps, 0.63 MB, 2:15. Cover art dropped.
 
-Both were transcoded to mono Ogg Vorbis (~42 kbps) to keep the APK small;
-nothing else about them was changed.
+3. adhan_jazi.ogg   (android/app/src/personal/res/raw/adhan_jazi.ogg)
+   Reciter: محمد جازي (Mohammed Jazi).
+   Supplied by: the app's owner, 2026-12-22, as an MP3 he provided.
+   No source URL and no licence is claimed.
+   Source file: adhan_jazi.mp3 (160 kbps, 4:20, with cover art).
+   Transcoded: mono Ogg Vorbis ~33 kbps, 1.03 MB, 4:20. Cover art dropped.
+
+4. adhan_omar.ogg   (android/app/src/personal/res/raw/adhan_omar.ogg)
+   Reciter: عمر هشام (Omar Hisham Al Arabi).
+   Supplied by: the app's owner, 2026-12-22, as an MP3 he provided.
+   No source URL and no licence is claimed.
+   Source file: «The Adhan - Omar Hisham Al Arabi» (160 kbps, 3:00).
+   Transcoded: mono Ogg Vorbis ~43 kbps, 0.93 MB, 3:00. Nothing else changed.
+
+All four were transcoded to mono Ogg Vorbis to keep the APK small; nothing
+about the recitation itself was changed. Total: about 3.4 MB.
+
+Where they appear: the per-prayer sound list in the prayer settings screen
+(labelled «أذان — <reciter>»), and the full-screen adhan, which shows
+«بصوت <reciter>» under the prayer name. The list is built at runtime from the
+resources actually present in the APK, so a name can never be shown without its
+file.
 
 BUILD GUARD
 -----------
@@ -28,4 +52,5 @@ and the per-prayer list shows only the two CC-licensed recordings plus the
 «اختار أذان من موبايلك» picker.
 
 If a store build is ever produced from this repository, check the APK first:
-the resource table must NOT contain adhan_omar or adhan_islam.
+the resource table must NOT contain adhan_islam, adhan_qatami, adhan_jazi or
+adhan_omar.

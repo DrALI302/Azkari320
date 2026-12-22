@@ -80,7 +80,9 @@ class PrayerSettings {
   bool adhanFor(PrayerKey key) =>
       key != PrayerKey.sunrise && (adhanEnabled[key.name] ?? true);
 
-  /// Per-prayer sound: 'cc0', 'ccsa', 'default' or 'silent'. Default is the
+  /// Per-prayer sound: 'cc0', 'ccsa', 'default', 'silent', 'custom', or one of
+  /// his own recordings ('islam', 'qatami', 'jazi', 'omar') in the personal
+  /// build. Default is the
   /// CC0 recording, the one that carries no licence conditions.
   final Map<String, String> adhanSound;
 
