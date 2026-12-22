@@ -752,6 +752,29 @@ class NotificationService {
     }
   }
 
+  /// A reminder with its own short spoken line as the channel sound.
+  NotificationDetails _voiceDetails(
+    String channelId,
+    String channelName,
+    String clip,
+  ) =>
+      NotificationDetails(
+        android: AndroidNotificationDetails(
+          channelId,
+          channelName,
+          channelDescription: 'تنبيه بجملة قصيرة بصوت مسموع',
+          icon: _usingFallbackIcon ? null : _icon,
+          importance: Importance.max,
+          priority: Priority.max,
+          playSound: true,
+          sound: RawResourceAndroidNotificationSound(clip),
+          enableVibration: true,
+          category: AndroidNotificationCategory.reminder,
+          audioAttributesUsage: AudioAttributesUsage.notification,
+        ),
+        iOS: const DarwinNotificationDetails(),
+      );
+
   /// The same reminder, on a channel with no sound, for the per-reminder sound
   /// switch. A channel's sound cannot be changed after it is created, so the
   /// silent variant needs its own id.
@@ -852,7 +875,32 @@ class NotificationService {
     String? payload,
     bool sound = true,
   }) async {
-    final details = sound ? _details() : _silentDetails();
+    // Each reminder has its own voice clip and its own channel id: a channel's
+    // sound is fixed when it is created, so a clip can only arrive on a channel
+    // that has never existed before.
+    String? clip;
+    String? channelId;
+    String? channelName;
+    switch (id) {
+      case morningNotificationId:
+        clip = 'reminder_morning';
+        channelId = 'azkari_reminders_morning_v1';
+        channelName = 'تذكير أذكار الصباح';
+      case eveningNotificationId:
+        clip = 'reminder_evening';
+        channelId = 'azkari_reminders_evening_v1';
+        channelName = 'تذكير أذكار المساء';
+      case salawatNotificationId:
+        clip = 'reminder_salawat';
+        channelId = 'azkari_reminders_salawat_v1';
+        channelName = 'تذكير الصلاة على النبي';
+    }
+
+    final details = !sound
+        ? _silentDetails()
+        : (clip != null && channelId != null && channelName != null
+            ? _voiceDetails(channelId, channelName, clip)
+            : _details());
 
     // ColorOS (and MIUI) defer ordinary exact alarms, sometimes indefinitely.
     // setAlarmClock semantics - the same thing a clock app uses - are the ones
