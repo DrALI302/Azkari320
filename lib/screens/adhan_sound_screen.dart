@@ -4,6 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 import '../services/notification_service.dart';
 import '../theme/app_theme.dart';
 import '../services/prayer_service.dart';
+import '../l10n/app_strings.dart';
 
 
 /// What sound the adhan plays, how loud, and whether the screen opens with it.
@@ -33,11 +34,11 @@ class _AdhanSoundScreenState extends State<AdhanSoundScreen> {
   bool? _fullScreenAllowed;
   List<String> _personalAdhanKeys = const [];
 
-  static const Map<String, String> _reciters = {
-    'islam': 'إسلام صبحي',
-    'qatami': 'ناصر القطامي',
-    'jazi': 'محمد جازي',
-    'omar': 'عمر هشام',
+  static Map<String, String> get _reciters => {
+    'islam': L.pick('إسلام صبحي', "Islam Sobhi"),
+    'qatami': L.pick('ناصر القطامي', "Nasser Al-Qatami"),
+    'jazi': L.pick('محمد جازي', "Mohamed Jazi"),
+    'omar': L.pick('عمر هشام', "Omar Hisham"),
   };
 
   @override
@@ -98,15 +99,15 @@ class _AdhanSoundScreenState extends State<AdhanSoundScreen> {
 
   List<DropdownMenuItem<String>> _soundItems(PrayerSettings s, PrayerKey key) {
     return [
-      const DropdownMenuItem(value: 'cc0', child: Text('أذان (تسجيل ١)')),
-      const DropdownMenuItem(value: 'ccsa', child: Text('أذان (تسجيل ٢)')),
+      DropdownMenuItem(value: 'cc0', child: Text(L.pick('أذان (تسجيل ١)', "Adhan (recording 1)"))),
+      DropdownMenuItem(value: 'ccsa', child: Text(L.pick('أذان (تسجيل ٢)', "Adhan (recording 2)"))),
       for (final k in _personalAdhanKeys)
         if (_reciters.containsKey(k))
-          DropdownMenuItem(value: k, child: Text('أذان — ${_reciters[k]}')),
-      const DropdownMenuItem(value: 'default', child: Text('نغمة النظام')),
-      const DropdownMenuItem(value: 'silent', child: Text('صامت')),
+          DropdownMenuItem(value: k, child: Text(L.pick('أذان — ${_reciters[k]}', "Adhan — ${_reciters[k]}"))),
+      DropdownMenuItem(value: 'default', child: Text(L.pick('نغمة النظام', "System ringtone"))),
+      DropdownMenuItem(value: 'silent', child: Text(L.pick('صامت', "Silent"))),
       if (s.customFileFor(key) != null)
-        const DropdownMenuItem(value: 'custom', child: Text('من موبايلك')),
+        DropdownMenuItem(value: 'custom', child: Text(L.pick('من موبايلك', "From your phone"))),
     ];
   }
 
@@ -123,9 +124,9 @@ class _AdhanSoundScreenState extends State<AdhanSoundScreen> {
       appBar: AppBar(
         title: Text(
           switch (widget.section) {
-            AdhanSection.sound => 'اختيار صوت الأذان',
-            AdhanSection.volume => 'ضبط صوت الأذان',
-            AdhanSection.screen => 'ضبط شاشة الأذان',
+            AdhanSection.sound => L.pick('اختيار صوت الأذان', "Choosing the adhan sound"),
+            AdhanSection.volume => L.pick('ضبط صوت الأذان', "Adhan volume"),
+            AdhanSection.screen => L.pick('ضبط شاشة الأذان', "Adhan screen"),
           },
           style: GoogleFonts.cairo(fontWeight: FontWeight.w600, fontSize: 17),
         ),
@@ -143,13 +144,13 @@ class _AdhanSoundScreenState extends State<AdhanSoundScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        Text('اختيار صوت الأذان',
+                        Text(L.pick('اختيار صوت الأذان', "Choosing the adhan sound"),
                             style: GoogleFonts.cairo(
                                 fontSize: 15, fontWeight: FontWeight.w700)),
                         const SizedBox(height: 4),
                         Text(
-                          'لكل صلاة صوتها. التسجيلات المرخّصة موجودة دائماً، '
-                          'وتسجيلاتك الخاصة تظهر في البيلد الشخصي.',
+                          L.pick('لكل صلاة صوتها. التسجيلات المرخّصة موجودة دائماً، ', "Each prayer has its own sound. The licensed recordings are always there, ") +
+                          L.pick('وتسجيلاتك الخاصة تظهر في البيلد الشخصي.', "and your own recordings appear in the personal build."),
                           style: GoogleFonts.cairo(
                               fontSize: 11.5, height: 1.6, color: context.appPrimary),
                         ),
@@ -199,11 +200,11 @@ class _AdhanSoundScreenState extends State<AdhanSoundScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        Text('ضبط صوت الأذان',
+                        Text(L.pick('ضبط صوت الأذان', "Adhan volume"),
                             style: GoogleFonts.cairo(
                                 fontSize: 15, fontWeight: FontWeight.w700)),
                         Text(
-                          'مستوى صوت شاشة الأذان، منفصل عن صوت التنبيهات.',
+                          L.pick('مستوى صوت شاشة الأذان، منفصل عن صوت التنبيهات.', "The adhan screen volume, separate from the notification sound."),
                           style: GoogleFonts.cairo(
                               fontSize: 11.5, height: 1.6, color: context.appPrimary),
                         ),
@@ -226,11 +227,11 @@ class _AdhanSoundScreenState extends State<AdhanSoundScreen> {
                   child: Column(
                     children: [
                       SwitchListTile(
-                        title: Text('شاشة الأذان بملء الشاشة',
+                        title: Text(L.pick('شاشة الأذان بملء الشاشة', "Full-screen adhan"),
                             style: GoogleFonts.cairo(fontSize: 14.5)),
                         subtitle: Text(
-                          'بتفتح شاشة الأذان حتى لو التطبيق مقفول. لو النظام '
-                          'منعها، الإشعار بصوته بيوصل برضه.',
+                          L.pick('بتفتح شاشة الأذان حتى لو التطبيق مقفول. لو النظام ', "Opens the adhan screen even when the app is closed. If the system ") +
+                          L.pick('منعها، الإشعار بصوته بيوصل برضه.', "blocks it, the notification still arrives with its sound."),
                           style: GoogleFonts.cairo(
                               fontSize: 11.5, height: 1.5),
                         ),
@@ -239,15 +240,15 @@ class _AdhanSoundScreenState extends State<AdhanSoundScreen> {
                             _update(s.copyWith(adhanFullScreen: v)),
                       ),
                       ListTile(
-                        title: Text('فتح شاشة الأذان مسموح من النظام',
+                        title: Text(L.pick('فتح شاشة الأذان مسموح من النظام', "The system allows the adhan screen"),
                             style: GoogleFonts.cairo(fontSize: 13)),
                         subtitle: Text(
                           _fullScreenAllowed == null
-                              ? 'بنقرأ الحالة…'
+                              ? L.pick('بنقرأ الحالة…', "Reading the state…")
                               : (_fullScreenAllowed!
-                                  ? 'نعم — الشاشة هتفتح مع الأذان'
-                                  : 'لا — النظام مانع فتح الشاشة. الإشعار '
-                                      'بصوته هيوصل، بس الشاشة مش هتفتح.'),
+                                  ? L.pick('نعم — الشاشة هتفتح مع الأذان', "Yes — the screen will open with the adhan")
+                                  : L.pick('لا — النظام مانع فتح الشاشة. الإشعار ', "No — the system blocks it. The notification ") +
+                                      L.pick('بصوته هيوصل، بس الشاشة مش هتفتح.', "still arrives with its sound, but the screen will not open.")),
                           style: GoogleFonts.cairo(
                               fontSize: 11.5, height: 1.5),
                         ),
@@ -264,7 +265,7 @@ class _AdhanSoundScreenState extends State<AdhanSoundScreen> {
                                         () => _fullScreenAllowed = allowed);
                                   }
                                 },
-                                child: Text('اسمح',
+                                child: Text(L.pick('اسمح', "Allow"),
                                     style: GoogleFonts.cairo()),
                               )
                             : null,

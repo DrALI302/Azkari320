@@ -5,6 +5,7 @@ import '../services/storage_service.dart';
 import '../services/trash_service.dart';
 import '../widgets/confirm_dialog.dart';
 import '../widgets/empty_state.dart';
+import '../l10n/app_strings.dart';
 
 class RecycleBinScreen extends StatefulWidget {
   const RecycleBinScreen({super.key});
@@ -49,10 +50,10 @@ class _RecycleBinScreenState extends State<RecycleBinScreen>
 
   String _relativeTime(DateTime time) {
     final diff = DateTime.now().difference(time);
-    if (diff.inMinutes < 1) return 'الآن';
-    if (diff.inMinutes < 60) return 'منذ ${diff.inMinutes} دقيقة';
-    if (diff.inHours < 24) return 'منذ ${diff.inHours} ساعة';
-    return 'منذ ${diff.inDays} يوم';
+    if (diff.inMinutes < 1) return L.pick('الآن', "Just now");
+    if (diff.inMinutes < 60) return L.pick('منذ ${diff.inMinutes} دقيقة', "${diff.inMinutes} minutes ago");
+    if (diff.inHours < 24) return L.pick('منذ ${diff.inHours} ساعة', "${diff.inHours} hours ago");
+    return L.pick('منذ ${diff.inDays} يوم', "${diff.inDays} days ago");
   }
 
   Future<void> _restoreSection(TrashedSection entry) async {
@@ -62,7 +63,7 @@ class _RecycleBinScreenState extends State<RecycleBinScreen>
     await _load();
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('تمت استعادة "${section.name}"')),
+      SnackBar(content: Text(L.pick('تمت استعادة "${section.name}"', "Restored \"${section.name}\""))),
     );
   }
 
@@ -77,16 +78,16 @@ class _RecycleBinScreenState extends State<RecycleBinScreen>
     await _load();
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('تمت استعادة "${restored.zekr.title}"')),
+      SnackBar(content: Text(L.pick('تمت استعادة "${restored.zekr.title}"', "Restored \"${restored.zekr.title}\""))),
     );
   }
 
   Future<void> _deleteSectionForever(TrashedSection entry) async {
     final confirmed = await showConfirmDialog(
       context: context,
-      title: 'حذف نهائي',
-      message: 'سيتم حذف "${entry.section.name}" نهائياً ولا يمكن التراجع.',
-      confirmLabel: 'حذف نهائياً',
+      title: L.pick('حذف نهائي', "Delete for good"),
+      message: L.pick('سيتم حذف "${entry.section.name}" نهائياً ولا يمكن التراجع.', "\"${entry.section.name}\" will be deleted for good and this cannot be undone."),
+      confirmLabel: L.pick('حذف نهائياً', "Delete for good"),
     );
     if (confirmed != true) return;
     await _trash.permanentlyDeleteSection(entry.trashId);
@@ -96,9 +97,9 @@ class _RecycleBinScreenState extends State<RecycleBinScreen>
   Future<void> _deleteZekrForever(TrashedZekr entry) async {
     final confirmed = await showConfirmDialog(
       context: context,
-      title: 'حذف نهائي',
-      message: 'سيتم حذف "${entry.zekr.title}" نهائياً ولا يمكن التراجع.',
-      confirmLabel: 'حذف نهائياً',
+      title: L.pick('حذف نهائي', "Delete for good"),
+      message: L.pick('سيتم حذف "${entry.zekr.title}" نهائياً ولا يمكن التراجع.', "\"${entry.zekr.title}\" will be deleted for good and this cannot be undone."),
+      confirmLabel: L.pick('حذف نهائياً', "Delete for good"),
     );
     if (confirmed != true) return;
     await _trash.permanentlyDeleteZekr(entry.trashId);
@@ -109,9 +110,9 @@ class _RecycleBinScreenState extends State<RecycleBinScreen>
     if (_sections.isEmpty && _azkar.isEmpty) return;
     final confirmed = await showConfirmDialog(
       context: context,
-      title: 'إفراغ السلة',
-      message: 'سيتم حذف جميع العناصر في السلة نهائياً ولا يمكن التراجع.',
-      confirmLabel: 'إفراغ السلة',
+      title: L.pick('إفراغ السلة', "Empty the bin"),
+      message: L.pick('سيتم حذف جميع العناصر في السلة نهائياً ولا يمكن التراجع.', "Every item in the bin will be deleted for good and this cannot be undone."),
+      confirmLabel: L.pick('إفراغ السلة', "Empty the bin"),
     );
     if (confirmed != true) return;
     await _trash.emptyTrash();
@@ -122,17 +123,17 @@ class _RecycleBinScreenState extends State<RecycleBinScreen>
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('سلة المحذوفات'),
+        title: Text(L.pick('سلة المحذوفات', "Recycle bin")),
         bottom: TabBar(
           controller: _tabController,
           tabs: [
-            Tab(text: 'أقسام (${_sections.length})'),
-            Tab(text: 'أذكار (${_azkar.length})'),
+            Tab(text: L.pick('أقسام (${_sections.length})', "Sections (${_sections.length})")),
+            Tab(text: L.pick('أذكار (${_azkar.length})', "Azkar (${_azkar.length})")),
           ],
         ),
         actions: [
           IconButton(
-            tooltip: 'إفراغ السلة',
+            tooltip: L.pick('إفراغ السلة', "Empty the bin"),
             onPressed: _emptyTrash,
             icon: const Icon(Icons.delete_forever_outlined),
           ),
@@ -144,10 +145,10 @@ class _RecycleBinScreenState extends State<RecycleBinScreen>
               controller: _tabController,
               children: [
                 _sections.isEmpty
-                    ? const EmptyState(
+                    ? EmptyState(
                         icon: Icons.folder_delete_outlined,
-                        title: 'لا توجد أقسام محذوفة',
-                        subtitle: 'الأقسام المحذوفة تظهر هنا لمدة ٣٠ يوماً',
+                        title: L.pick('لا توجد أقسام محذوفة', "No deleted sections"),
+                        subtitle: L.pick('الأقسام المحذوفة تظهر هنا لمدة ٣٠ يوماً', "Deleted sections stay here for 30 days"),
                       )
                     : ListView.separated(
                         padding: const EdgeInsets.all(20),
@@ -158,17 +159,17 @@ class _RecycleBinScreenState extends State<RecycleBinScreen>
                           return _TrashCard(
                             title: entry.section.name,
                             subtitle:
-                                '${entry.section.azkar.length} ذكر • ${_relativeTime(entry.deletedAt)}',
+                                L.pick('${entry.section.azkar.length} ذكر • ${_relativeTime(entry.deletedAt)}', "${entry.section.azkar.length} entries • ${_relativeTime(entry.deletedAt)}"),
                             onRestore: () => _restoreSection(entry),
                             onDeleteForever: () => _deleteSectionForever(entry),
                           );
                         },
                       ),
                 _azkar.isEmpty
-                    ? const EmptyState(
+                    ? EmptyState(
                         icon: Icons.delete_outline,
-                        title: 'لا توجد أذكار محذوفة',
-                        subtitle: 'الأذكار المحذوفة تظهر هنا لمدة ٣٠ يوماً',
+                        title: L.pick('لا توجد أذكار محذوفة', "No deleted azkar"),
+                        subtitle: L.pick('الأذكار المحذوفة تظهر هنا لمدة ٣٠ يوماً', "Deleted azkar stay here for 30 days"),
                       )
                     : ListView.separated(
                         padding: const EdgeInsets.all(20),
@@ -179,7 +180,7 @@ class _RecycleBinScreenState extends State<RecycleBinScreen>
                           return _TrashCard(
                             title: entry.zekr.title,
                             subtitle:
-                                'من "${entry.sectionName}" • ${_relativeTime(entry.deletedAt)}',
+                                L.pick('من "${entry.sectionName}" • ${_relativeTime(entry.deletedAt)}', "From \"${entry.sectionName}\" • ${_relativeTime(entry.deletedAt)}"),
                             onRestore: () => _restoreZekr(entry),
                             onDeleteForever: () => _deleteZekrForever(entry),
                           );
@@ -236,7 +237,7 @@ class _TrashCard extends StatelessWidget {
                       side: BorderSide(color: theme.colorScheme.error),
                     ),
                     icon: const Icon(Icons.delete_forever_outlined, size: 18),
-                    label: const Text('حذف نهائي'),
+                    label: Text(L.pick('حذف نهائي', "Delete for good")),
                   ),
                 ),
                 const SizedBox(width: 10),
@@ -244,7 +245,7 @@ class _TrashCard extends StatelessWidget {
                   child: FilledButton.icon(
                     onPressed: onRestore,
                     icon: const Icon(Icons.restore_rounded, size: 18),
-                    label: const Text('استعادة'),
+                    label: Text(L.pick('استعادة', "Restore")),
                   ),
                 ),
               ],

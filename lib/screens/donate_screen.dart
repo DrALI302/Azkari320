@@ -23,25 +23,25 @@ class DonateScreen extends StatelessWidget {
     required this.onRate,
   });
 
-  static const _charities = <({String name, String note, String url})>[
+  static List<({String name, String note, String url})> get _charities => <({String name, String note, String url})>[
     (
-      name: 'مؤسسة مصر الخير',
-      note: 'أوجه تبرع متعددة: طعام، صحة، تعليم، وسكن',
+      name: L.pick('مؤسسة مصر الخير', "Misr El Kheir Foundation"),
+      note: L.pick('أوجه تبرع متعددة: طعام، صحة، تعليم، وسكن', "Many ways to give: food, health, education and housing"),
       url: 'https://mekeg.org/ar/donations/products',
     ),
     (
-      name: 'بنك الطعام المصري',
-      note: 'تأمين الغذاء ومكافحة الجوع',
+      name: L.pick('بنك الطعام المصري', "Egyptian Food Bank"),
+      note: L.pick('تأمين الغذاء ومكافحة الجوع', "Securing food and fighting hunger"),
       url: 'https://www.efb.eg/ar/donate-now',
     ),
     (
-      name: 'جمعية رسالة',
-      note: 'تبرع أونلاين وكفالة أسر',
+      name: L.pick('جمعية رسالة', "Resala"),
+      note: L.pick('تبرع أونلاين وكفالة أسر', "Give online and sponsor families"),
       url: 'https://resala.org/donations/',
     ),
     (
-      name: 'الهلال الأحمر المصري',
-      note: 'الإغاثة والرعاية الصحية',
+      name: L.pick('الهلال الأحمر المصري', "Egyptian Red Crescent"),
+      note: L.pick('الإغاثة والرعاية الصحية', "Relief and health care"),
       url: 'https://www.egyptianrc.org/ar/donation',
     ),
   ];
@@ -55,7 +55,7 @@ class DonateScreen extends StatelessWidget {
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
         ..showSnackBar(
-          const SnackBar(content: Text('مقدرتش أفتح الرابط، جرّب تاني')),
+          SnackBar(content: Text(L.pick('مقدرتش أفتح الرابط، جرّب تاني', "Could not open the link, try again"))),
         );
     }
   }
@@ -108,14 +108,14 @@ class DonateScreen extends StatelessWidget {
           const SizedBox(height: 10),
           _DonateRow(
             title: L.t('donate.share'),
-            note: 'أسهل دعم: وصّله لحد ممكن يستفيد بيه',
+            note: L.pick('أسهل دعم: وصّله لحد ممكن يستفيد بيه', "The easiest support: pass it on to someone who can use it"),
             icon: Icons.share_rounded,
             onTap: onShare,
           ),
           const SizedBox(height: 10),
           _DonateRow(
             title: L.t('donate.rate'),
-            note: 'تقييمك بيساعد غيرك يلاقيه',
+            note: L.pick('تقييمك بيساعد غيرك يلاقيه', "Your rating helps others find it"),
             icon: Icons.star_rounded,
             onTap: onRate,
           ),
@@ -128,8 +128,8 @@ class DonateScreen extends StatelessWidget {
               border: Border.all(color: context.appPrimary.withValues(alpha: 0.18)),
             ),
             child: Text(
-              'التطبيق مجاني وبلا إعلانات، ومش بيطلب منك فلوس في أي شاشة. '
-              'اللي بيدعمه بجد إنك تستخدمه وتشاركه وتدعي.',
+              L.pick('التطبيق مجاني وبلا إعلانات، ومش بيطلب منك فلوس في أي شاشة. ', "The app is free with no ads, and it never asks you for money on any screen. ") +
+              L.pick('اللي بيدعمه بجد إنك تستخدمه وتشاركه وتدعي.', "What really supports it is that you use it, share it and make dua."),
               style: GoogleFonts.cairo(
                 fontSize: 12.5,
                 height: 1.7,

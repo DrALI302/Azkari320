@@ -2,28 +2,29 @@ import 'package:flutter/material.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:url_launcher/url_launcher.dart';
+import '../l10n/app_strings.dart';
 
 class AboutScreen extends StatelessWidget {
   const AboutScreen({super.key});
 
-  static const _privacy = [
-    'يحفظ تطبيق أذكاري جميع بياناتك (الأقسام والأذكار والعدادات والإعدادات) على جهازك فقط.',
-    'لا يتطلب التطبيق إنشاء حساب، ولا يجمع أي بيانات شخصية، ولا يستخدم الإعلانات أو أدوات التتبع.',
-    'مواقيت الصلاة تُحسب داخل الجهاز من المدينة أو الإحداثيات التي تختارها، أو من موقعك الحالي (GPS) لو سمحت به، ولا يُرسل موقعك لأي جهة.',
-    'الإشعارات (تذكير الصباح والمساء) محلية بالكامل ويمكن إيقافها في أي وقت من الإعدادات.',
-    'النسخة الاحتياطية ملف JSON تنشئه أنت وتحتفظ به أو تشاركه بنفسك، ولا يتم رفعه تلقائياً إلى أي خادم.',
-    'يمكنك حذف جميع بياناتك في أي وقت بحذف التطبيق من جهازك.',
+  static List<String> get _privacy => [
+    L.pick('يحفظ تطبيق أذكاري جميع بياناتك (الأقسام والأذكار والعدادات والإعدادات) على جهازك فقط.', "Azkari keeps all of your data (sections, azkar, counters and settings) on your device only."),
+    L.pick('لا يتطلب التطبيق إنشاء حساب، ولا يجمع أي بيانات شخصية، ولا يستخدم الإعلانات أو أدوات التتبع.', "The app needs no account, collects no personal data, and uses no ads or tracking."),
+    L.pick('مواقيت الصلاة تُحسب داخل الجهاز من المدينة أو الإحداثيات التي تختارها، أو من موقعك الحالي (GPS) لو سمحت به، ولا يُرسل موقعك لأي جهة.', "Prayer times are calculated on the device from the city or coordinates you choose, or from your current location (GPS) if you allow it, and your location is never sent anywhere."),
+    L.pick('الإشعارات (تذكير الصباح والمساء) محلية بالكامل ويمكن إيقافها في أي وقت من الإعدادات.', "The notifications (the morning and evening reminders) are entirely local and can be switched off at any time from the settings."),
+    L.pick('النسخة الاحتياطية ملف JSON تنشئه أنت وتحتفظ به أو تشاركه بنفسك، ولا يتم رفعه تلقائياً إلى أي خادم.', "The backup is a JSON file you create and keep or share yourself; it is never uploaded to any server automatically."),
+    L.pick('يمكنك حذف جميع بياناتك في أي وقت بحذف التطبيق من جهازك.', "You can delete all of your data at any time by deleting the app from your device."),
   ];
 
-  static const _licences = [
-    'نص القرآن: مشروع تنزيل (Tanzil.net)، رخصة المشاع الإبداعي بنسبة المصنف 3.0، '
-        'منقول كما هو دون تغيير.',
-    'التفسير الميسر: مجمع الملك فهد لطباعة المصحف الشريف، عبر مجموعة '
-        'tafsir_api المفتوحة المصدر، مضمّن للقراءة بدون إنترنت.',
-    'تسجيل الأذان ١: Beautiful adhan.ogg للمؤلف Adam-synagda، رخصة CC0 1.0 '
-        '(ملكية عامة) — Wikimedia Commons.',
-    'تسجيل الأذان ٢: Azan.ogg للمؤلف Andrewler، رخصة CC BY-SA 4.0، '
-        'مستخدم دون تعديل — Wikimedia Commons.',
+  static List<String> get _licences => [
+    L.pick('نص القرآن: مشروع تنزيل (Tanzil.net)، رخصة المشاع الإبداعي بنسبة المصنف 3.0، ', "Quran text: the Tanzil project (Tanzil.net), Creative Commons Attribution 3.0, ") +
+        L.pick('منقول كما هو دون تغيير.', "reproduced unchanged."),
+    L.pick('التفسير الميسر: مجمع الملك فهد لطباعة المصحف الشريف، عبر مجموعة ', "The Muyassar tafsir: the King Fahd Complex for the Printing of the Holy Quran, via the open-source ") +
+        L.pick('tafsir_api المفتوحة المصدر، مضمّن للقراءة بدون إنترنت.', "tafsir_api collection, bundled for reading offline."),
+    L.pick('تسجيل الأذان ١: Beautiful adhan.ogg للمؤلف Adam-synagda، رخصة CC0 1.0 ', "Adhan recording 1: Beautiful adhan.ogg by Adam-synagda, CC0 1.0 ") +
+        L.pick('(ملكية عامة) — Wikimedia Commons.', "(public domain) — Wikimedia Commons."),
+    L.pick('تسجيل الأذان ٢: Azan.ogg للمؤلف Andrewler، رخصة CC BY-SA 4.0، ', "Adhan recording 2: Azan.ogg by Andrewler, CC BY-SA 4.0, ") +
+        L.pick('مستخدم دون تعديل — Wikimedia Commons.', "used unmodified — Wikimedia Commons."),
   ];
 
   static const String privacyPolicyUrl =
@@ -44,7 +45,7 @@ class AboutScreen extends StatelessWidget {
     final scheme = theme.colorScheme;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('عن التطبيق')),
+      appBar: AppBar(title: Text(L.pick('عن التطبيق', "About the app"))),
       body: ListView(
         padding: const EdgeInsets.all(20),
         children: [
@@ -62,7 +63,7 @@ class AboutScreen extends StatelessWidget {
           ),
           const SizedBox(height: 16),
           Center(
-            child: Text('أذكاري',
+            child: Text(L.pick('أذكاري', "Azkari"),
                 style: GoogleFonts.amiri(
                     fontSize: 32, fontWeight: FontWeight.bold)),
           ),
@@ -72,8 +73,8 @@ class AboutScreen extends StatelessWidget {
               builder: (context, snapshot) {
                 final info = snapshot.data;
                 final label = info == null
-                    ? 'الإصدار 1.0.0'
-                    : 'الإصدار ${info.version} (${info.buildNumber})';
+                    ? L.pick('الإصدار 1.0.0', "Version 1.0.0")
+                    : L.pick('الإصدار ${info.version} (${info.buildNumber})', "Version ${info.version} (${info.buildNumber})");
                 return Text(
                   label,
                   style: GoogleFonts.cairo(
@@ -87,7 +88,7 @@ class AboutScreen extends StatelessWidget {
             child: TextButton.icon(
               onPressed: _openPrivacyPolicy,
               icon: const Icon(Icons.privacy_tip_outlined, size: 18),
-              label: const Text('سياسة الخصوصية على الويب'),
+              label: Text(L.pick('سياسة الخصوصية على الويب', "The privacy policy on the web")),
             ),
           ),
           const SizedBox(height: 20),
@@ -95,10 +96,10 @@ class AboutScreen extends StatelessWidget {
             child: Padding(
               padding: const EdgeInsets.all(20),
               child: Text(
-                'تطبيق لأذكار الصباح والمساء وغيرها، مع عدادات للتكرار، '
-                'ومفضلة، وإحصائيات، وتسبيح وصلاة على النبي، ومواقيت الصلاة '
-                'والتاريخ الهجري، ونسخ احتياطي واستعادة. كل الأقسام والأذكار '
-                'قابلة للتعديل والترتيب كما تحب.',
+                L.pick('تطبيق لأذكار الصباح والمساء وغيرها، مع عدادات للتكرار، ', "An app for the morning and evening azkar and more, with repeat counters, ") +
+        L.pick('ومفضلة، وإحصائيات، وتسبيح وصلاة على النبي، ومواقيت الصلاة ', "favourites, statistics, tasbeeh and salawat, prayer times ") +
+        L.pick('والتاريخ الهجري، ونسخ احتياطي واستعادة. كل الأقسام والأذكار ', "and the hijri date, plus backup and restore. Every section and entry ") +
+        L.pick('قابلة للتعديل والترتيب كما تحب.', "can be edited and reordered however you like."),
                 style: GoogleFonts.cairo(fontSize: 14, height: 1.8),
               ),
             ),
@@ -114,7 +115,7 @@ class AboutScreen extends StatelessWidget {
                     children: [
                       Icon(Icons.privacy_tip_outlined, color: scheme.primary),
                       const SizedBox(width: 10),
-                      Text('سياسة الخصوصية',
+                      Text(L.pick('سياسة الخصوصية', "Privacy policy"),
                           style: GoogleFonts.cairo(
                               fontSize: 17, fontWeight: FontWeight.bold)),
                     ],
@@ -154,7 +155,7 @@ class AboutScreen extends StatelessWidget {
                     children: [
                       Icon(Icons.audio_file_rounded, color: scheme.primary),
                       const SizedBox(width: 10),
-                      Text('المصادر والتراخيص',
+                      Text(L.pick('المصادر والتراخيص', "Sources and licences"),
                           style: GoogleFonts.cairo(
                               fontSize: 17, fontWeight: FontWeight.bold)),
                     ],
