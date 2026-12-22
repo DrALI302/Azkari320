@@ -2,12 +2,17 @@ package com.drali302.azkari
 
 import android.app.NotificationManager
 import android.content.Intent
+import android.hardware.Sensor
+import android.hardware.SensorEvent
+import android.hardware.SensorEventListener
+import android.hardware.SensorManager
 import android.net.Uri
 import android.os.Build
 import android.os.PowerManager
 import android.provider.Settings
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
+import io.flutter.plugin.common.EventChannel
 import io.flutter.plugin.common.MethodChannel
 
 /**
@@ -16,11 +21,96 @@ import io.flutter.plugin.common.MethodChannel
  * whether the app is exempt from battery optimisation, and a way to open
  * that settings screen for the user.
  */
-class MainActivity : FlutterActivity() {
+class MainActivity : FlutterActivity(), SensorEventListener {
     private val channelName = "azkari/power"
+    private val compassChannelName = "azkari/compass"
+
+    private var compassSink: EventChannel.EventSink? = null
+    private var sensorManager: SensorManager? = null
+    private val gravity = FloatArray(3)
+    private val geomagnetic = FloatArray(3)
+    private var haveGravity = false
+    private var haveGeomagnetic = false
+
+    /**
+     * Compass heading. Android's own rotation matrix and getOrientation do the
+     * maths, so the heading is the same one a compass app on the device shows.
+     */
+    private fun startCompass() {
+        val manager = getSystemService(SENSOR_SERVICE) as SensorManager
+        sensorManager = manager
+        val rotation = manager.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR)
+        if (rotation != null) {
+            manager.registerListener(this, rotation, SensorManager.SENSOR_DELAY_UI)
+            return
+        }
+        manager.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)?.let {
+            manager.registerListener(this, it, SensorManager.SENSOR_DELAY_UI)
+        }
+        manager.getDefaultSensor(Sensor.TYPE_MAGNETIC_FIELD)?.let {
+            manager.registerListener(this, it, SensorManager.SENSOR_DELAY_UI)
+        }
+    }
+
+    private fun stopCompass() {
+        sensorManager?.unregisterListener(this)
+        sensorManager = null
+        haveGravity = false
+        haveGeomagnetic = false
+    }
+
+    override fun onSensorChanged(event: SensorEvent) {
+        when (event.sensor.type) {
+            Sensor.TYPE_ROTATION_VECTOR -> {
+                val r = FloatArray(9)
+                SensorManager.getRotationMatrixFromVector(r, event.values)
+                val o = FloatArray(3)
+                SensorManager.getOrientation(r, o)
+                var deg = Math.toDegrees(o[0].toDouble())
+                deg = (deg + 360.0) % 360.0
+                compassSink?.success(deg)
+            }
+            Sensor.TYPE_ACCELEROMETER -> {
+                System.arraycopy(event.values, 0, gravity, 0, 3)
+                haveGravity = true
+                emitFromGravityAndField()
+            }
+            Sensor.TYPE_MAGNETIC_FIELD -> {
+                System.arraycopy(event.values, 0, geomagnetic, 0, 3)
+                haveGeomagnetic = true
+                emitFromGravityAndField()
+            }
+        }
+    }
+
+    private fun emitFromGravityAndField() {
+        if (!haveGravity || !haveGeomagnetic) return
+        val r = FloatArray(9)
+        val i = FloatArray(9)
+        if (!SensorManager.getRotationMatrix(r, i, gravity, geomagnetic)) return
+        val o = FloatArray(3)
+        SensorManager.getOrientation(r, o)
+        var deg = Math.toDegrees(o[0].toDouble())
+        deg = (deg + 360.0) % 360.0
+        compassSink?.success(deg)
+    }
+
+    override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) {}
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        EventChannel(flutterEngine.dartExecutor.binaryMessenger, compassChannelName)
+            .setStreamHandler(object : EventChannel.StreamHandler {
+                override fun onListen(arguments: Any?, events: EventChannel.EventSink?) {
+                    compassSink = events
+                    startCompass()
+                }
+
+                override fun onCancel(arguments: Any?) {
+                    stopCompass()
+                    compassSink = null
+                }
+            })
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, channelName)
             .setMethodCallHandler { call, result ->
                 when (call.method) {

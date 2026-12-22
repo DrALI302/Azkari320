@@ -6,6 +6,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../models/app_settings.dart';
 import 'home_screen.dart';
 import 'mushaf_screen.dart';
+import 'qibla_screen.dart';
 import 'tasbeeh_hub_screen.dart';
 import 'prayer_dashboard_screen.dart';
 import 'salawat_screen.dart';
@@ -86,6 +87,11 @@ class MenuScreen extends StatelessWidget {
             onSettingsChanged: onSettingsChanged,
           ),
         ),
+      ),
+      _MenuTile(
+        label: 'اتجاه القبلة',
+        icon: Icons.explore_rounded,
+        onTap: () => _push(context, const QiblaScreen()),
       ),
       _MenuTile(
         label: 'المصحف',
