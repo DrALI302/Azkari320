@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../l10n/app_strings.dart';
 
 import '../models/app_settings.dart';
 import '../models/section.dart';
@@ -299,23 +300,23 @@ class _HomeScreenState extends State<HomeScreen> {
           : FloatingActionButton.extended(
               onPressed: _addSection,
               icon: const Icon(Icons.add),
-              label: const Text('قسم جديد'),
+              label: Text(L.t('azkar.newSection')),
             ),
       body: _isLoading
           ? const Center(child: CircularProgressIndicator())
           : _sections.isEmpty
               ? EmptyState(
                   icon: Icons.menu_book_outlined,
-                  title: 'لا توجد أقسام',
-                  subtitle: 'ابدأ بإضافة قسم جديد لتنظيم أذكارك',
-                  actionLabel: 'إضافة قسم',
+                  title: L.t('azkar.noSections'),
+                  subtitle: L.t('azkar.noSectionsNote'),
+                  actionLabel: L.t('azkar.addSection'),
                   onAction: _addSection,
                 )
               : sections.isEmpty
                   ? EmptyState(
                       icon: Icons.search_off_rounded,
-                      title: 'لا توجد نتائج',
-                      subtitle: 'جرّب كلمة بحث أخرى',
+                      title: L.t('azkar.noResults'),
+                      subtitle: L.t('azkar.noResultsNote'),
                     )
                   : RefreshIndicator(
                       onRefresh: _loadSections,

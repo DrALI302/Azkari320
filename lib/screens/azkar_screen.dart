@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../l10n/app_strings.dart';
 import '../widgets/azkar_notice.dart';
 import '../services/haptics.dart';
 
@@ -366,9 +367,9 @@ class _AzkarScreenState extends State<AzkarScreen> {
                 textAlign: TextAlign.right,
                 style: const TextStyle(color: Colors.white),
                 cursorColor: Colors.white,
-                decoration: const InputDecoration(
-                  hintText: 'بحث في الأذكار...',
-                  hintStyle: TextStyle(color: Colors.white70),
+                decoration: InputDecoration(
+                  hintText: L.t('azkar.search'),
+                  hintStyle: const TextStyle(color: Colors.white70),
                   border: InputBorder.none,
                 ),
               )
@@ -376,13 +377,13 @@ class _AzkarScreenState extends State<AzkarScreen> {
         actions: [
           if (!_isReorderMode)
             IconButton(
-              tooltip: _isSearching ? 'إغلاق البحث' : 'بحث',
+              tooltip: _isSearching ? L.t('azkar.closeSearch') : L.t('azkar.searchTooltip'),
               onPressed: _toggleSearch,
               icon: Icon(_isSearching ? Icons.close : Icons.search),
             ),
           if (!_isSearching && section.azkar.length > 1)
             IconButton(
-              tooltip: _isReorderMode ? 'إنهاء الترتيب' : 'ترتيب الأذكار',
+              tooltip: _isReorderMode ? L.t('azkar.done') : L.t('azkar.reorder'),
               onPressed: () {
                 if (_isReorderMode) {
                   _finishReorder();
@@ -396,7 +397,7 @@ class _AzkarScreenState extends State<AzkarScreen> {
             ),
           if (!_isSearching && section.azkar.isNotEmpty && !_isReorderMode)
             IconButton(
-              tooltip: 'إعادة تعيين العدادات',
+              tooltip: L.t('azkar.resetCounters'),
               onPressed: _resetAllCounters,
               icon: const Icon(Icons.refresh_rounded),
             ),
@@ -407,14 +408,14 @@ class _AzkarScreenState extends State<AzkarScreen> {
           : FloatingActionButton.extended(
               onPressed: _addZekr,
               icon: const Icon(Icons.add),
-              label: const Text('ذكر جديد'),
+              label: Text(L.t('azkar.newZekr')),
             ),
       body: section.azkar.isEmpty
           ? EmptyState(
               icon: Icons.auto_stories_outlined,
-              title: 'لا توجد أذكار',
-              subtitle: 'أضف أذكاراً لهذا القسم وابدأ الذكر',
-              actionLabel: 'إضافة ذكر',
+              title: L.t('azkar.noAzkar'),
+              subtitle: L.t('azkar.noAzkarNote'),
+              actionLabel: L.t('azkar.newZekr'),
               onAction: _addZekr,
             )
           : displayAzkar.isEmpty
@@ -439,12 +440,12 @@ class _AzkarScreenState extends State<AzkarScreen> {
                       const AzkarNotice(),
                       if (_isReorderMode)
                         MaterialBanner(
-                          content: const Text('اسحب الأذكار لإعادة ترتيبها'),
+                          content: Text(L.t('azkar.reorderHint')),
                           leading: const Icon(Icons.drag_handle),
                           actions: [
                             TextButton(
                               onPressed: _finishReorder,
-                              child: const Text('تم'),
+                              child: Text(L.t('azkar.done')),
                             ),
                           ],
                         ),
@@ -455,7 +456,7 @@ class _AzkarScreenState extends State<AzkarScreen> {
                             alignment: Alignment.centerRight,
                             child: Chip(
                               avatar: const Icon(Icons.visibility_off, size: 16),
-                              label: Text('$hiddenCount ذكر مخفي'),
+                              label: Text('$hiddenCount ${L.t('azkar.hidden')}'),
                             ),
                           ),
                         ),
