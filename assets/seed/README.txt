@@ -1,5 +1,10 @@
-To ship the app with YOUR azkar as the starting data for new users:
-1. In your app: Settings > Export backup, save the JSON file.
-2. Rename it to default_backup.json and put it in this folder.
-3. Rebuild the app. New installs will start with your sections/azkar.
-(Without that file, the built-in default azkar are used.)
+Starter data for new installs.
+
+default_backup.json in this folder is what a fresh install starts with
+(his own «أذكار الصباح» collection, 42 azkar).
+
+To replace it: export a backup from the app (Settings > تصدير نسخة احتياطية),
+rename the file to default_backup.json, drop it here, commit and push.
+The next CI build picks it up - no code change needed.
+
+Without this file the app falls back to the built-in default azkar.
