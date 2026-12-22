@@ -10,3 +10,4 @@ android/key.properties
 *.jks
 *.keystore
 ios/Pods/
+test/renders/

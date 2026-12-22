@@ -1,0 +1,112 @@
+import 'dart:io';
+
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'package:azkari5/models/app_settings.dart';
+import 'package:azkari5/screens/approach_screen.dart';
+import 'package:azkari5/screens/fasting_screen.dart';
+import 'package:azkari5/screens/menu_screen.dart';
+import 'package:azkari5/screens/more_screen.dart';
+import 'package:azkari5/screens/prayer_azkar_screen.dart';
+import 'package:azkari5/screens/settings_screen.dart';
+import 'package:azkari5/theme/app_theme.dart';
+
+/// Renders each screen to a PNG at phone size, so the layout can be looked at
+/// without installing the app. Run with:
+///
+///   flutter test --update-goldens test/renders_test.dart
+///
+/// The Arabic fonts are loaded from /tmp/fonts when they are there; without
+/// them the test still runs but the text renders in the fallback face.
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  setUpAll(() async {
+    GoogleFonts.config.allowRuntimeFetching = false;
+    SharedPreferences.setMockInitialValues({});
+    for (final entry in {
+      'Cairo': '/tmp/fonts/Cairo.ttf',
+      'Amiri': '/tmp/fonts/Amiri-Regular.ttf',
+      'MaterialIcons':
+          '/tmp/flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf',
+    }.entries) {
+      final file = File(entry.value);
+      if (!file.existsSync()) continue;
+      final bytes = await file.readAsBytes();
+      final loader = FontLoader(entry.key)
+        ..addFont(Future.value(ByteData.view(bytes.buffer)));
+      await loader.load();
+    }
+  });
+
+  Future<void> render(
+    WidgetTester tester,
+    String name,
+    Widget child, {
+    Size size = const Size(390, 844),
+    bool dark = false,
+  }) async {
+    tester.view.physicalSize = size * 3;
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: AppTheme.light(),
+        darkTheme: AppTheme.dark(),
+        themeMode: dark ? ThemeMode.dark : ThemeMode.light,
+        home: child,
+      ),
+    );
+    // Screens that load from storage need a few frames; pumpAndSettle would
+    // never finish while a progress indicator is spinning.
+    for (var i = 0; i < 6; i++) {
+      await tester.pump(const Duration(milliseconds: 120));
+    }
+    await expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile('renders/$name.png'),
+    );
+  }
+
+  testWidgets('home grid', (tester) async {
+    await render(
+      tester,
+      '01-home',
+      MenuScreen(settings: const AppSettings(), onSettingsChanged: (_) {}),
+    );
+  });
+
+  testWidgets('prayer azkar index', (tester) async {
+    await render(tester, '02-prayer-azkar', const PrayerAzkarScreen());
+  });
+
+  testWidgets('approach times', (tester) async {
+    await render(tester, '03-approach', const ApproachScreen());
+  });
+
+  testWidgets('settings root', (tester) async {
+    await render(
+      tester,
+      '04-settings',
+      SettingsScreen(settings: const AppSettings(), onSettingsChanged: (_) {}),
+    );
+  });
+
+  testWidgets('more', (tester) async {
+    await render(
+      tester,
+      '05-more',
+      MoreScreen(settings: const AppSettings(), onSettingsChanged: (_) {}),
+    );
+  });
+
+  testWidgets('fasting', (tester) async {
+    await render(tester, '06-fasting', const FastingScreen());
+  });
+}

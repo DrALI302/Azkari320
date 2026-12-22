@@ -83,11 +83,9 @@ class _ApproachScreenState extends State<ApproachScreen> {
           : ListView(
               padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
               children: [
-                Container(
-                  decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.7),
-                    borderRadius: BorderRadius.circular(18),
-                  ),
+                Material(
+                  color: Colors.white.withValues(alpha: 0.7),
+                  borderRadius: BorderRadius.circular(18),
                   child: Column(
                     children: [
                       SwitchListTile(

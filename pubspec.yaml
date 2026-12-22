@@ -69,7 +69,11 @@ flutter:
   # the material Icons class.
   uses-material-design: true
 
+  # The Arabic faces are bundled so the app never depends on a font download:
+  # google_fonts uses these files instead of reaching for the network, which
+  # also lets the widget tests render real Arabic instead of fallback boxes.
   assets:
+    - assets/google_fonts/
     - assets/seed/
     - assets/quran/
     - assets/tafsir/

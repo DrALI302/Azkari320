@@ -339,12 +339,12 @@ class _TileButton extends StatelessWidget {
               ),
               child: Text(
                 tile.label,
-                maxLines: 1,
+                maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 textAlign: TextAlign.center,
                 style: GoogleFonts.cairo(
-                  fontSize: 12,
-                  height: 1.1,
+                  fontSize: 11,
+                  height: 1.15,
                   color: HomePalette.ink,
                   fontWeight: FontWeight.w600,
                 ),
