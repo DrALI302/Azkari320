@@ -87,26 +87,7 @@ jobs:
         run: |
           env -u PERSONAL_ADHAN flutter build apk --release
       - name: Prove the artifact carries only the licensed audio
-        run: |
-          python3 - <<'EOF'
-          import zipfile
-          apk = 'build/app/outputs/flutter-apk/app-release.apk'
-          z = zipfile.ZipFile(apk)
-          names = z.namelist()
-          audio = sorted(n for n in names
-                         if n.startswith('res/raw/')
-                         and n.rsplit('.', 1)[-1] in ('ogg', 'mp3', 'wav', 'm4a'))
-          personal = [n for n in audio
-                      if any(k in n for k in ('adhan_islam', 'adhan_jazi',
-                                              'adhan_omar', 'adhan_qatami'))]
-          print('audio in the store APK:', audio)
-          assert not personal, 'his own recordings are in the store build: %s' % personal
-          assert 'res/raw/adhan_cc0.ogg' in audio, 'the CC0 adhan is missing'
-          assert 'res/raw/adhan_ccsa.ogg' in audio, 'the CC BY-SA adhan is missing'
-          manifest = z.read('AndroidManifest.xml')
-          assert b'internet' not in manifest.lower(), 'the INTERNET permission is still declared'
-          print('ok: %d licensed audio files, no personal recordings, no INTERNET' % len(audio))
-          EOF
+        run: python3 tools/verify_store_apk.py
       - uses: actions/upload-artifact@v4
         with:
           name: azkari-store-apk
