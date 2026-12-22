@@ -122,8 +122,16 @@ class NotificationService {
       final android = _android;
       if (android != null) {
         final granted = await android.requestNotificationsPermission();
+        // The plugin returns null when it cannot answer (it was never
+        // initialised, or the platform did not report a result). Treating that
+        // as "granted" is how the permission silently never got requested, so
+        // ask the system for the truth instead.
+        final enabled = await _readNotificationsEnabled();
+        if (enabled == true) return PermissionOutcome.granted;
         if (granted == false) return PermissionOutcome.denied;
-        return PermissionOutcome.granted;
+        return enabled == false
+            ? PermissionOutcome.denied
+            : PermissionOutcome.unavailable;
       }
       final ios = _ios;
       if (ios != null) {
@@ -137,6 +145,32 @@ class NotificationService {
     } catch (e) {
       lastError = 'permission: $e';
       return PermissionOutcome.error;
+    }
+  }
+
+  /// Reads the real system state through the platform channel, so a plugin
+  /// that answers null cannot be mistaken for a granted permission.
+  Future<bool?> _readNotificationsEnabled() async {
+    try {
+      return await _powerChannel.invokeMethod<bool>('areNotificationsEnabled');
+    } catch (e) {
+      lastError = 'channel: $e';
+      return null;
+    }
+  }
+
+  static const MethodChannel _powerChannel = MethodChannel('azkari/power');
+
+  /// Opens the app's own notification screen, where the master toggle lives on
+  /// skins that hide it from the permissions list.
+  Future<bool> openNotificationSettings() async {
+    try {
+      final ok = await _powerChannel
+          .invokeMethod<bool>('openNotificationSettings');
+      return ok ?? false;
+    } catch (e) {
+      lastError = 'settings: $e';
+      return false;
     }
   }
 

@@ -1,5 +1,6 @@
 package com.drali302.azkari
 
+import android.app.NotificationManager
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
@@ -40,6 +41,31 @@ class MainActivity : FlutterActivity() {
                             result.success(true)
                         } catch (e: Exception) {
                             // Some ROMs refuse the direct request; fall back to the app settings page.
+                            try {
+                                startActivity(
+                                    Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+                                        data = Uri.parse("package:$packageName")
+                                    }
+                                )
+                                result.success(true)
+                            } catch (e2: Exception) {
+                                result.error("unavailable", e2.message, null)
+                            }
+                        }
+                    }
+                    "areNotificationsEnabled" -> {
+                        val nm = getSystemService(NOTIFICATION_SERVICE) as NotificationManager
+                        result.success(nm.areNotificationsEnabled())
+                    }
+                    "openNotificationSettings" -> {
+                        try {
+                            startActivity(
+                                Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).apply {
+                                    putExtra(Settings.EXTRA_APP_PACKAGE, packageName)
+                                }
+                            )
+                            result.success(true)
+                        } catch (e: Exception) {
                             try {
                                 startActivity(
                                     Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {

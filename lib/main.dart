@@ -80,7 +80,10 @@ class _AzkariAppState extends State<AzkariApp> with WidgetsBindingObserver {
   Future<void> _syncReminders(AppSettings settings) async {
     final notifications = NotificationService.instance;
     await notifications.init();
-    if (settings.morningReminderEnabled || settings.eveningReminderEnabled) {
+    // Ask on launch, not only from behind a reminder toggle: Android 13+ will
+    // not deliver anything until POST_NOTIFICATIONS is granted, and the OS
+    // only lists the app under Notifications after it has been asked.
+    if (!await notifications.notificationsEnabled()) {
       await notifications.requestPermission();
     }
 
