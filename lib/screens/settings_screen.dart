@@ -59,10 +59,28 @@ class _SettingsScreenState extends State<SettingsScreen> {
     }
   }
 
-  void _showSnackBar(String message) {
+  /// Every result and every error is shown in a centred dialog with selectable
+  /// text. A snackbar sits under the gesture bar on his phone and gets clipped,
+  /// and these messages are the whole point of the button.
+  Future<void> _showSnackBar(String message) async {
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message)),
+    await showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text('ملاحظة', style: GoogleFonts.cairo()),
+        content: SingleChildScrollView(
+          child: SelectableText(
+            message,
+            style: GoogleFonts.cairo(fontSize: 13.5, height: 1.7),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: Text('تمام', style: GoogleFonts.cairo()),
+          ),
+        ],
+      ),
     );
   }
 
@@ -226,9 +244,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final ok = await NotificationService.instance.showTestNotification();
     if (ok) {
       final mode = NotificationService.instance.lastScheduleMode;
-      _showSnackBar(mode == null
-          ? 'اتظبط التنبيه، بس من غير ما نعرف النمط'
-          : 'اتظبط بنمط: ${_modeLabel(mode)} — المفروض يوصلك خلال ١٠ ثواني');
+      final noReminder = !_settings.morningReminderEnabled &&
+          !_settings.eveningReminderEnabled;
+      _showSnackBar([
+        mode == null
+            ? 'اتظبط التنبيه، بس من غير ما نعرف النمط'
+            : 'اتظبط بنمط: ${_modeLabel(mode)} — المفروض يوصلك خلال ١٠ ثواني',
+        if (noReminder)
+          'التنبيه التجريبي شغال، بس مفيش تذكير يومي متسجل — شغّل مفتاح '
+              'الصباح أو المساء.',
+      ].join('\n\n'));
       if (mounted) {
         setState(() => _diagFuture = NotificationService.instance.diagnose());
       }
@@ -391,7 +416,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
         title: const Text('الإعدادات'),
       ),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
+        padding: EdgeInsets.fromLTRB(
+          20,
+          20,
+          20,
+          32 + MediaQuery.of(context).viewPadding.bottom,
+        ),
         children: [
           _SectionHeader(title: 'المظهر'),
           Card(
