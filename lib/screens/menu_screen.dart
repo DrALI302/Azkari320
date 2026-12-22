@@ -6,10 +6,10 @@ import 'package:url_launcher/url_launcher.dart';
 import '../models/app_settings.dart';
 import 'home_screen.dart';
 import 'mushaf_screen.dart';
+import 'tasbeeh_hub_screen.dart';
 import 'prayer_dashboard_screen.dart';
 import 'salawat_screen.dart';
 import 'settings_screen.dart';
-import 'tasbeeh_screen.dart';
 
 /// The home menu: a grid of labelled tiles, one per thing the app really does.
 class MenuScreen extends StatelessWidget {
@@ -95,7 +95,7 @@ class MenuScreen extends StatelessWidget {
       _MenuTile(
         label: 'التسبيح',
         icon: Icons.radio_button_checked_rounded,
-        onTap: () => _push(context, const TasbeehScreen()),
+        onTap: () => _push(context, const TasbeehHubScreen()),
       ),
       _MenuTile(
         label: 'الصلاة على النبي',
