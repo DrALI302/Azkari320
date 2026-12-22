@@ -417,6 +417,12 @@ String formatGregorian(DateTime d) {
 
 String weekdayName(DateTime d) => L.t('month.weekdays').split(',')[d.weekday % 7];
 
+/// Just the marker: ص/م in Arabic, AM/PM otherwise.
+String formatClockMarker(DateTime t) {
+  if (!L.isArabic) return t.hour < 12 ? 'AM' : 'PM';
+  return t.hour < 12 ? 'ص' : 'م';
+}
+
 String formatClock(DateTime t) {
   final h = t.hour % 12 == 0 ? 12 : t.hour % 12;
   final m = t.minute.toString().padLeft(2, '0');

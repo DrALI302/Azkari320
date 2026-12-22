@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../l10n/app_strings.dart';
+import '../widgets/clock_text.dart';
 import '../services/prayer_service.dart';
 import 'prayer_settings_screen.dart';
 import 'prayer_month_screen.dart';
@@ -291,7 +292,7 @@ class _PrayerDashboardScreenState extends State<PrayerDashboardScreen> {
                         fontWeight: FontWeight.w600,
                         color: scheme.onSurface.withValues(alpha: 0.75))),
                 const SizedBox(height: 2),
-                Text(formatClock(next.time),
+                ClockText(next.time,
                     style: GoogleFonts.cairo(
                         fontSize: 12,
                         color: scheme.onSurface.withValues(alpha: 0.55))),
@@ -396,8 +397,7 @@ class _PrayerDashboardScreenState extends State<PrayerDashboardScreen> {
                   const SizedBox(height: 2),
                   Text(formatGregorian(_now),
                       textAlign: TextAlign.center,
-                      style: GoogleFonts.cairo(
-                          fontSize: 14, fontWeight: FontWeight.w600)),
+                      style: GoogleFonts.cairo(fontSize: 14)),
                 ],
               ),
             ),
@@ -472,14 +472,12 @@ class _PrayerDashboardScreenState extends State<PrayerDashboardScreen> {
         children: [
           Expanded(
             child: Center(
-              child: Text(
-                formatClock(e.time),
-                textDirection: TextDirection.ltr,
+              child: ClockText(
+                e.time,
                 style: GoogleFonts.cairo(
                   fontSize: 15,
-                  fontWeight: isNext ? FontWeight.bold : FontWeight.w600,
+                  fontWeight: isNext ? FontWeight.bold : FontWeight.w400,
                   color: isNext ? scheme.primary : null,
-                  fontFeatures: const [FontFeature.tabularFigures()],
                 ),
               ),
             ),
@@ -516,14 +514,12 @@ class _PrayerDashboardScreenState extends State<PrayerDashboardScreen> {
                       style: GoogleFonts.cairo(
                           fontSize: 14,
                           color: scheme.onSurface.withValues(alpha: 0.35)))
-                  : Text(
-                      formatClock(iqama),
-                      textDirection: TextDirection.ltr,
+                  : ClockText(
+                      iqama,
                       style: GoogleFonts.cairo(
                         fontSize: 15,
-                        fontWeight: FontWeight.w500,
+                        fontWeight: FontWeight.w400,
                         color: scheme.onSurface.withValues(alpha: 0.8),
-                        fontFeatures: const [FontFeature.tabularFigures()],
                       ),
                     ),
             ),

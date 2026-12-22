@@ -110,9 +110,10 @@ void main() {
     Widget child, {
     Size size = const Size(390, 844),
     bool dark = false,
+    double pixelRatio = 3,
   }) async {
-    tester.view.physicalSize = size * 3;
-    tester.view.devicePixelRatio = 3;
+    tester.view.physicalSize = size * pixelRatio;
+    tester.view.devicePixelRatio = pixelRatio;
     addTearDown(tester.view.reset);
 
     await tester.pumpWidget(
@@ -346,4 +347,31 @@ void main() {
       ),
     );
   });
+
+  // Store screenshots: 450x800 exactly, one device pixel per CSS pixel, Arabic.
+  for (final shot in <(String, Widget)>[
+    (
+      'store-1-prayer',
+      Directionality(
+        textDirection: TextDirection.rtl,
+        child: PrayerDashboardScreen(
+            onContinue: () {}, continueLabel: 'القائمة'),
+      )
+    ),
+    ('store-2-month', const PrayerMonthScreen()),
+    ('store-3-azkar', const PrayerAzkarScreen()),
+    ('store-4-more', MoreScreen(settings: const AppSettings(), onSettingsChanged: (_) {})),
+    ('store-5-settings', SettingsScreen(settings: const AppSettings(), onSettingsChanged: (_) {})),
+  ]) {
+    testWidgets('store shot ${shot.$1}', (tester) async {
+      L.lang = AppLanguage.ar;
+      await render(
+        tester,
+        shot.$1,
+        shot.$2,
+        size: const Size(450, 800),
+        pixelRatio: 1,
+      );
+    });
+  }
 }

@@ -11,3 +11,4 @@ android/key.properties
 *.keystore
 ios/Pods/
 test/renders/
+test/failures/
