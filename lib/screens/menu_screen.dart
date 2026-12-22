@@ -106,12 +106,12 @@ class MenuScreen extends StatelessWidget {
       ),
       _MenuTile(
         label: 'خاتم القرآن',
-        icon: Icons.menu_book_rounded,
+        icon: Icons.book_rounded,
         onTap: () => _push(context, const MushafScreen()),
       ),
       _MenuTile(
         label: 'أذكار المسلم',
-        icon: Icons.volunteer_activism_rounded,
+        icon: Icons.menu_book_rounded,
         onTap: () => _push(
           context,
           HomeScreen(
@@ -127,12 +127,12 @@ class MenuScreen extends StatelessWidget {
       ),
       _MenuTile(
         label: 'الصلاة على النبي',
-        icon: Icons.favorite_rounded,
+        icon: Icons.volunteer_activism_rounded,
         onTap: () => _push(context, const SalawatScreen()),
       ),
       _MenuTile(
         label: 'أذكار الصلاة',
-        icon: Icons.self_improvement_rounded,
+        icon: Icons.auto_stories_rounded,
         onTap: () => _push(context, const PrayerAzkarScreen()),
       ),
       _MenuTile(

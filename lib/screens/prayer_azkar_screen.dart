@@ -2,17 +2,70 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../data/prayer_azkar.dart';
+import '../models/app_settings.dart';
+import '../models/section.dart';
+import '../models/zekr.dart';
+import '../services/storage_service.dart';
+import 'azkar_screen.dart';
 
 /// The colours the prayer-azkar section shares with the home grid.
-const _terracotta = Color(0xFFB45B3E);
-const _ground = [Color(0xFFF6EEDC), Color(0xFFEFE1C4)];
-const _pill = [Color(0xFFF3DDA9), Color(0xFFE4C387)];
-const _ink = Color(0xFF7A4132);
+const _terracotta = Color(0xFF1B5E20);
+const _ground = [Color(0xFFF1F8F1), Color(0xFFE3F0E3)];
+const _pill = [Color(0xFFDCEDDC), Color(0xFFC3E2C3)];
+const _ink = Color(0xFF1B5E20);
 
 /// أذكار الصلاة: the categories index, a full-width pill per category, then the
 /// azkar of the chosen one with a counter and the source under each.
 class PrayerAzkarScreen extends StatelessWidget {
-  const PrayerAzkarScreen({super.key});
+  final AppSettings settings;
+
+  const PrayerAzkarScreen({super.key, this.settings = const AppSettings()});
+
+  /// أذكار بعد الصلاة is the one he asked to be editable, exactly like أذكار
+  /// الصباح والمساء: the same sections, the same storage, so he can edit, add,
+  /// delete and copy entries there. The first time it is opened the sourced
+  /// entries are seeded into a real section; after that it is his to change.
+  static const editableCategoryId = 'after_salam';
+  static const editableSectionName = 'أذكار بعد الصلاة';
+
+  Future<void> _openEditable(BuildContext context) async {
+    final storage = StorageService.instance;
+    var sections = await storage.loadSections();
+    var section =
+        sections.where((s) => s.name == editableSectionName).firstOrNull;
+
+    if (section == null) {
+      final source = kPrayerZekrCategories
+          .firstWhere((c) => c.id == editableCategoryId);
+      section = Section(
+        id: StorageService.generateId(),
+        name: editableSectionName,
+        azkar: [
+          for (final e in source.entries)
+            Zekr(
+              id: StorageService.generateId(),
+              title: 'أذكار بعد الصلاة',
+              text: e.source.isEmpty ? e.text : '${e.text}\n\n${e.source}',
+              repeat: e.repeat,
+            ),
+        ],
+      );
+      await storage.addSection(section);
+      sections = await storage.loadSections();
+      section = sections.firstWhere((s) => s.id == section!.id);
+    }
+
+    if (!context.mounted) return;
+    await Navigator.push<void>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => AzkarScreen(
+          sectionId: section!.id,
+          settings: settings,
+        ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -45,6 +98,10 @@ class PrayerAzkarScreen extends StatelessWidget {
               title: category.title,
               count: category.entries.length,
               onTap: () {
+                if (category.id == PrayerAzkarScreen.editableCategoryId) {
+                  _openEditable(context);
+                  return;
+                }
                 if (category.isEmpty) {
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
