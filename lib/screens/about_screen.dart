@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 class AboutScreen extends StatelessWidget {
   const AboutScreen({super.key});
@@ -7,11 +9,23 @@ class AboutScreen extends StatelessWidget {
   static const _privacy = [
     'يحفظ تطبيق أذكاري جميع بياناتك (الأقسام والأذكار والعدادات والإعدادات) على جهازك فقط.',
     'لا يتطلب التطبيق إنشاء حساب، ولا يجمع أي بيانات شخصية، ولا يستخدم الإعلانات أو أدوات التتبع.',
-    'مواقيت الصلاة تُحسب داخل الجهاز اعتماداً على المدينة أو الإحداثيات التي تختارها أنت يدوياً، ولا يتم إرسال موقعك لأي جهة.',
+    'مواقيت الصلاة تُحسب داخل الجهاز من المدينة أو الإحداثيات التي تختارها، أو من موقعك الحالي (GPS) لو سمحت به، ولا يُرسل موقعك لأي جهة.',
     'الإشعارات (تذكير الصباح والمساء) محلية بالكامل ويمكن إيقافها في أي وقت من الإعدادات.',
     'النسخة الاحتياطية ملف JSON تنشئه أنت وتحتفظ به أو تشاركه بنفسك، ولا يتم رفعه تلقائياً إلى أي خادم.',
     'يمكنك حذف جميع بياناتك في أي وقت بحذف التطبيق من جهازك.',
   ];
+
+  static const String privacyPolicyUrl =
+      'https://drali302.github.io/Azkari320/privacy.html';
+
+  static Future<void> _openPrivacyPolicy() async {
+    final uri = Uri.parse(privacyPolicyUrl);
+    try {
+      await launchUrl(uri, mode: LaunchMode.externalApplication);
+    } catch (_) {
+      // No browser available; the same text is on this screen anyway.
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -42,10 +56,28 @@ class AboutScreen extends StatelessWidget {
                     fontSize: 32, fontWeight: FontWeight.bold)),
           ),
           Center(
-            child: Text('الإصدار 1.0.0',
-                style: GoogleFonts.cairo(
-                    fontSize: 13,
-                    color: scheme.onSurface.withValues(alpha: 0.6))),
+            child: FutureBuilder<PackageInfo>(
+              future: PackageInfo.fromPlatform(),
+              builder: (context, snapshot) {
+                final info = snapshot.data;
+                final label = info == null
+                    ? 'الإصدار 1.0.0'
+                    : 'الإصدار ${info.version} (${info.buildNumber})';
+                return Text(
+                  label,
+                  style: GoogleFonts.cairo(
+                      fontSize: 13,
+                      color: scheme.onSurface.withValues(alpha: 0.6)),
+                );
+              },
+            ),
+          ),
+          Center(
+            child: TextButton.icon(
+              onPressed: _openPrivacyPolicy,
+              icon: const Icon(Icons.privacy_tip_outlined, size: 18),
+              label: const Text('سياسة الخصوصية على الويب'),
+            ),
           ),
           const SizedBox(height: 20),
           Card(

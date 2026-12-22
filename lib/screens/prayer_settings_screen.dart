@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:geolocator/geolocator.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../services/prayer_service.dart';
@@ -64,6 +65,55 @@ class _PrayerSettingsScreenState extends State<PrayerSettingsScreen> {
     }
     _update(_s!.copyWith(cityName: 'موقع مخصص', latitude: lat, longitude: lng));
     FocusScope.of(context).unfocus();
+  }
+
+  bool _locating = false;
+
+  /// Uses the device GPS for the prayer calculation. If the user refuses the
+  /// permission or the fix fails, nothing changes and the manual city and
+  /// coordinates stay in charge.
+  Future<void> _useCurrentLocation() async {
+    setState(() => _locating = true);
+    try {
+      final serviceEnabled = await Geolocator.isLocationServiceEnabled();
+      if (!serviceEnabled) {
+        _toast('خدمة الموقع مقفولة من إعدادات الجهاز');
+        return;
+      }
+      var permission = await Geolocator.checkPermission();
+      if (permission == LocationPermission.denied) {
+        permission = await Geolocator.requestPermission();
+      }
+      if (permission == LocationPermission.denied ||
+          permission == LocationPermission.deniedForever) {
+        _toast('لم يتم السماح بالموقع، تقدر تختار المدينة أو تكتب الإحداثيات يدوياً');
+        return;
+      }
+      final pos = await Geolocator.getCurrentPosition(
+        locationSettings: const LocationSettings(
+          accuracy: LocationAccuracy.low,
+          timeLimit: Duration(seconds: 25),
+        ),
+      );
+      _latCtrl.text = pos.latitude.toStringAsFixed(4);
+      _lngCtrl.text = pos.longitude.toStringAsFixed(4);
+      await _update(_s!.copyWith(
+        cityName: 'موقعي الحالي',
+        latitude: pos.latitude,
+        longitude: pos.longitude,
+      ));
+      _toast('تم ضبط المواقيت على موقعك الحالي');
+    } catch (e) {
+      _toast('تعذر تحديد الموقع، اختار المدينة أو اكتب الإحداثيات يدوياً');
+    } finally {
+      if (mounted) setState(() => _locating = false);
+    }
+  }
+
+  void _toast(String message) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(message)));
   }
 
   Future<void> _pickManual(PrayerKey key, PrayerEntry current) async {
@@ -170,6 +220,19 @@ class _PrayerSettingsScreenState extends State<PrayerSettingsScreen> {
                       icon: const Icon(Icons.check),
                       label: const Text('تطبيق الإحداثيات'),
                     ),
+                  ),
+                  const Divider(height: 20),
+                  OutlinedButton.icon(
+                    onPressed: _locating ? null : _useCurrentLocation,
+                    icon: _locating
+                        ? const SizedBox(
+                            width: 16,
+                            height: 16,
+                            child: CircularProgressIndicator(strokeWidth: 2))
+                        : const Icon(Icons.my_location),
+                    label: Text(_locating
+                        ? 'جاري تحديد موقعك...'
+                        : 'استخدم موقعي الحالي (GPS)'),
                   ),
                 ],
               ),
