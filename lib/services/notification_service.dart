@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/data/latest_all.dart' as tz_data;
 import 'package:timezone/timezone.dart' as tz;
@@ -18,6 +19,7 @@ class NotificationDiagnostics {
   final bool channelBlocked;
   final String? channelImportance;
   final bool usingFallbackIcon;
+  final bool? batteryExempt;
   final String? lastError;
 
   const NotificationDiagnostics({
@@ -28,6 +30,7 @@ class NotificationDiagnostics {
     required this.channelBlocked,
     required this.channelImportance,
     required this.usingFallbackIcon,
+    required this.batteryExempt,
     required this.lastError,
   });
 }
@@ -218,6 +221,28 @@ class NotificationService {
     }
   }
 
+  static const MethodChannel _power = MethodChannel('azkari/power');
+
+  /// Whether Android is exempting the app from battery optimisation. Without
+  /// it, ColorOS and MIUI can drop a scheduled alarm silently.
+  Future<bool?> batteryExempt() async {
+    try {
+      return await _power.invokeMethod<bool>('isIgnoringBatteryOptimizations');
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// Opens the system screen where the user can allow the app to run
+  /// unrestricted in the background.
+  Future<void> openBatterySettings() async {
+    try {
+      await _power.invokeMethod<bool>('openBatteryOptimizationSettings');
+    } catch (e) {
+      lastError = 'battery settings: $e';
+    }
+  }
+
   /// Reads the real state of every notification switch we can query.
   Future<NotificationDiagnostics> diagnose() async {
     final ok = await init();
@@ -250,6 +275,7 @@ class NotificationService {
       channelBlocked: channelBlocked,
       channelImportance: importance,
       usingFallbackIcon: _usingFallbackIcon,
+      batteryExempt: await batteryExempt(),
       lastError: lastError,
     );
   }

@@ -807,6 +807,22 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                 yn(d.exactAllowed)),
                             _diagRow('أيقونة احتياطية',
                                 d.usingFallbackIcon ? 'نعم' : 'لا'),
+                            _diagRow(
+                                'مستثنى من توفير البطارية',
+                                d.batteryExempt == null
+                                    ? 'غير معروف'
+                                    : (d.batteryExempt! ? 'نعم' : 'لا')),
+                            Align(
+                              alignment: Alignment.centerRight,
+                              child: TextButton.icon(
+                                onPressed: () => NotificationService.instance
+                                    .openBatterySettings(),
+                                icon: const Icon(Icons.battery_saver_rounded,
+                                    size: 18),
+                                label: Text('اسمح بالتشغيل بدون قيود',
+                                    style: GoogleFonts.cairo(fontSize: 12.5)),
+                              ),
+                            ),
                             if (d.lastError != null)
                               _diagRow('آخر خطأ', d.lastError!),
                             const SizedBox(height: 8),
