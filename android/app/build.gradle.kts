@@ -73,6 +73,9 @@ kotlin {
 
 dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
+    // Periodic fallback for the daily reminders: WorkManager keeps running on
+    // ColorOS where a frozen alarm does not.
+    implementation("androidx.work:work-runtime-ktx:2.9.1")
 }
 
 flutter {

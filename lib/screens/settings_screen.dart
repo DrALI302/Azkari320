@@ -691,35 +691,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ),
             ),
           ),
-          const SizedBox(height: 24),
-          Card(
-            child: ListTile(
-              leading: Icon(Icons.info_outline_rounded,
-                  color: theme.colorScheme.primary),
-              title: Text('عن التطبيق وسياسة الخصوصية',
-                  style: GoogleFonts.cairo()),
-              trailing: const Icon(Icons.chevron_left),
-              onTap: () => Navigator.push<void>(
-                context,
-                MaterialPageRoute(builder: (_) => const AboutScreen()),
-              ),
-            ),
-          ),
-          const SizedBox(height: 24),
-          Card(
-            child: ListTile(
-              leading: Icon(Icons.star_rate_rounded,
-                  color: theme.colorScheme.primary),
-              title: Text('قيّم التطبيق', style: GoogleFonts.cairo()),
-              subtitle: Text(
-                'لو عجبك التطبيق، قيّمه على جوجل بلاي',
-                style: GoogleFonts.cairo(fontSize: 12),
-              ),
-              trailing: const Icon(Icons.chevron_left),
-              onTap: _openStoreListing,
-            ),
-          ),
-          const SizedBox(height: 24),
           _SectionHeader(title: 'العدادات والاهتزاز'),
           Card(
             child: Column(
@@ -1090,6 +1061,35 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ),
             ),
           ),
+          const SizedBox(height: 24),
+          Card(
+            child: ListTile(
+              leading: Icon(Icons.info_outline_rounded,
+                  color: theme.colorScheme.primary),
+              title: Text('عن التطبيق وسياسة الخصوصية',
+                  style: GoogleFonts.cairo()),
+              trailing: const Icon(Icons.chevron_left),
+              onTap: () => Navigator.push<void>(
+                context,
+                MaterialPageRoute(builder: (_) => const AboutScreen()),
+              ),
+            ),
+          ),
+          const SizedBox(height: 24),
+          Card(
+            child: ListTile(
+              leading: Icon(Icons.star_rate_rounded,
+                  color: theme.colorScheme.primary),
+              title: Text('قيّم التطبيق', style: GoogleFonts.cairo()),
+              subtitle: Text(
+                'لو عجبك التطبيق، قيّمه على جوجل بلاي',
+                style: GoogleFonts.cairo(fontSize: 12),
+              ),
+              trailing: const Icon(Icons.chevron_left),
+              onTap: _openStoreListing,
+            ),
+          ),
+          const SizedBox(height: 24),
         ],
       ),
     );
