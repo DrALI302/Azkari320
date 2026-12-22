@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:azkari5/data/prayer_azkar.dart';
 import 'package:azkari5/models/app_settings.dart';
 import 'package:azkari5/screens/adhan_sound_screen.dart';
 import 'package:azkari5/screens/approach_screen.dart';
@@ -177,5 +178,41 @@ void main() {
   testWidgets('adhan screen at night', (tester) async {
     await render(tester, '07b-adhan-night',
         const AdhanPreview(prayer: 'العشاء', reciter: 'عمر هشام'));
+  });
+
+  testWidgets('after-prayer azkar, one entry edited', (tester) async {
+    // أذكار بعد الصلاة is his to edit, so this render seeds a real section the
+    // way the app does, edits one entry, and shows the edited copy on screen.
+    final source = kPrayerZekrCategories
+        .firstWhere((c) => c.id == PrayerAzkarScreen.editableCategoryId);
+    final section = Section(
+      id: 'render-after-prayer',
+      name: PrayerAzkarScreen.editableSectionName,
+      azkar: [
+        for (final e in source.entries)
+          Zekr(
+            id: 'z${e.hashCode}',
+            title: 'أذكار بعد الصلاة',
+            text: e.source.isEmpty ? e.text : '${e.text}\n\n${e.source}',
+            repeat: e.repeat,
+          ),
+      ],
+    );
+    // The edit: his own line on the first entry.
+    section.azkar.first.text =
+        '${section.azkar.first.text}\n\n[زيادة من عندي] اللهم تقبل.';
+    SharedPreferences.setMockInitialValues({
+      'prayer_settings_v1': jsonEncode({
+        'adhanSound': {'fajr': 'islam', 'dhuhr': 'qatami'},
+        'adhanVolume': 0.9,
+        'adhanFullScreen': true,
+      }),
+      'sections_v2': jsonEncode([section.toJson()]),
+    });
+    await render(
+      tester,
+      '10b-after-prayer',
+      AzkarScreen(sectionId: section.id, settings: const AppSettings()),
+    );
   });
 }
