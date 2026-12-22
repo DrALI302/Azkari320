@@ -9,6 +9,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Rebuild the azkar seed from seed_sections/
+        run: python3 tools/make_seed.py
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
