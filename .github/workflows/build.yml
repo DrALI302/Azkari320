@@ -50,3 +50,64 @@ jobs:
         with:
           name: azkari-apk
           path: build/app/outputs/flutter-apk/app-release.apk
+
+  store:
+    # The store build. It deliberately does NOT set PERSONAL_ADHAN, and it
+    # fails if any of his own recordings reaches the artifact.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Rebuild the azkar seed from seed_sections/
+        run: python3 tools/make_seed.py
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Restore release signing key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ]; then
+            echo "No keystore secret set - the store job must not publish an unsigned build."
+            exit 1
+          fi
+          echo "$KEYSTORE_BASE64" | base64 -d > android/app/azkari-release.jks
+          printf 'storePassword=%s\nkeyPassword=%s\nkeyAlias=%s\nstoreFile=azkari-release.jks\n' \
+            "$KEYSTORE_PASSWORD" "$KEYSTORE_PASSWORD" "$KEY_ALIAS" > android/key.properties
+      - run: flutter pub get
+      - name: The acceptance gates
+        run: flutter test test/reminder_time_test.dart test/settings_copy_test.dart test/prayer_settings_test.dart
+      - name: Build the store APK (no personal recordings, no internet permission)
+        run: |
+          env -u PERSONAL_ADHAN flutter build apk --release
+      - name: Prove the artifact carries only the licensed audio
+        run: |
+          python3 - <<'EOF'
+          import zipfile
+          apk = 'build/app/outputs/flutter-apk/app-release.apk'
+          z = zipfile.ZipFile(apk)
+          names = z.namelist()
+          audio = sorted(n for n in names
+                         if n.startswith('res/raw/')
+                         and n.rsplit('.', 1)[-1] in ('ogg', 'mp3', 'wav', 'm4a'))
+          personal = [n for n in audio
+                      if any(k in n for k in ('adhan_islam', 'adhan_jazi',
+                                              'adhan_omar', 'adhan_qatami'))]
+          print('audio in the store APK:', audio)
+          assert not personal, 'his own recordings are in the store build: %s' % personal
+          assert 'res/raw/adhan_cc0.ogg' in audio, 'the CC0 adhan is missing'
+          assert 'res/raw/adhan_ccsa.ogg' in audio, 'the CC BY-SA adhan is missing'
+          manifest = z.read('AndroidManifest.xml')
+          assert b'internet' not in manifest.lower(), 'the INTERNET permission is still declared'
+          print('ok: %d licensed audio files, no personal recordings, no INTERNET' % len(audio))
+          EOF
+      - uses: actions/upload-artifact@v4
+        with:
+          name: azkari-store-apk
+          path: build/app/outputs/flutter-apk/app-release.apk

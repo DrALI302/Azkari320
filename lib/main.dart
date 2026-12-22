@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'l10n/app_strings.dart';
@@ -20,6 +21,10 @@ import 'theme/app_theme.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
+  // Every face the app uses is bundled in assets/google_fonts, so the font
+  // package must never reach the network - and the app does not ask Android
+  // for the internet permission at all.
+  GoogleFonts.config.allowRuntimeFetching = false;
   runApp(const AzkariApp());
 }
 

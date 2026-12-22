@@ -113,9 +113,13 @@ class _QiblaScreenState extends State<QiblaScreen> {
         return null;
       }
       return await Geolocator.getCurrentPosition(
-        locationSettings: const LocationSettings(
+        locationSettings: AndroidSettings(
           accuracy: LocationAccuracy.high,
-          timeLimit: Duration(seconds: 15),
+          timeLimit: const Duration(seconds: 15),
+          // The platform location manager, not the Google Play services one:
+          // Huawei phones have no Play services and would otherwise never get
+          // a fix.
+          forceLocationManager: true,
         ),
       );
     } catch (_) {

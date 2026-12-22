@@ -49,6 +49,7 @@ class L {
 
   static const Map<AppLanguage, Map<String, String>> _strings = {
     AppLanguage.ar: {
+      'home.rateNoStore': 'التقييم بيتم من المتجر اللي نزّلت منه التطبيق. مش لاقي المتجر على الجهاز ده.',
       'azkar.search': 'بحث في الأذكار...',
       'azkar.searchTooltip': 'بحث',
       'azkar.closeSearch': 'إغلاق البحث',
@@ -161,6 +162,7 @@ class L {
       'azkarNotice': 'نصوص الأذكار والأحاديث بالعربية كما وردت في مصدرها.',
     },
     AppLanguage.en: {
+      'home.rateNoStore': 'Rating happens in the store you installed the app from; that store is not on this phone.',
       'azkar.search': 'Search the azkar…',
       'azkar.searchTooltip': 'Search',
       'azkar.closeSearch': 'Close search',
@@ -273,6 +275,7 @@ class L {
       'azkarNotice': 'The azkar and hadith texts are kept in Arabic, as they were sourced.',
     },
     AppLanguage.fr: {
+      'home.rateNoStore': 'La note se donne dans la boutique d’où l’application a été installée ; elle n’est pas sur ce téléphone.',
       'azkar.search': 'Rechercher dans les azkar…',
       'azkar.searchTooltip': 'Rechercher',
       'azkar.closeSearch': 'Fermer la recherche',
@@ -385,6 +388,7 @@ class L {
       'azkarNotice': 'Les textes des azkar et des hadiths restent en arabe, leur langue d’origine.',
     },
     AppLanguage.de: {
+      'home.rateNoStore': 'Bewertet wird im Store, aus dem die App installiert wurde; dieser Store ist auf diesem Gerät nicht vorhanden.',
       'azkar.search': 'Azkar durchsuchen…',
       'azkar.searchTooltip': 'Suchen',
       'azkar.closeSearch': 'Suche schließen',
@@ -497,6 +501,7 @@ class L {
       'azkarNotice': 'Die Azkar- und Hadith-Texte bleiben auf Arabisch, ihrer Quellsprache.',
     },
     AppLanguage.es: {
+      'home.rateNoStore': 'La valoración se hace en la tienda desde la que instalaste la app; esa tienda no está en este teléfono.',
       'azkar.search': 'Buscar en los azkar…',
       'azkar.searchTooltip': 'Buscar',
       'azkar.closeSearch': 'Cerrar búsqueda',
@@ -609,6 +614,7 @@ class L {
       'azkarNotice': 'Los textos de azkar y hadices se mantienen en árabe, su idioma original.',
     },
     AppLanguage.tr: {
+      'home.rateNoStore': 'Değerlendirme, uygulamayı yüklediğiniz mağazadan yapılır; o mağaza bu telefonda yok.',
       'azkar.search': 'Zikirlerde ara…',
       'azkar.searchTooltip': 'Ara',
       'azkar.closeSearch': 'Aramayı kapat',
@@ -721,6 +727,7 @@ class L {
       'azkarNotice': 'Zikir ve hadis metinleri, kaynak dilleri olan Arapça olarak kalır.',
     },
     AppLanguage.ur: {
+      'home.rateNoStore': 'ریٹنگ اُس اسٹور سے ہوتی ہے جہاں سے ایپ انسٹال ہوئی؛ وہ اسٹور اِس فون پر نہیں ہے۔',
       'azkar.search': 'اذکار میں تلاش کریں…',
       'azkar.searchTooltip': 'تلاش',
       'azkar.closeSearch': 'تلاش بند کریں',
@@ -833,6 +840,7 @@ class L {
       'azkarNotice': 'اذکار اور احادیث کے متن اپنی اصل عربی زبان میں ہی رہتے ہیں۔',
     },
     AppLanguage.id: {
+      'home.rateNoStore': 'Penilaian dilakukan di toko tempat aplikasi dipasang; toko itu tidak ada di ponsel ini.',
       'azkar.search': 'Cari zikir…',
       'azkar.searchTooltip': 'Cari',
       'azkar.closeSearch': 'Tutup pencarian',
@@ -945,6 +953,7 @@ class L {
       'azkarNotice': 'Teks zikir dan hadis tetap dalam bahasa Arab, bahasa asalnya.',
     },
     AppLanguage.ru: {
+      'home.rateNoStore': 'Оценка ставится в том магазине, откуда установлено приложение; на этом телефоне его нет.',
       'azkar.search': 'Поиск по азкарам…',
       'azkar.searchTooltip': 'Поиск',
       'azkar.closeSearch': 'Закрыть поиск',
@@ -1057,6 +1066,7 @@ class L {
       'azkarNotice': 'Тексты азкаров и хадисов остаются на арабском, языке оригинала.',
     },
     AppLanguage.zh: {
+      'home.rateNoStore': '评分在安装本应用的应用商店中进行；此手机上没有该商店。',
       'azkar.search': '搜索记念词…',
       'azkar.searchTooltip': '搜索',
       'azkar.closeSearch': '关闭搜索',

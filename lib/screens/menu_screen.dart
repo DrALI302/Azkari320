@@ -61,7 +61,11 @@ class MenuScreen extends StatelessWidget {
     );
   }
 
-  Future<void> _rateApp() async {
+  /// The rating link has to work on whatever store installed the app. Play is
+  /// tried first because it is the one that answers `market://`; on a phone
+  /// without Play (an AppGallery install) both fail, and the app then says so
+  /// in plain words instead of leaving a dead button.
+  Future<void> _rateApp(BuildContext context) async {
     final market = Uri.parse('market://details?id=$_packageId');
     final web =
         Uri.parse('https://play.google.com/store/apps/details?id=$_packageId');
@@ -71,10 +75,19 @@ class MenuScreen extends StatelessWidget {
       // No Play Store app: fall through to the web page.
     }
     try {
-      await launchUrl(web, mode: LaunchMode.externalApplication);
+      if (await launchUrl(web, mode: LaunchMode.externalApplication)) return;
     } catch (_) {
-      // Nothing opened.
+      // No store answered.
     }
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(L.t('home.rateNoStore')),
+          duration: const Duration(seconds: 4),
+        ),
+      );
   }
 
   void _push(BuildContext context, Widget page) {
@@ -105,7 +118,10 @@ class MenuScreen extends StatelessWidget {
         icon: Icons.handshake_rounded,
         onTap: () => _push(
           context,
-          DonateScreen(onShare: _shareApp, onRate: _rateApp),
+          DonateScreen(
+            onShare: _shareApp,
+            onRate: () => _rateApp(context),
+          ),
         ),
       ),
       _MenuTile(
@@ -147,7 +163,7 @@ class MenuScreen extends StatelessWidget {
       _MenuTile(
         label: L.t('home.rate'),
         icon: Icons.star_rounded,
-        onTap: _rateApp,
+        onTap: () => _rateApp(context),
       ),
       _MenuTile(
         label: L.t('home.tasbeeh'),

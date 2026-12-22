@@ -15,7 +15,6 @@
          the notification still arrives with its sound if it is not granted. -->
     <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT"/>
     <!-- google_fonts downloads Cairo on first run. -->
-    <uses-permission android:name="android.permission.INTERNET"/>
     <!-- Prayer times by GPS; the manual city/coordinates path stays available. -->
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>

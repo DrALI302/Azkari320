@@ -197,9 +197,13 @@ class _PrayerSettingsScreenState extends State<PrayerSettingsScreen> {
         return;
       }
       final pos = await Geolocator.getCurrentPosition(
-        locationSettings: const LocationSettings(
+        locationSettings: AndroidSettings(
           accuracy: LocationAccuracy.low,
-          timeLimit: Duration(seconds: 25),
+          timeLimit: const Duration(seconds: 25),
+          // The platform location manager, not the Google Play services one:
+          // Huawei phones have no Play services and would otherwise never get
+          // a fix.
+          forceLocationManager: true,
         ),
       );
       _latCtrl.text = pos.latitude.toStringAsFixed(4);
