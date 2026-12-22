@@ -5,6 +5,7 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/data/latest_all.dart' as tz_data;
 import 'package:timezone/timezone.dart' as tz;
 
+import 'deep_links.dart';
 import 'prayer_service.dart';
 import 'reminder_time.dart';
 
@@ -53,6 +54,7 @@ class NotificationService {
 
   static const int morningNotificationId = 1001;
   static const int eveningNotificationId = 1002;
+  static const int salawatNotificationId = 1005;
   static const int testNotificationId = 1003;
   static const int backupTestNotificationId = 1004;
 
@@ -98,6 +100,8 @@ class NotificationService {
       tz_data.initializeTimeZones();
       await ensureLocalTimeZone();
       await _plugin.initialize(
+        onDidReceiveNotificationResponse: (response) =>
+            DeepLinks.open(response.payload),
         const InitializationSettings(
           android: AndroidInitializationSettings(_icon),
           iOS: DarwinInitializationSettings(
@@ -466,6 +470,19 @@ class NotificationService {
     return false;
   }
 
+  /// Routes a tapped reminder to its screen, whether the app was running or
+  /// cold-started by the tap.
+  Future<void> handleNotificationRoute() async {
+    try {
+      if (!await init()) return;
+      final details = await _plugin.getNotificationAppLaunchDetails();
+      final payload = details?.notificationResponse?.payload;
+      if (payload != null && payload.isNotEmpty) DeepLinks.open(payload);
+    } catch (e) {
+      lastError = 'route: $e';
+    }
+  }
+
   /// If the app was opened by an adhan notification, hand it to the native
   /// full-screen screen with the prayer's own sound and volume.
   Future<void> handleAdhanLaunch(PrayerSettings settings) async {
@@ -555,13 +572,36 @@ class NotificationService {
         time: time,
         title: 'أذكار الصباح',
         body: 'حان وقت أذكار الصباح، بادر بذكر الله 🌅',
+        payload: DeepLinks.morningAzkar,
       );
+
+  /// The salawat reminder carries its own count so the notification itself
+  /// tells him what to do, and opens the counter when tapped.
+  Future<bool> scheduleSalawatReminder(TimeOfDay time, int target) => _schedule(
+        id: salawatNotificationId,
+        time: time,
+        title: 'الصلاة على النبي ﷺ',
+        body: 'صلّ على النبي ﷺ $target مرة',
+        payload: DeepLinks.salawatCounter,
+      );
+
+  Future<void> cancelSalawatReminder() async {
+    await init();
+    await _plugin.cancel(salawatNotificationId);
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.remove('reminder_next_$salawatNotificationId');
+    } catch (_) {
+      // Nothing to clear.
+    }
+  }
 
   Future<bool> scheduleEveningReminder(TimeOfDay time) => _schedule(
         id: eveningNotificationId,
         time: time,
         title: 'أذكار المساء',
         body: 'حان وقت أذكار المساء، اختم يومك بذكر الله 🌙',
+        payload: DeepLinks.eveningAzkar,
       );
 
   /// Fires one notification about ten seconds from now so the user can confirm
@@ -743,6 +783,7 @@ class NotificationService {
     required TimeOfDay time,
     required String title,
     required String body,
+    String? payload,
   }) async {
     if (!await init()) return false;
     final when = _nextInstanceOf(time);
@@ -752,6 +793,7 @@ class NotificationService {
       title: title,
       body: body,
       repeatDaily: true,
+      payload: payload,
     );
     // Read-back value for the reminders screen: the exact local instant that
     // was handed to the system, not a recomputation.
@@ -779,6 +821,7 @@ class NotificationService {
     required String title,
     required String body,
     required bool repeatDaily,
+    String? payload,
   }) async {
     final details = _details();
 
@@ -805,6 +848,7 @@ class NotificationService {
           androidScheduleMode: mode,
           matchDateTimeComponents:
               repeatDaily ? DateTimeComponents.time : null,
+          payload: payload,
         );
         lastScheduleMode = mode.name;
         lastError = null;

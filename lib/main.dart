@@ -4,9 +4,13 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'models/app_settings.dart';
+import 'screens/azkar_screen.dart';
+import 'screens/home_screen.dart';
 import 'screens/menu_screen.dart';
+import 'screens/salawat_screen.dart';
 import 'screens/prayer_dashboard_screen.dart';
 import 'screens/splash_screen.dart';
+import 'services/deep_links.dart';
 import 'services/haptics.dart';
 import 'services/notification_service.dart';
 import 'services/prayer_service.dart';
@@ -27,6 +31,7 @@ class AzkariApp extends StatefulWidget {
 
 class _AzkariAppState extends State<AzkariApp> with WidgetsBindingObserver {
   final _storage = StorageService.instance;
+  final _navigatorKey = GlobalKey<NavigatorState>();
   AppSettings _settings = const AppSettings();
   bool _settingsLoaded = false;
   bool _showSplash = true;
@@ -37,13 +42,60 @@ class _AzkariAppState extends State<AzkariApp> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    DeepLinks.pending.addListener(_handleDeepLink);
     _loadSettings();
   }
 
   @override
   void dispose() {
+    DeepLinks.pending.removeListener(_handleDeepLink);
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
+  }
+
+  /// A tapped reminder lands on its own screen, cold start or not.
+  Future<void> _handleDeepLink() async {
+    final payload = DeepLinks.pending.value;
+    if (payload == null) return;
+    DeepLinks.consume();
+    // Let the first frame settle before navigating.
+    await Future<void>.delayed(const Duration(milliseconds: 350));
+    if (!mounted) return;
+    final navigator = _navigatorKey.currentState;
+    if (navigator == null) return;
+
+    if (payload == DeepLinks.salawatCounter) {
+      navigator.push<void>(
+        MaterialPageRoute(builder: (_) => const SalawatScreen()),
+      );
+      return;
+    }
+
+    final wanted = payload == DeepLinks.eveningAzkar ? 'مساء' : 'صباح';
+    final sections = await _storage.loadSections();
+    if (!mounted) return;
+    for (final section in sections) {
+      if (section.name.contains(wanted)) {
+        navigator.push<void>(
+          MaterialPageRoute(
+            builder: (_) => AzkarScreen(
+              sectionId: section.id,
+              settings: _settings,
+            ),
+          ),
+        );
+        return;
+      }
+    }
+    // No matching section: open the azkar list rather than the grid.
+    navigator.push<void>(
+      MaterialPageRoute(
+        builder: (_) => HomeScreen(
+          settings: _settings,
+          onSettingsChanged: _onSettingsChanged,
+        ),
+      ),
+    );
   }
 
   @override
@@ -77,6 +129,7 @@ class _AzkariAppState extends State<AzkariApp> with WidgetsBindingObserver {
     unawaited(_syncAdhan());
     unawaited(_catchUpMissedReminder(settings));
     unawaited(_handleAdhanLaunch());
+    unawaited(NotificationService.instance.handleNotificationRoute());
   }
 
   /// The full-screen adhan opens from a notification; this is the hand-off.
@@ -198,6 +251,15 @@ class _AzkariAppState extends State<AzkariApp> with WidgetsBindingObserver {
       await notifications.cancelMorningReminder();
     }
 
+    if (settings.salawatReminderEnabled) {
+      await notifications.scheduleSalawatReminder(
+        TimeOfDay(hour: settings.salawatReminderHour, minute: settings.salawatReminderMinute),
+        settings.salawatTarget,
+      );
+    } else {
+      await notifications.cancelSalawatReminder();
+    }
+
     if (settings.eveningReminderEnabled) {
       await notifications.scheduleEveningReminder(settings.eveningReminderTime);
     } else {
@@ -230,6 +292,7 @@ class _AzkariAppState extends State<AzkariApp> with WidgetsBindingObserver {
 
     return MaterialApp(
       debugShowCheckedModeBanner: false,
+      navigatorKey: _navigatorKey,
       title: 'أذكاري',
       theme: AppTheme.light(
         fontSize: _settings.fontSize,

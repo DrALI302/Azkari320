@@ -241,6 +241,84 @@ class _SettingsScreenState extends State<SettingsScreen> {
     }
   }
 
+  Future<void> _toggleSalawatReminder(bool enabled) async {
+    if (enabled && !await _ensureNotificationPermission()) return;
+
+    await _updateSettings(_settings.copyWith(salawatReminderEnabled: enabled));
+
+    if (enabled) {
+      await NotificationService.instance.scheduleSalawatReminder(
+        TimeOfDay(
+          hour: _settings.salawatReminderHour,
+          minute: _settings.salawatReminderMinute,
+        ),
+        _settings.salawatTarget,
+      );
+    } else {
+      await NotificationService.instance.cancelSalawatReminder();
+    }
+  }
+
+  Future<void> _pickSalawatTime() async {
+    final picked = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay(
+        hour: _settings.salawatReminderHour,
+        minute: _settings.salawatReminderMinute,
+      ),
+    );
+    if (picked == null) return;
+
+    if (_settings.salawatReminderEnabled) {
+      await NotificationService.instance.scheduleSalawatReminder(
+        picked,
+        _settings.salawatTarget,
+      );
+    }
+    await _updateSettings(_settings.copyWith(
+      salawatReminderHour: picked.hour,
+      salawatReminderMinute: picked.minute,
+    ));
+  }
+
+  Future<void> _editSalawatTarget() async {
+    final controller =
+        TextEditingController(text: _settings.salawatTarget.toString());
+    final value = await showDialog<int>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text('عدد الصلاة على النبي', style: GoogleFonts.cairo()),
+        content: TextField(
+          controller: controller,
+          keyboardType: TextInputType.number,
+          decoration: const InputDecoration(labelText: 'العدد'),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: Text('إلغاء', style: GoogleFonts.cairo()),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(
+                ctx, int.tryParse(controller.text.trim()) ?? 0),
+            child: Text('حفظ', style: GoogleFonts.cairo()),
+          ),
+        ],
+      ),
+    );
+    if (value == null || value <= 0) return;
+    await _updateSettings(_settings.copyWith(salawatTarget: value));
+    if (_settings.salawatReminderEnabled) {
+      await NotificationService.instance.scheduleSalawatReminder(
+        TimeOfDay(
+          hour: _settings.salawatReminderHour,
+          minute: _settings.salawatReminderMinute,
+        ),
+        value,
+      );
+    }
+  }
+
   /// Asks for the notification permission and explains any refusal, so a
   /// reminder switch never flips on while notifications are actually blocked.
   Future<bool> _ensureNotificationPermission() async {
@@ -942,6 +1020,48 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       child: Text(_formatTime(_settings.eveningReminderTime)),
                     ),
                   ),
+                const Divider(height: 1),
+                SwitchListTile(
+                  secondary: Icon(Icons.favorite_rounded,
+                      color: theme.colorScheme.primary),
+                  title: Text('تذكير الصلاة على النبي',
+                      style: GoogleFonts.cairo()),
+                  subtitle: Text(
+                    _settings.salawatReminderEnabled
+                        ? 'يومياً الساعة ${_formatTime(TimeOfDay(hour: _settings.salawatReminderHour, minute: _settings.salawatReminderMinute))} · '
+                            '${_settings.salawatTarget} مرة'
+                        : 'غير مفعّل',
+                    style: GoogleFonts.cairo(fontSize: 12),
+                  ),
+                  value: _settings.salawatReminderEnabled,
+                  onChanged: _toggleSalawatReminder,
+                ),
+                if (_settings.salawatReminderEnabled) ...[
+                  ListTile(
+                    contentPadding:
+                        const EdgeInsets.only(right: 16, left: 16, bottom: 4),
+                    leading: const SizedBox(width: 24),
+                    title: Text('وقت التذكير',
+                        style: GoogleFonts.cairo(fontSize: 13)),
+                    trailing: TextButton(
+                      onPressed: _pickSalawatTime,
+                      child: Text(_formatTime(TimeOfDay(
+                          hour: _settings.salawatReminderHour,
+                          minute: _settings.salawatReminderMinute))),
+                    ),
+                  ),
+                  ListTile(
+                    contentPadding:
+                        const EdgeInsets.only(right: 16, left: 16, bottom: 4),
+                    leading: const SizedBox(width: 24),
+                    title: Text('العدد في التنبيه',
+                        style: GoogleFonts.cairo(fontSize: 13)),
+                    trailing: TextButton(
+                      onPressed: _editSalawatTarget,
+                      child: Text('${_settings.salawatTarget} مرة'),
+                    ),
+                  ),
+                ],
                 const Divider(height: 1),
                 Padding(
                   padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
