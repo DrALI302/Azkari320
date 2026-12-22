@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../l10n/app_strings.dart';
 import '../theme/app_theme.dart';
 
 
@@ -64,7 +65,7 @@ class DonateScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: context.appGround,
       appBar: AppBar(
-        title: const Text('تبرع'),
+        title: Text(L.t('donate.title')),
         backgroundColor: context.appPrimary,
         foregroundColor: Colors.white,
         elevation: 0,
@@ -73,7 +74,7 @@ class DonateScreen extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(14, 14, 14, 24),
         children: [
           Text(
-            'تبرع لجمعية',
+            L.t('donate.charities'),
             style: GoogleFonts.cairo(
               fontSize: 16,
               fontWeight: FontWeight.w700,
@@ -82,8 +83,7 @@ class DonateScreen extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           Text(
-            'التبرع بيتم على موقع الجمعية نفسها. التطبيق مابياخدش فلوس '
-            'ومابيسألش عن أي بيانات دفع.',
+            L.t('donate.explain'),
             style: GoogleFonts.cairo(fontSize: 12.5, color: context.appInkSoft),
           ),
           const SizedBox(height: 10),
@@ -98,7 +98,7 @@ class DonateScreen extends StatelessWidget {
           ],
           const SizedBox(height: 10),
           Text(
-            'دعم التطبيق',
+            L.t('donate.support'),
             style: GoogleFonts.cairo(
               fontSize: 16,
               fontWeight: FontWeight.w700,
@@ -107,14 +107,14 @@ class DonateScreen extends StatelessWidget {
           ),
           const SizedBox(height: 10),
           _DonateRow(
-            title: 'شارك التطبيق',
+            title: L.t('donate.share'),
             note: 'أسهل دعم: وصّله لحد ممكن يستفيد بيه',
             icon: Icons.share_rounded,
             onTap: onShare,
           ),
           const SizedBox(height: 10),
           _DonateRow(
-            title: 'قيّم التطبيق',
+            title: L.t('donate.rate'),
             note: 'تقييمك بيساعد غيرك يلاقيه',
             icon: Icons.star_rounded,
             onTap: onRate,

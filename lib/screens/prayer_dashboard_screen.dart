@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import '../l10n/app_strings.dart';
 import '../services/prayer_service.dart';
 import 'prayer_settings_screen.dart';
 import 'prayer_month_screen.dart';
@@ -98,10 +99,10 @@ class _PrayerDashboardScreenState extends State<PrayerDashboardScreen> {
       },
       child: Scaffold(
       appBar: AppBar(
-        title: const Text('مواقيت الصلاة'),
+        title: Text(L.t('prayer.title')),
         actions: [
           IconButton(
-            tooltip: 'أوقات الشهر',
+            tooltip: L.t('prayer.monthTooltip'),
             onPressed: () => Navigator.push<void>(
               context,
               MaterialPageRoute(builder: (_) => const PrayerMonthScreen()),
@@ -109,7 +110,7 @@ class _PrayerDashboardScreenState extends State<PrayerDashboardScreen> {
             icon: const Icon(Icons.calendar_month_rounded),
           ),
           IconButton(
-            tooltip: 'إعدادات المواقيت',
+            tooltip: L.t('prayer.settingsTooltip'),
             onPressed: _openSettings,
             icon: const Icon(Icons.tune_rounded),
           ),
@@ -152,7 +153,7 @@ class _PrayerDashboardScreenState extends State<PrayerDashboardScreen> {
                       builder: (_) => const PrayerMonthScreen()),
                 ),
                 icon: const Icon(Icons.calendar_month_rounded, size: 18),
-                label: Text('أوقات الشهر كامل',
+                label: Text(L.t('prayer.monthButton'),
                     style: GoogleFonts.cairo(fontSize: 13)),
                 style: OutlinedButton.styleFrom(
                   foregroundColor: scheme.primary,
@@ -235,15 +236,20 @@ class _PrayerDashboardScreenState extends State<PrayerDashboardScreen> {
             ],
           ),
           const SizedBox(width: 14),
-          Text(
+          Flexible(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
             '$hh:$mm',
             textDirection: TextDirection.ltr,
             style: GoogleFonts.cairo(
               fontSize: 62,
               height: 1,
-              fontWeight: FontWeight.w800,
+              fontWeight: FontWeight.w700,
               color: scheme.onPrimary,
               fontFeatures: const [FontFeature.tabularFigures()],
+            ),
+              ),
             ),
           ),
           const SizedBox(width: 6),
@@ -274,10 +280,12 @@ class _PrayerDashboardScreenState extends State<PrayerDashboardScreen> {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Column(
+            Expanded(
+              child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('باقي لل${next.name}',
+                Text('${L.t('prayer.next')}${next.name}',
+                    maxLines: 2,
                     style: GoogleFonts.cairo(
                         fontSize: 14,
                         fontWeight: FontWeight.w600,
@@ -288,13 +296,15 @@ class _PrayerDashboardScreenState extends State<PrayerDashboardScreen> {
                         fontSize: 12,
                         color: scheme.onSurface.withValues(alpha: 0.55))),
               ],
+              ),
             ),
+            const SizedBox(width: 8),
             Text(
               formatCountdown(remaining),
               textDirection: TextDirection.ltr,
               style: GoogleFonts.cairo(
                 fontSize: 30,
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w700,
                 color: scheme.primary,
                 fontFeatures: const [FontFeature.tabularFigures()],
               ),
@@ -420,9 +430,10 @@ class _PrayerDashboardScreenState extends State<PrayerDashboardScreen> {
           children: [
             Row(
               children: [
-                header('الأذان'),
+                // الأذان عمود أول: في العربية يمين، وفي الإنجليزية يسار.
+                header(L.t('prayer.adhan')),
                 Expanded(flex: 2, child: Container()),
-                header('الإقامة'),
+                header(L.t('prayer.iqama')),
               ],
             ),
             const SizedBox(height: 4),

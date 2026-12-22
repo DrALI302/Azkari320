@@ -5,6 +5,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../l10n/app_strings.dart';
 import '../models/app_settings.dart';
 import '../theme/app_theme.dart';
 import 'home_screen.dart';
@@ -84,7 +85,7 @@ class MenuScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final tiles = <_MenuTile>[
       _MenuTile(
-        label: 'مواقيت الصلاة',
+        label: L.t('home.prayerTimes'),
         icon: Icons.mosque_rounded,
         onTap: () => _push(
           context,
@@ -95,12 +96,12 @@ class MenuScreen extends StatelessWidget {
         ),
       ),
       _MenuTile(
-        label: 'اتجاه القبلة',
+        label: L.t('home.qibla'),
         icon: Icons.explore_rounded,
         onTap: () => _push(context, const QiblaScreen()),
       ),
       _MenuTile(
-        label: 'تبرع',
+        label: L.t('home.donate'),
         icon: Icons.handshake_rounded,
         onTap: () => _push(
           context,
@@ -108,17 +109,17 @@ class MenuScreen extends StatelessWidget {
         ),
       ),
       _MenuTile(
-        label: 'المسحة الإلكترونية',
+        label: L.t('home.digitalTasbeeh'),
         icon: Icons.touch_app_rounded,
         onTap: () => _push(context, const TasbeehScreen()),
       ),
       _MenuTile(
-        label: 'خاتم القرآن',
+        label: L.t('home.quranSeal'),
         icon: Icons.book_rounded,
         onTap: () => _push(context, const MushafScreen()),
       ),
       _MenuTile(
-        label: 'أذكار المسلم',
+        label: L.t('home.muslimAzkar'),
         icon: Icons.menu_book_rounded,
         onTap: () => _push(
           context,
@@ -129,32 +130,32 @@ class MenuScreen extends StatelessWidget {
         ),
       ),
       _MenuTile(
-        label: 'مشاركة التطبيق',
+        label: L.t('home.share'),
         icon: Icons.share_rounded,
         onTap: _shareApp,
       ),
       _MenuTile(
-        label: 'الصلاة على النبي',
+        label: L.t('home.salawat'),
         icon: Icons.volunteer_activism_rounded,
         onTap: () => _push(context, const SalawatScreen()),
       ),
       _MenuTile(
-        label: 'أذكار الصلاة',
+        label: L.t('home.prayerAzkar'),
         icon: Icons.auto_stories_rounded,
         onTap: () => _push(context, const PrayerAzkarScreen()),
       ),
       _MenuTile(
-        label: 'تقييم التطبيق',
+        label: L.t('home.rate'),
         icon: Icons.star_rounded,
         onTap: _rateApp,
       ),
       _MenuTile(
-        label: 'تسبيح',
+        label: L.t('home.tasbeeh'),
         icon: Icons.radio_button_checked_rounded,
         onTap: () => _push(context, const TasbeehHubScreen()),
       ),
       _MenuTile(
-        label: 'إعدادات',
+        label: L.t('home.settings'),
         icon: Icons.settings_rounded,
         onTap: () => _push(
           context,
@@ -175,7 +176,7 @@ class MenuScreen extends StatelessWidget {
       child: Scaffold(
         extendBodyBehindAppBar: false,
         appBar: AppBar(
-          title: const Text('أذكاري'),
+          title: Text(L.t('app.name')),
           backgroundColor: HomePalette.header(context),
           foregroundColor: Colors.white,
           elevation: 0,

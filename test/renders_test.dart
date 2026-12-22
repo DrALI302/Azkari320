@@ -8,6 +8,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:azkari5/data/prayer_azkar.dart';
+import 'package:azkari5/l10n/app_strings.dart';
 import 'package:azkari5/models/app_settings.dart';
 import 'package:azkari5/screens/adhan_sound_screen.dart';
 import 'package:azkari5/screens/approach_screen.dart';
@@ -16,6 +17,7 @@ import 'package:azkari5/screens/fasting_screen.dart';
 import 'package:azkari5/screens/menu_screen.dart';
 import 'package:azkari5/screens/more_screen.dart';
 import 'package:azkari5/screens/prayer_azkar_screen.dart';
+import 'package:azkari5/screens/prayer_dashboard_screen.dart';
 import 'package:azkari5/screens/prayer_month_screen.dart';
 import 'package:azkari5/screens/settings_screen.dart';
 import 'package:azkari5/models/section.dart';
@@ -70,6 +72,14 @@ void main() {
         'adhanFullScreen': true,
       }),
     });
+    // Every Cairo face the app bundles, so a heavier weight does not fall
+    // through to the test engine's placeholder font.
+    final cairoFiles = [
+      'assets/google_fonts/Cairo-Regular.ttf',
+      'assets/google_fonts/Cairo-Medium.ttf',
+      'assets/google_fonts/Cairo-SemiBold.ttf',
+      'assets/google_fonts/Cairo-Bold.ttf',
+    ];
     for (final entry in {
       'Cairo': '/tmp/fonts/Cairo.ttf',
       'Amiri': '/tmp/fonts/Amiri-Regular.ttf',
@@ -84,6 +94,14 @@ void main() {
         ..addFont(Future.value(ByteData.view(bytes.buffer)));
       await loader.load();
     }
+    final cairoLoader = FontLoader('Cairo');
+    for (final path in cairoFiles) {
+      final file = File(path);
+      if (!file.existsSync()) continue;
+      final bytes = await file.readAsBytes();
+      cairoLoader.addFont(Future.value(ByteData.view(bytes.buffer)));
+    }
+    await cairoLoader.load();
   });
 
   Future<void> render(
@@ -290,4 +308,42 @@ void main() {
     );
   });
 
+
+  testWidgets('prayer times, English', (tester) async {
+    L.lang = AppLanguage.en;
+    await render(
+      tester,
+      '03b-prayer-en',
+      PrayerDashboardScreen(onContinue: () {}, continueLabel: 'Menu'),
+    );
+    L.lang = AppLanguage.ar;
+  });
+
+  testWidgets('prayer times, Urdu (right to left)', (tester) async {
+    L.lang = AppLanguage.ur;
+    await render(
+      tester,
+      '03c-prayer-ur',
+      Directionality(
+        textDirection: TextDirection.rtl,
+        child: PrayerDashboardScreen(onContinue: () {}, continueLabel: 'مینو'),
+      ),
+    );
+    L.lang = AppLanguage.ar;
+  });
+
+  testWidgets('prayer times, Arabic', (tester) async {
+    L.lang = AppLanguage.ar;
+    // The app runs right to left in Arabic; the golden has to say so, or it
+    // shows a mirror of the real screen.
+    await render(
+      tester,
+      '03-prayer',
+      Directionality(
+        textDirection: TextDirection.rtl,
+        child: PrayerDashboardScreen(
+            onContinue: () {}, continueLabel: 'القائمة'),
+      ),
+    );
+  });
 }

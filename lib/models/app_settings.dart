@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../l10n/app_strings.dart';
+
 enum AppThemeColor { green, blue, gold }
 
 class AppSettings {
@@ -9,6 +11,9 @@ class AppSettings {
   final bool hideCompleted;
   final bool isDark;
   final AppThemeColor themeColor;
+
+  /// The app's language, saved like every other setting.
+  final AppLanguage language;
   final bool morningReminderEnabled;
   final int morningReminderHour;
   final int morningReminderMinute;
@@ -38,6 +43,7 @@ class AppSettings {
     this.hideCompleted = true,
     this.isDark = false,
     this.themeColor = AppThemeColor.green,
+    this.language = AppLanguage.ar,
     this.morningReminderEnabled = false,
     this.morningReminderHour = 6,
     this.morningReminderMinute = 0,
@@ -70,6 +76,7 @@ class AppSettings {
     bool? hideCompleted,
     bool? isDark,
     AppThemeColor? themeColor,
+    AppLanguage? language,
     bool? morningSoundEnabled,
     bool? eveningSoundEnabled,
     bool? salawatSoundEnabled,
@@ -95,6 +102,7 @@ class AppSettings {
       hideCompleted: hideCompleted ?? this.hideCompleted,
       isDark: isDark ?? this.isDark,
       themeColor: themeColor ?? this.themeColor,
+      language: language ?? this.language,
       morningReminderEnabled:
           morningReminderEnabled ?? this.morningReminderEnabled,
       morningReminderHour: morningReminderHour ?? this.morningReminderHour,
@@ -129,6 +137,7 @@ class AppSettings {
         'hideCompleted': hideCompleted,
         'isDark': isDark,
         'themeColor': themeColor.name,
+        'language': language.name,
         'morningReminderEnabled': morningReminderEnabled,
         'morningReminderHour': morningReminderHour,
         'morningReminderMinute': morningReminderMinute,
@@ -211,7 +220,7 @@ class AppSettings {
   }
 
   static String _weightToString(FontWeight weight) {
-    if (weight == FontWeight.w300) return 'light';
+    if (weight == FontWeight.w400) return 'light';
     if (weight == FontWeight.w600) return 'medium';
     if (weight == FontWeight.w700) return 'bold';
     return 'regular';
@@ -220,7 +229,7 @@ class AppSettings {
   static FontWeight _weightFromString(String? value) {
     switch (value) {
       case 'light':
-        return FontWeight.w300;
+        return FontWeight.w400;
       case 'medium':
         return FontWeight.w600;
       case 'bold':

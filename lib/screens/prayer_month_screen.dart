@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import '../l10n/app_strings.dart';
 import '../services/prayer_service.dart';
 import '../theme/app_theme.dart';
 
@@ -26,30 +27,14 @@ class _PrayerMonthScreenState extends State<PrayerMonthScreen> {
 
   /// DateTime.weekday runs Monday = 1 ... Sunday = 7, so the list starts on
   /// Sunday and `weekday % 7` picks the right name.
-  static const _weekdays = [
-    'الأحد',
-    'الاثنين',
-    'الثلاثاء',
-    'الأربعاء',
-    'الخميس',
-    'الجمعة',
-    'السبت',
-  ];
+  /// Sunday-first, because DateTime.weekday runs Monday = 1 ... Sunday = 7.
+  static List<String> get _weekdays =>
+      L.t('month.weekdays').split(',');
 
-  static const _gregMonths = [
-    'يناير',
-    'فبراير',
-    'مارس',
-    'أبريل',
-    'مايو',
-    'يونيو',
-    'يوليو',
-    'أغسطس',
-    'سبتمبر',
-    'أكتوبر',
-    'نوفمبر',
-    'ديسمبر',
-  ];
+  static List<String> get _gregMonths => L.t('month.gregMonths').split(',');
+
+  static List<String> get _hijriMonths =>
+      L.t('month.hijriMonths').split(',');
 
   @override
   void initState() {
@@ -94,9 +79,9 @@ class _PrayerMonthScreenState extends State<PrayerMonthScreen> {
         DateTime(_month.year, _month.month, _daysInMonth),
         offset: s.hijriOffset);
     if (first.month == last.month && first.year == last.year) {
-      return '${first.monthName} ${_ar(first.year)} هـ';
+      return '${_hijriMonths[first.month - 1]} ${first.year} ${L.t('month.hijri')}';
     }
-    return '${first.monthName} – ${last.monthName} ${_ar(last.year)} هـ';
+    return '${_hijriMonths[first.month - 1]} – ${_hijriMonths[last.month - 1]} ${last.year} ${L.t('month.hijri')}';
   }
 
   @override
@@ -105,7 +90,7 @@ class _PrayerMonthScreenState extends State<PrayerMonthScreen> {
     return Scaffold(
       backgroundColor: context.appGround,
       appBar: AppBar(
-        title: const Text('أوقات الشهر'),
+        title: Text(L.t('month.title')),
         backgroundColor: context.appPrimary,
         foregroundColor: Colors.white,
         elevation: 0,
@@ -143,7 +128,7 @@ class _PrayerMonthScreenState extends State<PrayerMonthScreen> {
                 Text(
                   s.cityGovernorate.isEmpty
                       ? s.cityName
-                      : '${s.cityName} - المحافظة: ${s.cityGovernorate}',
+                      : '${s.cityName} - ${L.t('month.gov')}: ${s.cityGovernorate}',
                   style: GoogleFonts.cairo(
                     fontSize: 17,
                     fontWeight: FontWeight.w700,
@@ -202,9 +187,9 @@ class _PrayerMonthScreenState extends State<PrayerMonthScreen> {
       padding: const EdgeInsets.symmetric(horizontal: 14),
       child: Row(
         children: [
-          option('تقويم ميلادي', false),
+          option(L.t('month.greg'), false),
           const SizedBox(width: 14),
-          option('تقويم هجري', true),
+          option(L.t('month.hijri'), true),
         ],
       ),
     );
@@ -216,7 +201,7 @@ class _PrayerMonthScreenState extends State<PrayerMonthScreen> {
       child: Row(
         children: [
           IconButton(
-            tooltip: 'الشهر السابق',
+            tooltip: L.t('month.prev'),
             onPressed: () => _shift(-1),
             icon: Icon(Icons.chevron_right_rounded, color: context.appPrimary),
           ),
@@ -232,7 +217,7 @@ class _PrayerMonthScreenState extends State<PrayerMonthScreen> {
             ),
           ),
           IconButton(
-            tooltip: 'الشهر التالي',
+            tooltip: L.t('month.next'),
             onPressed: () => _shift(1),
             icon: Icon(Icons.chevron_left_rounded, color: context.appPrimary),
           ),
@@ -280,8 +265,16 @@ class _PrayerMonthScreenState extends State<PrayerMonthScreen> {
         children: [
           for (var i = 0; i < _flex.length; i++)
             _cell(
-              ['اليوم', 'التاريخ', 'الفجر', 'الشروق', 'الظهر', 'العصر', 'المغرب',
-                  'العشاء'][i],
+              [
+                L.t('month.day'),
+                L.t('month.date'),
+                L.t('prayer.fajr'),
+                L.t('prayer.sunrise'),
+                L.t('prayer.dhuhr'),
+                L.t('prayer.asr'),
+                L.t('prayer.maghrib'),
+                L.t('prayer.isha'),
+              ][i],
               index: i,
               header: true,
             ),

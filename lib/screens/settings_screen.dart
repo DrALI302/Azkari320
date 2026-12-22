@@ -11,6 +11,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../l10n/app_strings.dart';
 import '../models/app_settings.dart';
 import '../services/haptics.dart';
 import '../services/notification_service.dart';
@@ -589,7 +590,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('الإعدادات'),
+        title: Text(L.t('settings.title')),
       ),
       body: ListView(
         padding: EdgeInsets.fromLTRB(
@@ -600,7 +601,39 @@ class _SettingsScreenState extends State<SettingsScreen> {
         ),
         children: [
           const SizedBox(height: 18),
-          _SectionHeader(title: 'المظهر'),
+          _SectionHeader(title: L.t('settings.language')),
+          Card(
+            child: Column(
+              children: [
+                for (final lang in AppLanguage.values)
+                  ListTile(
+                    contentPadding:
+                        const EdgeInsets.symmetric(horizontal: 16, vertical: 0),
+                    title: Text(
+                      lang.label,
+                      style: GoogleFonts.cairo(
+                        fontSize: 15,
+                        fontWeight: _settings.language == lang
+                            ? FontWeight.w700
+                            : FontWeight.w400,
+                      ),
+                    ),
+                    trailing: _settings.language == lang
+                        ? Icon(Icons.check_circle_rounded,
+                            color: theme.colorScheme.primary)
+                        : null,
+                    onTap: () async {
+                      L.lang = lang;
+                      await _updateSettings(
+                          _settings.copyWith(language: lang));
+                      if (mounted) setState(() {});
+                    },
+                  ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 18),
+          _SectionHeader(title: L.t('settings.appearance')),
           Card(
             child: Padding(
               padding: const EdgeInsets.all(20),
@@ -673,7 +706,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   SegmentedButton<FontWeight>(
                     segments: const [
                       ButtonSegment(
-                        value: FontWeight.w300,
+                        value: FontWeight.w400,
                         label: Text('خفيف'),
                       ),
                       ButtonSegment(

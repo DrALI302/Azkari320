@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import '../l10n/app_strings.dart';
 import '../models/app_settings.dart';
 import 'fasting_screen.dart';
 import 'ramadan_screen.dart';
@@ -31,20 +32,20 @@ class MoreScreen extends StatelessWidget {
         backgroundColor: context.appPrimary,
         foregroundColor: Colors.white,
         elevation: 0,
-        title: Text('المزيد',
+        title: Text(L.t('more.title'),
             style: GoogleFonts.cairo(fontWeight: FontWeight.w600)),
       ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
         children: [
           _MoreRow(
-            title: 'قيام الليل',
+            title: L.t('more.qiyam'),
             icon: Icon(Icons.nightlight_round, color: context.appPrimary),
             onTap: () => Navigator.push<void>(
               context,
               MaterialPageRoute(
-                builder: (_) => const SpecialReminderScreen(
-                  title: 'قيام الليل',
+                builder: (_) => SpecialReminderScreen(
+                  title: L.t('more.qiyam'),
                   subtitle: 'تذكير بالوتر وقيام الليل، مع أذكار الوتر بنصها ومصدرها',
                   body: 'قم إلى الوتر — لا تنسَ وترك الليلة',
                   notificationId: 1201,
@@ -58,13 +59,13 @@ class MoreScreen extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           _MoreRow(
-            title: 'إعدادات يوم الجمعة',
+            title: L.t('more.friday'),
             icon: Icon(Icons.event_available_outlined, color: context.appPrimary),
             onTap: () => Navigator.push<void>(
               context,
               MaterialPageRoute(
-                builder: (_) => const SpecialReminderScreen(
-                  title: 'إعدادات يوم الجمعة',
+                builder: (_) => SpecialReminderScreen(
+                  title: L.t('more.friday'),
                   subtitle: 'تذكير بقراءة سورة الكهف والصلاة على النبي ﷺ',
                   body: 'يوم الجمعة — اقرأ سورة الكهف وصلّ على النبي ﷺ',
                   notificationId: 1202,
@@ -78,7 +79,7 @@ class MoreScreen extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           _MoreRow(
-            title: 'إعدادات رمضان',
+            title: L.t('more.ramadan'),
             icon: LanternIcon(color: context.appPrimary),
             onTap: () => Navigator.push<void>(
               context,
@@ -87,7 +88,7 @@ class MoreScreen extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           _MoreRow(
-            title: 'تكبيرات العيد والعشر من ذي الحجة',
+            title: L.t('more.takbir'),
             icon: MosqueIcon(color: context.appPrimary),
             onTap: () => Navigator.push<void>(
               context,
@@ -96,7 +97,7 @@ class MoreScreen extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           _MoreRow(
-            title: 'صيام التطوع',
+            title: L.t('more.fasting'),
             icon: Icon(Icons.no_food, color: context.appPrimary),
             onTap: () => Navigator.push<void>(
               context,
