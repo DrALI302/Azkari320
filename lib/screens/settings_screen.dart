@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:file_picker/file_picker.dart';
+import 'package:file_selector/file_selector.dart' hide XFile;
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:path_provider/path_provider.dart';
@@ -191,20 +191,20 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   Future<void> _importBackup() async {
-    final result = await FilePicker.platform.pickFiles(
-      type: FileType.custom,
-      allowedExtensions: ['json'],
-      withData: true,
+    const typeGroup = XTypeGroup(
+      label: 'JSON',
+      extensions: <String>['json'],
+      mimeTypes: <String>['application/json'],
     );
-    if (result == null || result.files.isEmpty || !mounted) return;
+    final XFile? picked =
+        await openFile(acceptedTypeGroups: <XTypeGroup>[typeGroup]);
+    if (picked == null || !mounted) return;
 
-    final picked = result.files.single;
-    final bytes = picked.bytes;
     String? content;
-    if (bytes != null) {
-      content = utf8.decode(bytes);
-    } else if (picked.path != null) {
-      content = await File(picked.path!).readAsString(encoding: utf8);
+    try {
+      content = await picked.readAsString();
+    } catch (_) {
+      content = null;
     }
     if (content == null || !mounted) {
       _showSnackBar('تعذر قراءة الملف');
