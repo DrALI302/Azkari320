@@ -20,6 +20,9 @@ import '../theme/app_theme.dart';
 import 'about_screen.dart';
 import 'prayer_dashboard_screen.dart';
 import '../widgets/import_mode_dialog.dart';
+import 'approach_screen.dart';
+import 'more_screen.dart';
+import 'prayer_settings_screen.dart';
 
 class SettingsScreen extends StatefulWidget {
   final AppSettings settings;
@@ -645,6 +648,34 @@ class _SettingsScreenState extends State<SettingsScreen> {
           32 + MediaQuery.of(context).viewPadding.bottom,
         ),
         children: [
+          _BannerRow(
+            title: 'مركز التنبيهات',
+            icon: Icons.notifications_active_rounded,
+            onTap: () => Navigator.push<void>(
+              context,
+              MaterialPageRoute(
+                builder: (_) => const PrayerSettingsScreen(),
+              ),
+            ),
+          ),
+          const SizedBox(height: 10),
+          _ShortcutRow(
+            title: 'ضبط مواقيت الإقامة',
+            onTap: () => Navigator.push<void>(
+              context,
+              MaterialPageRoute(
+                builder: (_) => const PrayerSettingsScreen(),
+              ),
+            ),
+          ),
+          _ShortcutRow(
+            title: 'ضبط مواقيت اقتراب الصلاة',
+            onTap: () => Navigator.push<void>(
+              context,
+              MaterialPageRoute(builder: (_) => const ApproachScreen()),
+            ),
+          ),
+          const SizedBox(height: 18),
           _SectionHeader(title: 'المظهر'),
           Card(
             child: Padding(
@@ -1383,6 +1414,20 @@ class _SettingsScreenState extends State<SettingsScreen> {
             ),
           ),
           const SizedBox(height: 24),
+          _BannerRow(
+            title: 'المزيد',
+            icon: Icons.grid_view_rounded,
+            onTap: () => Navigator.push<void>(
+              context,
+              MaterialPageRoute(
+                builder: (_) => MoreScreen(
+                  settings: widget.settings,
+                  onSettingsChanged: widget.onSettingsChanged,
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 18),
           _SectionHeader(title: 'النسخ الاحتياطي والاستعادة'),
           Card(
             child: Column(
@@ -1500,6 +1545,70 @@ class _SectionHeader extends StatelessWidget {
           color: Theme.of(context).colorScheme.primary,
         ),
       ),
+    );
+  }
+}
+
+/// A solid terracotta banner row, like the ones he pointed at: a bell or a grid,
+/// the word, and nothing else.
+class _BannerRow extends StatelessWidget {
+  final String title;
+  final IconData icon;
+  final VoidCallback onTap;
+
+  const _BannerRow({
+    required this.title,
+    required this.icon,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: const Color(0xFFB45B3E),
+      borderRadius: BorderRadius.circular(14),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(14),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          child: Row(
+            children: [
+              Icon(icon, color: Colors.white, size: 22),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  title,
+                  style: GoogleFonts.cairo(
+                    color: Colors.white,
+                    fontSize: 15.5,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+              const Icon(Icons.chevron_left_rounded, color: Colors.white),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A plain row with a chevron, grouped above the banner.
+class _ShortcutRow extends StatelessWidget {
+  final String title;
+  final VoidCallback onTap;
+
+  const _ShortcutRow({required this.title, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return ListTile(
+      contentPadding: const EdgeInsets.symmetric(horizontal: 4),
+      title: Text(title, style: GoogleFonts.cairo(fontSize: 14.5)),
+      trailing: const Icon(Icons.chevron_left_rounded),
+      onTap: onTap,
     );
   }
 }
