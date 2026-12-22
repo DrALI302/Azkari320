@@ -22,6 +22,7 @@ import 'package:azkari5/models/section.dart';
 import 'package:azkari5/models/zekr.dart';
 import 'package:azkari5/screens/azkar_screen.dart';
 import 'package:azkari5/screens/takbir_screen.dart';
+import 'package:azkari5/services/prayer_service.dart';
 import 'package:azkari5/theme/app_theme.dart';
 
 import 'preview/adhan_preview.dart';
@@ -61,6 +62,10 @@ void main() {
     // names come through and not just the fallback.
     SharedPreferences.setMockInitialValues({
       'prayer_settings_v1': jsonEncode({
+        'cityName': 'ملوي',
+        'cityGovernorate': 'المنيا',
+        'latitude': 27.7319,
+        'longitude': 30.8411,
         'adhanSound': {'fajr': 'islam', 'dhuhr': 'qatami'},
         'adhanVolume': 0.9,
         'adhanFullScreen': true,
@@ -204,6 +209,10 @@ void main() {
         '${section.azkar.first.text}\n\n[زيادة من عندي] اللهم تقبل.';
     SharedPreferences.setMockInitialValues({
       'prayer_settings_v1': jsonEncode({
+        'cityName': 'ملوي',
+        'cityGovernorate': 'المنيا',
+        'latitude': 27.7319,
+        'longitude': 30.8411,
         'adhanSound': {'fajr': 'islam', 'dhuhr': 'qatami'},
         'adhanVolume': 0.9,
         'adhanFullScreen': true,
@@ -281,4 +290,5 @@ void main() {
       dark: true,
     );
   });
+
 }

@@ -162,7 +162,9 @@ class _PrayerDashboardScreenState extends State<PrayerDashboardScreen> {
               const SizedBox(height: 10),
               Center(
                 child: Text(
-                  s.cityName,
+                  s.cityGovernorate.isEmpty
+                      ? s.cityName
+                      : '${s.cityName} - ${s.cityGovernorate}',
                   style: GoogleFonts.cairo(
                       fontSize: 13,
                       color: scheme.onSurface.withValues(alpha: 0.6)),

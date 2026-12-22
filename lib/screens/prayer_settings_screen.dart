@@ -151,7 +151,10 @@ class _PrayerSettingsScreenState extends State<PrayerSettingsScreen> {
     _latCtrl.text = c.lat.toString();
     _lngCtrl.text = c.lng.toString();
     _update(_s!.copyWith(
-        cityName: c.name, latitude: c.lat, longitude: c.lng));
+        cityName: c.name,
+        cityGovernorate: c.gov,
+        latitude: c.lat,
+        longitude: c.lng));
   }
 
   void _applyCustomCoords() {
@@ -163,7 +166,11 @@ class _PrayerSettingsScreenState extends State<PrayerSettingsScreen> {
       );
       return;
     }
-    _update(_s!.copyWith(cityName: 'موقع مخصص', latitude: lat, longitude: lng));
+    _update(_s!.copyWith(
+        cityName: 'موقع مخصص',
+        cityGovernorate: '',
+        latitude: lat,
+        longitude: lng));
     FocusScope.of(context).unfocus();
   }
 
@@ -199,6 +206,7 @@ class _PrayerSettingsScreenState extends State<PrayerSettingsScreen> {
       _lngCtrl.text = pos.longitude.toStringAsFixed(4);
       await _update(_s!.copyWith(
         cityName: 'موقعي الحالي',
+        cityGovernorate: '',
         latitude: pos.latitude,
         longitude: pos.longitude,
       ));
@@ -312,7 +320,13 @@ class _PrayerSettingsScreenState extends State<PrayerSettingsScreen> {
                     hint: Text(s.cityName),
                     items: [
                       for (final c in kCityPresets)
-                        DropdownMenuItem(value: c.name, child: Text(c.name)),
+                        DropdownMenuItem(
+                          value: c.name,
+                          child: Text(
+                            c.label,
+                            style: GoogleFonts.cairo(fontSize: 13.5),
+                          ),
+                        ),
                     ],
                     onChanged: (name) {
                       if (name == null) return;

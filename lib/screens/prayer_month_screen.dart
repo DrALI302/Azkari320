@@ -143,7 +143,9 @@ class _PrayerMonthScreenState extends State<PrayerMonthScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  s.cityName,
+                  s.cityGovernorate.isEmpty
+                      ? s.cityName
+                      : '${s.cityName} - المحافظة: ${s.cityGovernorate}',
                   style: GoogleFonts.cairo(
                     fontSize: 17,
                     fontWeight: FontWeight.w700,

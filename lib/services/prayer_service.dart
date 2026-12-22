@@ -5,24 +5,63 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 class CityPreset {
   final String name;
+
+  /// The governorate the town belongs to, shown next to the name so a town is
+  /// never mistaken for another of the same name. Empty when unknown.
+  final String gov;
   final double lat;
   final double lng;
-  const CityPreset(this.name, this.lat, this.lng);
+  const CityPreset(this.name, this.gov, this.lat, this.lng);
+
+  String get label => gov.isEmpty ? name : '$name - $gov';
 }
 
+/// Egyptian cities, the towns of المنيا first because that is where he lives,
+/// then the rest of the governorates, then the two Hijazi cities.
+///
+/// Coordinates are the town centres from OpenStreetMap (Nominatim), read one
+/// town at a time rather than typed from memory, because a wrong coordinate is
+/// a wrong prayer time.
 const List<CityPreset> kCityPresets = [
-  CityPreset('القاهرة', 30.0444, 31.2357),
-  CityPreset('الإسكندرية', 31.2001, 29.9187),
-  CityPreset('الجيزة', 30.0131, 31.2089),
-  CityPreset('بني سويف', 29.0661, 31.0994),
-  CityPreset('الفيوم', 29.3084, 30.8428),
-  CityPreset('المنيا', 28.1099, 30.7503),
-  CityPreset('أسيوط', 27.1809, 31.1837),
-  CityPreset('سوهاج', 26.5591, 31.6948),
-  CityPreset('الأقصر', 25.6872, 32.6396),
-  CityPreset('أسوان', 24.0889, 32.8998),
-  CityPreset('مكة المكرمة', 21.3891, 39.8579),
-  CityPreset('المدينة المنورة', 24.5247, 39.5692),
+  // المنيا
+  CityPreset('ملوي', 'المنيا', 27.7319, 30.8411),
+  CityPreset('المنيا', 'المنيا', 28.1099, 30.7503),
+  CityPreset('بني مزار', 'المنيا', 28.4962, 30.8029),
+  CityPreset('سمالوط', 'المنيا', 28.3110, 30.7104),
+  CityPreset('مغاغة', 'المنيا', 28.6462, 30.8408),
+  CityPreset('مطاي', 'المنيا', 28.4177, 30.7862),
+  CityPreset('أبو قرقاص', 'المنيا', 27.9306, 30.8377),
+  CityPreset('دير مواس', 'المنيا', 27.6418, 30.8518),
+  // باقي المحافظات
+  CityPreset('القاهرة', 'القاهرة', 30.0444, 31.2357),
+  CityPreset('الجيزة', 'الجيزة', 30.0131, 31.2089),
+  CityPreset('الإسكندرية', 'الإسكندرية', 31.2001, 29.9187),
+  CityPreset('بورسعيد', 'بورسعيد', 31.2632, 32.3055),
+  CityPreset('السويس', 'السويس', 29.9745, 32.5371),
+  CityPreset('الإسماعيلية', 'الإسماعيلية', 30.6044, 32.2771),
+  CityPreset('المنصورة', 'الدقهلية', 31.0376, 31.3865),
+  CityPreset('طنطا', 'الغربية', 30.7834, 30.9983),
+  CityPreset('الزقازيق', 'الشرقية', 30.5853, 31.5035),
+  CityPreset('دمنهور', 'البحيرة', 31.0375, 30.4711),
+  CityPreset('كفر الشيخ', 'كفر الشيخ', 31.3815, 30.8514),
+  CityPreset('بنها', 'القليوبية', 30.4625, 31.1841),
+  CityPreset('شبين الكوم', 'المنوفية', 30.5545, 31.0098),
+  CityPreset('دمياط', 'دمياط', 31.4167, 31.8214),
+  CityPreset('بني سويف', 'بني سويف', 29.0661, 31.0994),
+  CityPreset('الفيوم', 'الفيوم', 29.3084, 30.8428),
+  CityPreset('أسيوط', 'أسيوط', 27.1809, 31.1837),
+  CityPreset('سوهاج', 'سوهاج', 26.5591, 31.6948),
+  CityPreset('قنا', 'قنا', 26.2408, 32.9084),
+  CityPreset('الأقصر', 'الأقصر', 25.6872, 32.6396),
+  CityPreset('أسوان', 'أسوان', 24.0889, 32.8998),
+  CityPreset('الغردقة', 'البحر الأحمر', 27.2226, 33.8307),
+  CityPreset('شرم الشيخ', 'جنوب سيناء', 27.8644, 34.2954),
+  CityPreset('الطور', 'جنوب سيناء', 28.2417, 33.6236),
+  CityPreset('العريش', 'شمال سيناء', 31.1236, 33.7984),
+  CityPreset('مرسى مطروح', 'مطروح', 31.3529, 27.2395),
+  CityPreset('الخارجة', 'الوادي الجديد', 25.4523, 30.5416),
+  CityPreset('مكة المكرمة', 'السعودية', 21.3891, 39.8579),
+  CityPreset('المدينة المنورة', 'السعودية', 24.5247, 39.5692),
 ];
 
 const Map<String, String> kCalcMethods = {
@@ -56,6 +95,9 @@ class PrayerEntry {
 
 class PrayerSettings {
   final String cityName;
+
+  /// The governorate shown beside the city name. Empty for a custom location.
+  final String cityGovernorate;
   final double latitude;
   final double longitude;
   final String method;
@@ -120,6 +162,7 @@ class PrayerSettings {
 
   const PrayerSettings({
     this.cityName = 'القاهرة',
+    this.cityGovernorate = 'القاهرة',
     this.latitude = 30.0444,
     this.longitude = 31.2357,
     this.method = 'egyptian',
@@ -144,6 +187,7 @@ class PrayerSettings {
 
   PrayerSettings copyWith({
     String? cityName,
+    String? cityGovernorate,
     double? latitude,
     double? longitude,
     String? method,
@@ -163,6 +207,7 @@ class PrayerSettings {
   }) {
     return PrayerSettings(
       cityName: cityName ?? this.cityName,
+      cityGovernorate: cityGovernorate ?? this.cityGovernorate,
       latitude: latitude ?? this.latitude,
       longitude: longitude ?? this.longitude,
       method: method ?? this.method,
@@ -184,6 +229,7 @@ class PrayerSettings {
 
   Map<String, dynamic> toJson() => {
         'cityName': cityName,
+        'cityGovernorate': cityGovernorate,
         'latitude': latitude,
         'longitude': longitude,
         'method': method,
@@ -204,8 +250,21 @@ class PrayerSettings {
 
   factory PrayerSettings.fromJson(Map<String, dynamic> j) {
     const d = PrayerSettings();
+    final cityName = j['cityName'] as String? ?? d.cityName;
+    // Settings saved before the governorate existed: take it from the city
+    // list rather than pairing his town with Cairo's governorate.
+    var gov = j['cityGovernorate'] as String? ?? '';
+    if (j['cityGovernorate'] == null) {
+      for (final c in kCityPresets) {
+        if (c.name == cityName) {
+          gov = c.gov;
+          break;
+        }
+      }
+    }
     return PrayerSettings(
-      cityName: j['cityName'] as String? ?? d.cityName,
+      cityName: cityName,
+      cityGovernorate: gov,
       latitude: (j['latitude'] as num?)?.toDouble() ?? d.latitude,
       longitude: (j['longitude'] as num?)?.toDouble() ?? d.longitude,
       method: j['method'] as String? ?? d.method,
