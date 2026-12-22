@@ -96,6 +96,15 @@ class AppSettings {
       eveningReminderHour: eveningReminderHour ?? this.eveningReminderHour,
       eveningReminderMinute:
           eveningReminderMinute ?? this.eveningReminderMinute,
+      morningSoundEnabled: morningSoundEnabled ?? this.morningSoundEnabled,
+      eveningSoundEnabled: eveningSoundEnabled ?? this.eveningSoundEnabled,
+      salawatSoundEnabled: salawatSoundEnabled ?? this.salawatSoundEnabled,
+      salawatReminderEnabled:
+          salawatReminderEnabled ?? this.salawatReminderEnabled,
+      salawatReminderHour: salawatReminderHour ?? this.salawatReminderHour,
+      salawatReminderMinute:
+          salawatReminderMinute ?? this.salawatReminderMinute,
+      salawatTarget: salawatTarget ?? this.salawatTarget,
       vibrationLevel: vibrationLevel ?? this.vibrationLevel,
       dailyResetEnabled: dailyResetEnabled ?? this.dailyResetEnabled,
     );
