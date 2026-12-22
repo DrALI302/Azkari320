@@ -53,6 +53,19 @@ class MainActivity : FlutterActivity() {
                             }
                         }
                     }
+                    "installerSource" -> {
+                        try {
+                            val installer = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                                packageManager.getInstallSourceInfo(packageName).installingPackageName
+                            } else {
+                                @Suppress("DEPRECATION")
+                                packageManager.getInstallerPackageName(packageName)
+                            }
+                            result.success(installer ?: "unknown")
+                        } catch (e: Exception) {
+                            result.success("unknown")
+                        }
+                    }
                     "areNotificationsEnabled" -> {
                         val nm = getSystemService(NOTIFICATION_SERVICE) as NotificationManager
                         result.success(nm.areNotificationsEnabled())

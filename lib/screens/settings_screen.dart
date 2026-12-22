@@ -141,6 +141,53 @@ class _SettingsScreenState extends State<SettingsScreen> {
     }
   }
 
+  Future<void> _hardTest() async {
+    await NotificationService.instance.requestPermission();
+    final results = await NotificationService.instance.runHardFallbackTest();
+    if (!mounted) return;
+    await showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text('نتيجة الاختبار القوي', style: GoogleFonts.cairo()),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              for (final r in results)
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 4),
+                  child: Text(r, style: GoogleFonts.cairo(fontSize: 12.5)),
+                ),
+              const SizedBox(height: 10),
+              Text(
+                'لو كل السطور «اتبعت» ومفيش حاجة ظهرت، يبقى النظام نفسه واقف '
+                'الإشعارات للتطبيق — افتح «إعدادات إشعارات أذكاري» من تحت واسمح بها.',
+                style: GoogleFonts.cairo(fontSize: 11.5, height: 1.6),
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: Text('تمام', style: GoogleFonts.cairo()),
+          ),
+        ],
+      ),
+    );
+    if (mounted) {
+      setState(() => _diagFuture = NotificationService.instance.diagnose());
+    }
+  }
+
+  Future<void> _openNotificationSettings() async {
+    final ok = await NotificationService.instance.openNotificationSettings();
+    if (!ok) {
+      _showSnackBar('مقدرناش نفتح إعدادات الإشعارات، افتحها من إعدادات النظام');
+    }
+  }
+
   Future<void> _recreateChannel() async {
     await NotificationService.instance.recreateChannel();
     _showSnackBar('اتعملت قناة جديدة — جرّب «إشعار فوري»');
@@ -749,6 +796,32 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ),
                 const Divider(height: 1),
                 ListTile(
+                  leading: Icon(Icons.bolt_rounded,
+                      color: theme.colorScheme.primary),
+                  title: Text('اختبار قوي (قنوات جديدة)',
+                      style: GoogleFonts.cairo()),
+                  subtitle: Text(
+                    'بيبعت على قناتين جديدتين لحظيًا + القناة الأساسية، ويقولك كل واحدة اتبعتت ولا لأ',
+                    style: GoogleFonts.cairo(fontSize: 12),
+                  ),
+                  trailing: const Icon(Icons.chevron_left),
+                  onTap: _hardTest,
+                ),
+                const Divider(height: 1),
+                ListTile(
+                  leading: Icon(Icons.notifications_active_rounded,
+                      color: theme.colorScheme.primary),
+                  title: Text('إعدادات إشعارات أذكاري',
+                      style: GoogleFonts.cairo()),
+                  subtitle: Text(
+                    'تفتح شاشة إشعارات التطبيق في النظام مباشرة',
+                    style: GoogleFonts.cairo(fontSize: 12),
+                  ),
+                  trailing: const Icon(Icons.chevron_left),
+                  onTap: _openNotificationSettings,
+                ),
+                const Divider(height: 1),
+                ListTile(
                   leading: Icon(Icons.cleaning_services_rounded,
                       color: theme.colorScheme.primary),
                   title: Text('إعادة إنشاء قناة الإشعارات',
@@ -797,6 +870,20 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             _diagRow('تهيئة الإشعارات', yn(d.initialized)),
                             _diagRow('إذن الإشعارات (POST_NOTIFICATIONS)',
                                 yn(d.notificationsEnabled)),
+                            _diagRow(
+                                'النظام بيقول الإشعارات مفتوحة',
+                                d.osEnabled == null
+                                    ? 'غير معروف'
+                                    : (d.osEnabled! ? 'نعم' : 'لا')),
+                            _diagRow(
+                                'مصدر التثبيت',
+                                d.installer == null
+                                    ? 'غير معروف'
+                                    : (d.installer == 'com.android.vending'
+                                        ? 'جوجل بلاي'
+                                        : (d.installer == 'unknown'
+                                            ? 'غير معروف (تثبيت يدوي)'
+                                            : d.installer!))),
                             _diagRow('قناة الإشعارات موجودة',
                                 yn(d.channelExists)),
                             _diagRow('القناة متقفلة',
@@ -812,6 +899,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                 d.batteryExempt == null
                                     ? 'غير معروف'
                                     : (d.batteryExempt! ? 'نعم' : 'لا')),
+                            Align(
+                              alignment: Alignment.centerRight,
+                              child: TextButton.icon(
+                                onPressed: _openNotificationSettings,
+                                icon: const Icon(Icons.notifications_rounded,
+                                    size: 18),
+                                label: Text('افتح إعدادات إشعارات أذكاري',
+                                    style: GoogleFonts.cairo(fontSize: 12.5)),
+                              ),
+                            ),
                             Align(
                               alignment: Alignment.centerRight,
                               child: TextButton.icon(

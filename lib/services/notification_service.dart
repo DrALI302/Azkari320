@@ -20,6 +20,8 @@ class NotificationDiagnostics {
   final String? channelImportance;
   final bool usingFallbackIcon;
   final bool? batteryExempt;
+  final bool? osEnabled;
+  final String? installer;
   final String? lastError;
 
   const NotificationDiagnostics({
@@ -31,6 +33,8 @@ class NotificationDiagnostics {
     required this.channelImportance,
     required this.usingFallbackIcon,
     required this.batteryExempt,
+    required this.osEnabled,
+    required this.installer,
     required this.lastError,
   });
 }
@@ -174,6 +178,80 @@ class NotificationService {
     }
   }
 
+  /// Which store installed the app. A Chinese ROM can mute a sideloaded app by
+  /// default, and the app itself cannot fix that - only the system settings can.
+  Future<String?> installerSource() async {
+    try {
+      return await _powerChannel.invokeMethod<String>('installerSource');
+    } catch (e) {
+      lastError = 'installer: $e';
+      return null;
+    }
+  }
+
+  /// A test that cannot be blocked by a stale channel: every attempt posts on a
+  /// channel id that did not exist a second ago, and the last one on the normal
+  /// channel, so the answer says whether the block is channel-level.
+  Future<List<String>> runHardFallbackTest() async {
+    final results = <String>[];
+    if (!await init()) {
+      results.add('التهيئة فشلت: ${lastError ?? 'سبب غير معروف'}');
+      return results;
+    }
+    final stamp = DateTime.now().millisecondsSinceEpoch;
+    var id = 2100;
+    final fresh = <String, String>{
+      'azkari_test_a_$stamp': 'اختبار أ — قناة جديدة عالية الأهمية',
+      'azkari_test_b_$stamp': 'اختبار ب — قناة جديدة ثانية بالصوت',
+    };
+    for (final entry in fresh.entries) {
+      try {
+        await _android?.createNotificationChannel(
+          AndroidNotificationChannel(
+            entry.key,
+            'اختبار الإشعارات',
+            description: 'قناة اختبار تُنشأ في اللحظة',
+            importance: Importance.max,
+            playSound: true,
+            enableVibration: true,
+          ),
+        );
+        await _plugin.show(
+          id++,
+          entry.value,
+          'لو ظهرت دي يبقى المشكلة كانت في القناة القديمة.',
+          NotificationDetails(
+            android: AndroidNotificationDetails(
+              entry.key,
+              'اختبار الإشعارات',
+              importance: Importance.max,
+              priority: Priority.max,
+              playSound: true,
+              enableVibration: true,
+              category: AndroidNotificationCategory.alarm,
+              visibility: NotificationVisibility.public,
+            ),
+          ),
+        );
+        results.add('${entry.value}: اتبعت');
+      } catch (e) {
+        results.add('${entry.value}: فشل ($e)');
+      }
+    }
+    try {
+      await _plugin.show(
+        id++,
+        'اختبار ج — القناة الأساسية',
+        'لو دي بس اللي ظهرت، القناة القديمة هي المتقفلة.',
+        _details(),
+      );
+      results.add('اختبار ج (القناة الأساسية): اتبعت');
+    } catch (e) {
+      results.add('اختبار ج: فشل ($e)');
+    }
+    return results;
+  }
+
   Future<bool> notificationsEnabled() async {
     if (!await init()) return false;
     try {
@@ -310,6 +388,8 @@ class NotificationService {
       channelImportance: importance,
       usingFallbackIcon: _usingFallbackIcon,
       batteryExempt: await batteryExempt(),
+      osEnabled: await _readNotificationsEnabled(),
+      installer: await installerSource(),
       lastError: lastError,
     );
   }
