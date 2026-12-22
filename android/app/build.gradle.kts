@@ -78,6 +78,20 @@ dependencies {
     implementation("androidx.work:work-runtime-ktx:2.9.1")
 }
 
+// The user's own adhan recordings live in src/personal/res and are compiled in
+// only when -PpersonalAdhan=true is passed. The Play build never passes it, so
+// those files cannot reach the store artifact. See licenses/PERSONAL-ADHAN.txt.
+android {
+    sourceSets {
+        getByName("main") {
+            val personal = System.getenv("PERSONAL_ADHAN") == "true"
+            if (personal) {
+                res.srcDirs("src/personal/res")
+            }
+        }
+    }
+}
+
 flutter {
     source = "../.."
 }

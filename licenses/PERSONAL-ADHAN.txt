@@ -1,0 +1,31 @@
+Adhan recordings supplied by the app's owner for his personal build
+====================================================================
+
+These two files are NOT licensed for distribution and are NOT part of the
+store build.
+
+1. adhan_omar.ogg  (android/app/src/personal/res/raw/adhan_omar.ogg)
+   Recording: adhan recited by Omar Hisham Al Arabi.
+   Supplied by: the app's owner (Dr Ali), 2026-12-22, as an MP3 he provided.
+   No source URL and no licence is claimed. This is his own copy, included at
+   his instruction for the build he installs on his own phone.
+
+2. adhan_islam.ogg (android/app/src/personal/res/raw/adhan_islam.ogg)
+   Recording: adhan recited by Islam Sobhi.
+   Supplied by: the app's owner (Dr Ali), 2026-12-22, as an MP3 he provided.
+   No source URL and no licence is claimed.
+
+Both were transcoded to mono Ogg Vorbis (~42 kbps) to keep the APK small;
+nothing else about them was changed.
+
+BUILD GUARD
+-----------
+They live in android/app/src/personal/res, which android/app/build.gradle.kts
+adds to the build ONLY when the environment variable PERSONAL_ADHAN is "true".
+The CI workflow sets it for the APK built for his phone. A Play/store build must
+be run without that variable, and then these files are not compiled in at all
+and the per-prayer list shows only the two CC-licensed recordings plus the
+«اختار أذان من موبايلك» picker.
+
+If a store build is ever produced from this repository, check the APK first:
+the resource table must NOT contain adhan_omar or adhan_islam.

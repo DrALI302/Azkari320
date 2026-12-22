@@ -221,6 +221,16 @@ class NotificationService {
     }
   }
 
+  /// True only in a build compiled with PERSONAL_ADHAN=true, i.e. the one for
+  /// his phone. The store build does not carry those two recordings.
+  Future<bool> hasPersonalAdhan() async {
+    try {
+      return await _powerChannel.invokeMethod<bool>('hasPersonalAdhan') ?? false;
+    } catch (_) {
+      return false;
+    }
+  }
+
   /// Whether the OS will let the full-screen adhan open at all. On Android 14+
   /// this is a restricted permission the user can withhold.
   Future<bool> canUseFullScreenIntent() async {
@@ -428,15 +438,27 @@ class NotificationService {
       );
     }
 
-    final channelId = sound == 'ccsa'
-        ? 'azkari_adhan_ccsa'
-        : 'azkari_adhan_cc0';
+    final channelId = switch (sound) {
+      'ccsa' => 'azkari_adhan_ccsa',
+      'omar' => 'azkari_adhan_omar',
+      'islam' => 'azkari_adhan_islam',
+      _ => 'azkari_adhan_cc0',
+    };
     // A file from the phone plays on the adhan screen; the notification itself
     // still needs a sound the system owns, so it uses the built-in clip.
     final effective = sound == 'custom' ? 'cc0' : sound;
-    final channelName =
-        sound == 'ccsa' ? 'الأذان (تسجيل ٢)' : 'الأذان (تسجيل ١)';
-    final raw = effective == 'ccsa' ? 'adhan_ccsa' : 'adhan_cc0';
+    final channelName = switch (sound) {
+      'ccsa' => 'الأذان (تسجيل ٢)',
+      'omar' => 'الأذان — عمر هشام',
+      'islam' => 'الأذان — إسلام صبحي',
+      _ => 'الأذان (تسجيل ١)',
+    };
+    final raw = switch (effective) {
+      'ccsa' => 'adhan_ccsa',
+      'omar' => 'adhan_omar',
+      'islam' => 'adhan_islam',
+      _ => 'adhan_cc0',
+    };
 
     return _scheduleAdhanNotification(
       id: id,

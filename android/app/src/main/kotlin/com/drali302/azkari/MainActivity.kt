@@ -182,6 +182,10 @@ class MainActivity : FlutterActivity(), SensorEventListener {
                             }
                         }
                     }
+                    "hasPersonalAdhan" -> {
+                        val id = resources.getIdentifier("adhan_omar", "raw", packageName)
+                        result.success(id != 0)
+                    }
                     "canUseFullScreenIntent" -> {
                         try {
                             if (Build.VERSION.SDK_INT >= 34) {

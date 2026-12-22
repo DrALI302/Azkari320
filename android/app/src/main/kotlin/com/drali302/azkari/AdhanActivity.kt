@@ -152,8 +152,11 @@ class AdhanActivity : android.app.Activity() {
                 val resId = when (sound) {
                     "ccsa" -> R.raw.adhan_ccsa
                     "cc0", "custom" -> R.raw.adhan_cc0
-                    else -> return
+                    "omar" -> resources.getIdentifier("adhan_omar", "raw", packageName)
+                    "islam" -> resources.getIdentifier("adhan_islam", "raw", packageName)
+                    else -> 0
                 }
+                if (resId == 0) return MediaPlayer.create(this, R.raw.adhan_cc0)
                 MediaPlayer.create(this, resId)
             }
             player?.apply {

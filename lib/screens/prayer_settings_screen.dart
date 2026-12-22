@@ -26,11 +26,19 @@ class _PrayerSettingsScreenState extends State<PrayerSettingsScreen> {
 
   @override
   bool? _fullScreenAllowed;
+  bool _personalAdhan = false;
 
   void initState() {
     super.initState();
     _load();
     _loadFullScreenState();
+    _loadPersonalAdhan();
+  }
+
+  Future<void> _loadPersonalAdhan() async {
+    final has = await NotificationService.instance.hasPersonalAdhan();
+    if (!mounted) return;
+    setState(() => _personalAdhan = has);
   }
 
   Future<void> _loadFullScreenState() async {
@@ -407,6 +415,14 @@ class _PrayerSettingsScreenState extends State<PrayerSettingsScreen> {
                                     DropdownMenuItem(
                                         value: 'ccsa',
                                         child: Text('أذان (تسجيل ٢)')),
+                                    if (_personalAdhan) ...[
+                                      const DropdownMenuItem(
+                                          value: 'omar',
+                                          child: Text('أذان — عمر هشام')),
+                                      const DropdownMenuItem(
+                                          value: 'islam',
+                                          child: Text('أذان — إسلام صبحي')),
+                                    ],
                                     DropdownMenuItem(
                                         value: 'default',
                                         child: Text('نغمة النظام')),

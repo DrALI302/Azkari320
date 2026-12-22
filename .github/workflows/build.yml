@@ -39,7 +39,10 @@ jobs:
         run: flutter analyze
       - name: Reminder time round-trip (the acceptance gate)
         run: flutter test test/reminder_time_test.dart
-      - run: flutter build apk --release
+      - name: Build the personal APK (his own adhan recordings included)
+        env:
+          PERSONAL_ADHAN: "true"
+        run: flutter build apk --release
       - name: Verify the notification icon really is inside the APK
         run: |
           python3 -c "import zipfile;d=zipfile.ZipFile('build/app/outputs/flutter-apk/app-release.apk').read('resources.arsc');assert b'ic_stat_azkari' in d,'ic_stat_azkari is missing from the APK resource table';print('ok: ic_stat_azkari is in the APK resource table')"
