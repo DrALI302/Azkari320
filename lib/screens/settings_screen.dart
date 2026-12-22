@@ -853,7 +853,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           Card(
             child: SwitchListTile(
               secondary: Icon(Icons.dark_mode, color: theme.colorScheme.primary),
-              title: Text('الوضع الداكن', style: GoogleFonts.cairo()),
+              title: Text(L.t('settings.darkMode2'), style: GoogleFonts.cairo()),
               subtitle: Text(
                 'تبديل بين الوضع الفاتح والداكن',
                 style: GoogleFonts.cairo(fontSize: 12),
@@ -864,7 +864,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             ),
           ),
           const SizedBox(height: 24),
-          _SectionHeader(title: 'الأذكار'),
+          _SectionHeader(title: L.t('settings.sectionAzkar')),
           Card(
             child: SwitchListTile(
               secondary:
@@ -884,7 +884,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             child: ListTile(
               leading:
                   Icon(Icons.mosque_outlined, color: theme.colorScheme.primary),
-              title: Text('مواقيت الصلاة والتاريخ', style: GoogleFonts.cairo()),
+              title: Text(L.t('settings.prayerAndDate'), style: GoogleFonts.cairo()),
               subtitle: Text(
                 'المواقيت والعد التنازلي والتحكم اليدوي',
                 style: GoogleFonts.cairo(fontSize: 12),
@@ -901,14 +901,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ),
             ),
           ),
-          _SectionHeader(title: 'العدادات والاهتزاز'),
+          _SectionHeader(title: L.t('settings.sectionCounters')),
           Card(
             child: Column(
               children: [
                 SwitchListTile(
                   secondary: Icon(Icons.event_repeat_rounded,
                       color: theme.colorScheme.primary),
-                  title: Text('تصفير العدادات كل يوم', style: GoogleFonts.cairo()),
+                  title: Text(L.t('settings.dailyReset'), style: GoogleFonts.cairo()),
                   subtitle: Text(
                     'ترجع كل عدادات الأذكار لأولها مع بداية كل يوم جديد',
                     style: GoogleFonts.cairo(fontSize: 12),
@@ -955,14 +955,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
             ),
           ),
           const SizedBox(height: 24),
-          _SectionHeader(title: 'التذكيرات'),
+          _SectionHeader(title: L.t('settings.sectionReminders')),
           Card(
             child: Column(
               children: [
                 SwitchListTile(
                   secondary:
                       Icon(Icons.wb_sunny_outlined, color: theme.colorScheme.primary),
-                  title: Text('تذكير أذكار الصباح', style: GoogleFonts.cairo()),
+                  title: Text(L.t('settings.morningReminder'), style: GoogleFonts.cairo()),
                   subtitle: Text(
                     _settings.morningReminderEnabled
                         ? 'يومياً الساعة ${_clock(DateTime(2000, 1, 1, _settings.morningReminderHour, _settings.morningReminderMinute))}'
@@ -976,7 +976,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   SwitchListTile(
                     contentPadding: const EdgeInsets.only(right: 16, left: 16),
                     secondary: const SizedBox(width: 24),
-                    title: Text('صوت التنبيه',
+                    title: Text(L.t('settings.sound'),
                         style: GoogleFonts.cairo(fontSize: 13)),
                     value: _settings.morningSoundEnabled,
                     onChanged: (v) async {
@@ -996,7 +996,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     contentPadding:
                         const EdgeInsets.only(right: 16, left: 16, bottom: 8),
                     leading: const SizedBox(width: 24),
-                    title: Text('وقت التذكير', style: GoogleFonts.cairo(fontSize: 13)),
+                    title: Text(L.t('settings.reminderTime'), style: GoogleFonts.cairo(fontSize: 13)),
                     trailing: TextButton(
                       onPressed: _pickMorningTime,
                       child: Text(_formatTime(_settings.morningReminderTime)),
@@ -1006,7 +1006,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 SwitchListTile(
                   secondary: Icon(Icons.nights_stay_outlined,
                       color: theme.colorScheme.primary),
-                  title: Text('تذكير أذكار المساء', style: GoogleFonts.cairo()),
+                  title: Text(L.t('settings.eveningReminder'), style: GoogleFonts.cairo()),
                   subtitle: Text(
                     _settings.eveningReminderEnabled
                         ? 'يومياً الساعة ${_clock(DateTime(2000, 1, 1, _settings.eveningReminderHour, _settings.eveningReminderMinute))}'
@@ -1020,7 +1020,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   SwitchListTile(
                     contentPadding: const EdgeInsets.only(right: 16, left: 16),
                     secondary: const SizedBox(width: 24),
-                    title: Text('صوت التنبيه',
+                    title: Text(L.t('settings.sound'),
                         style: GoogleFonts.cairo(fontSize: 13)),
                     value: _settings.eveningSoundEnabled,
                     onChanged: (v) async {
@@ -1040,7 +1040,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     contentPadding:
                         const EdgeInsets.only(right: 16, left: 16, bottom: 8),
                     leading: const SizedBox(width: 24),
-                    title: Text('وقت التذكير', style: GoogleFonts.cairo(fontSize: 13)),
+                    title: Text(L.t('settings.reminderTime'), style: GoogleFonts.cairo(fontSize: 13)),
                     trailing: TextButton(
                       onPressed: _pickEveningTime,
                       child: Text(_formatTime(_settings.eveningReminderTime)),
@@ -1050,7 +1050,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 SwitchListTile(
                   secondary: Icon(Icons.favorite_rounded,
                       color: theme.colorScheme.primary),
-                  title: Text('تذكير الصلاة على النبي',
+                  title: Text(L.t('settings.salawatReminder'),
                       style: GoogleFonts.cairo()),
                   subtitle: Text(
                     _settings.salawatReminderEnabled
@@ -1067,7 +1067,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   SwitchListTile(
                     contentPadding: const EdgeInsets.only(right: 16, left: 16),
                     secondary: const SizedBox(width: 24),
-                    title: Text('صوت التنبيه',
+                    title: Text(L.t('settings.sound'),
                         style: GoogleFonts.cairo(fontSize: 13)),
                     value: _settings.salawatSoundEnabled,
                     onChanged: (v) async {
@@ -1422,7 +1422,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             ),
           ),
           const SizedBox(height: 18),
-          _SectionHeader(title: 'النسخ الاحتياطي والاستعادة'),
+          _SectionHeader(title: L.t('settings.sectionBackup')),
           Card(
             child: Column(
               children: [
