@@ -3,6 +3,8 @@ import 'dart:convert';
 import 'package:adhan/adhan.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../l10n/app_strings.dart';
+
 class CityPreset {
   final String name;
 
@@ -362,7 +364,17 @@ class HijriDate {
   ];
 
   String get monthName => _months[month - 1];
-  String format() => '$day $monthName $year هـ';
+
+  /// The Hijri date in the chosen language; the Arabic wording stays for
+  /// Arabic and every other language gets its own month names.
+  String format() {
+    final months = L.t('month.hijriMonths').split(',');
+    final name = (month >= 1 && month <= months.length)
+        ? months[month - 1]
+        : monthName;
+    final suffix = L.isArabic ? 'هـ' : L.t('prayer.hijri');
+    return '$day $name $year $suffix';
+  }
 
   /// Tabular (civil) Islamic calendar. [offset] shifts the Gregorian day
   /// first, so the user can correct for moon-sighting differences.
@@ -419,14 +431,21 @@ const _gregMonths = [
   'ديسمبر',
 ];
 
-String formatGregorian(DateTime d) =>
-    '${d.day} ${_gregMonths[d.month - 1]} ${d.year} م';
-String weekdayName(DateTime d) => _weekdays[d.weekday - 1];
+String formatGregorian(DateTime d) {
+  final months = L.t('month.gregMonths').split(',');
+  final name = months[d.month - 1];
+  final suffix = L.isArabic ? ' م' : '';
+  return '${d.day} $name ${d.year}$suffix';
+}
+
+String weekdayName(DateTime d) => L.t('month.weekdays').split(',')[d.weekday % 7];
 
 String formatClock(DateTime t) {
   final h = t.hour % 12 == 0 ? 12 : t.hour % 12;
   final m = t.minute.toString().padLeft(2, '0');
-  return '$h:$m ${t.hour < 12 ? 'ص' : 'م'}';
+  final am = L.isArabic ? 'ص' : 'AM';
+  final pm = L.isArabic ? 'م' : 'PM';
+  return '$h:$m ${t.hour < 12 ? am : pm}';
 }
 
 String formatCountdown(Duration d) {

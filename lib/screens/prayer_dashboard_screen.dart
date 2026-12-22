@@ -284,7 +284,7 @@ class _PrayerDashboardScreenState extends State<PrayerDashboardScreen> {
               child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('${L.t('prayer.next')}${next.name}',
+                Text('${L.t('prayer.next')}${_localName(next.key)}',
                     maxLines: 2,
                     style: GoogleFonts.cairo(
                         fontSize: 14,
@@ -317,7 +317,7 @@ class _PrayerDashboardScreenState extends State<PrayerDashboardScreen> {
 
   Widget _weekdayRow(ThemeData theme) {
     final scheme = theme.colorScheme;
-    const names = ['السبت', 'الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة'];
+    final names = L.t('month.weekdays').split(',');
     // DateTime.weekday: Monday = 1 ... Sunday = 7, and this list starts on
     // Saturday, so the dot sits on (weekday + 1) % 7.
     final todayIndex = (_now.weekday + 1) % 7; // Saturday = 0
@@ -369,7 +369,7 @@ class _PrayerDashboardScreenState extends State<PrayerDashboardScreen> {
             Expanded(
               child: Column(
                 children: [
-                  Text('هجري',
+                  Text(L.t('prayer.hijri'),
                       style: GoogleFonts.cairo(
                           fontSize: 11,
                           color: scheme.onSurface.withValues(alpha: 0.55))),
@@ -389,7 +389,7 @@ class _PrayerDashboardScreenState extends State<PrayerDashboardScreen> {
             Expanded(
               child: Column(
                 children: [
-                  Text('ميلادي',
+                  Text(L.t('prayer.gregorian'),
                       style: GoogleFonts.cairo(
                           fontSize: 11,
                           color: scheme.onSurface.withValues(alpha: 0.55))),
@@ -406,6 +406,10 @@ class _PrayerDashboardScreenState extends State<PrayerDashboardScreen> {
       ),
     );
   }
+
+  /// The prayer's name in the chosen language; the English transliteration
+  /// under it is only useful while the name itself is Arabic.
+  String _localName(PrayerKey key) => L.t('prayer.${key.name}');
 
   Widget _timesPanel(ThemeData theme, PrayerSettings s,
       List<PrayerEntry> today, PrayerEntry next) {
@@ -485,14 +489,15 @@ class _PrayerDashboardScreenState extends State<PrayerDashboardScreen> {
             child: Column(
               children: [
                 Text(
-                  e.name,
+                  _localName(e.key),
                   style: GoogleFonts.amiri(
                     fontSize: 18,
                     fontWeight: FontWeight.bold,
                     color: isNext ? scheme.primary : null,
                   ),
                 ),
-                Text(
+                if (L.isArabic)
+                  Text(
                   _englishName(e.key),
                   textDirection: TextDirection.ltr,
                   style: GoogleFonts.cairo(
