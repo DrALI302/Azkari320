@@ -7,6 +7,7 @@ import '../data/default_data.dart';
 import '../models/app_settings.dart';
 import '../models/section.dart';
 import '../models/zekr.dart';
+import '../l10n/app_strings.dart';
 
 /// Outcome of a JSON backup import, used to show a summary to the user.
 class BackupImportResult {
@@ -460,12 +461,12 @@ class StorageService {
     try {
       data = jsonDecode(jsonString) as Map<String, dynamic>;
     } catch (_) {
-      throw const BackupFormatException('ملف النسخة الاحتياطية غير صالح');
+      throw BackupFormatException(L.pick('ملف النسخة الاحتياطية غير صالح', "That backup file is not valid"));
     }
 
     final sectionsJson = data['sections'];
     if (sectionsJson is! List) {
-      throw const BackupFormatException('ملف النسخة الاحتياطية غير صالح');
+      throw BackupFormatException(L.pick('ملف النسخة الاحتياطية غير صالح', "That backup file is not valid"));
     }
 
     final importedSections = sectionsJson

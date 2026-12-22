@@ -142,7 +142,8 @@ class _HomeScreenState extends State<HomeScreen> {
     final confirmed = await showConfirmDialog(
       context: context,
       title: L.pick('حذف القسم', "Delete section"),
-      message: 'هل أنت متأكد من حذف "${section.name}" وجميع أذكاره؟',
+      message: L.pick('هل أنت متأكد من حذف "${section.name}" وجميع أذكاره؟',
+          "Delete \"${section.name}\" and all of its azkar?"),
     );
 
     if (confirmed != true || !mounted) return;
@@ -154,7 +155,7 @@ class _HomeScreenState extends State<HomeScreen> {
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text('تم حذف "${section.name}"'),
+        content: Text(L.pick('تم حذف "${section.name}"', "Deleted \"${section.name}\"")),
         action: SnackBarAction(
           label: L.pick('تراجع', "Undo"),
           onPressed: () => _undoDeleteSection(trashId),

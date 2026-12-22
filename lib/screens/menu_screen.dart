@@ -54,8 +54,7 @@ class MenuScreen extends StatelessWidget {
   Future<void> _shareApp() async {
     await SharePlus.instance.share(
       ShareParams(
-        text: 'تطبيق أذكاري — أذكار الصباح والمساء والنوم، مواقيت الصلاة، '
-            'المصحف، والعدادات.\n'
+        text: '${L.pick('تطبيق أذكاري — أذكار الصباح والمساء والنوم، مواقيت الصلاة، المصحف، والعدادات.', 'Azkari — the morning, evening and sleep azkar, prayer times, the mushaf and the counters.')}\n'
             'https://play.google.com/store/apps/details?id=$_packageId',
       ),
     );

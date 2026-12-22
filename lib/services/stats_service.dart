@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:shared_preferences/shared_preferences.dart';
+import '../l10n/app_strings.dart';
 
 /// A single day's completion count, used for the weekly mini chart.
 class DailyStat {
@@ -176,7 +177,7 @@ class StatsService {
       final count = map['count'] as int? ?? 0;
       if (mostUsedSection == null || count > mostUsedSection.count) {
         mostUsedSection = RankedStat(
-          label: map['name'] as String? ?? 'قسم',
+          label: map['name'] as String? ?? L.pick('قسم', "Section"),
           count: count,
         );
       }
@@ -190,7 +191,7 @@ class StatsService {
       final count = map['count'] as int? ?? 0;
       if (mostRepeatedZekr == null || count > mostRepeatedZekr.count) {
         mostRepeatedZekr = RankedStat(
-          label: map['title'] as String? ?? 'ذكر',
+          label: map['title'] as String? ?? L.pick('ذكر', "Entry"),
           count: count,
         );
       }

@@ -44,7 +44,7 @@ class _ApproachScreenState extends State<ApproachScreen> {
   String _clock(DateTime t) {
     final h = t.hour % 12 == 0 ? 12 : t.hour % 12;
     final m = t.minute.toString().padLeft(2, '0');
-    final suffix = t.hour < 12 ? 'ص' : 'م';
+    final suffix = t.hour < 12 ? (L.isArabic ? 'ص' : 'AM') : (L.isArabic ? 'م' : 'PM');
     return '$h:$m $suffix';
   }
 

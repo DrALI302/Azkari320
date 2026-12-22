@@ -95,7 +95,7 @@ class _AzkariAppState extends State<AzkariApp> with WidgetsBindingObserver {
       navigator.push<void>(
         MaterialPageRoute(
           builder: (_) => PrayerDashboardScreen(
-            continueLabel: 'رجوع',
+            continueLabel: L.pick('رجوع', "Back"),
             onContinue: () => navigator.pop(),
           ),
         ),
@@ -209,8 +209,8 @@ class _AzkariAppState extends State<AzkariApp> with WidgetsBindingObserver {
         final ok = await notifications.postLateReminder(
           id: id,
           title: title,
-          body: 'فات معاد تذكير $label النهاردة — دي رسالة متأخرة، '
-              'مش تنبيه في وقته.',
+          body: L.pick('فات معاد تذكير $label النهاردة — دي رسالة متأخرة، ', "The $label reminder time passed today — this is a late message, ") +
+              L.pick('مش تنبيه في وقته.', "not an alert at its time."),
         );
         if (ok) await prefs.setString(postedKey, today);
       }
@@ -221,8 +221,8 @@ class _AzkariAppState extends State<AzkariApp> with WidgetsBindingObserver {
         minute: settings.morningReminderMinute,
         postedKey: 'azkari_morning_posted',
         id: NotificationService.morningNotificationId,
-        title: 'أذكار الصباح',
-        label: 'الصبح',
+        title: L.pick('أذكار الصباح', "Morning azkar"),
+        label: L.pick('الصبح', "Morning"),
       );
       await check(
         enabled: settings.eveningReminderEnabled,
@@ -230,8 +230,8 @@ class _AzkariAppState extends State<AzkariApp> with WidgetsBindingObserver {
         minute: settings.eveningReminderMinute,
         postedKey: 'azkari_evening_posted',
         id: NotificationService.eveningNotificationId,
-        title: 'أذكار المساء',
-        label: 'المساء',
+        title: L.pick('أذكار المساء', "Evening azkar"),
+        label: L.pick('المساء', "Evening"),
       );
     } catch (_) {
       // Catching up is a courtesy; never block the app on it.

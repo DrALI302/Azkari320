@@ -7,6 +7,7 @@ import '../services/stats_service.dart';
 import '../services/storage_service.dart';
 import '../widgets/empty_state.dart';
 import '../widgets/zekr_card.dart';
+import '../l10n/app_strings.dart';
 
 class FavoritesScreen extends StatefulWidget {
   final AppSettings settings;
@@ -71,14 +72,14 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('المفضلة')),
+      appBar: AppBar(title: Text(L.pick('المفضلة', "Favourites"))),
       body: _isLoading
           ? const Center(child: CircularProgressIndicator())
           : _favorites.isEmpty
-              ? const EmptyState(
+              ? EmptyState(
                   icon: Icons.star_outline_rounded,
-                  title: 'لا توجد أذكار مفضلة',
-                  subtitle: 'اضغط على أيقونة النجمة داخل أي ذكر لإضافته هنا',
+                  title: L.pick('لا توجد أذكار مفضلة', "No favourite azkar yet"),
+                  subtitle: L.pick('اضغط على أيقونة النجمة داخل أي ذكر لإضافته هنا', "Tap the star inside any entry to add it here"),
                 )
               : RefreshIndicator(
                   onRefresh: _load,

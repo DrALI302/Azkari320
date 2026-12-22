@@ -9,6 +9,7 @@ import '../services/storage_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/azkar_notice.dart';
 import 'azkar_screen.dart';
+import '../l10n/app_strings.dart';
 
 /// The colours the prayer-azkar section shares with the home grid.
 
@@ -24,7 +25,8 @@ class PrayerAzkarScreen extends StatelessWidget {
   /// delete and copy entries there. The first time it is opened the sourced
   /// entries are seeded into a real section; after that it is his to change.
   static const editableCategoryId = 'after_salam';
-  static const editableSectionName = 'أذكار بعد الصلاة';
+  static String get editableSectionName =>
+      L.pick('أذكار بعد الصلاة', "After-prayer azkar");
 
   Future<void> _openEditable(BuildContext context) async {
     final storage = StorageService.instance;
@@ -42,7 +44,7 @@ class PrayerAzkarScreen extends StatelessWidget {
           for (final e in source.entries)
             Zekr(
               id: StorageService.generateId(),
-              title: 'أذكار بعد الصلاة',
+              title: L.pick('أذكار بعد الصلاة', "After-prayer azkar"),
               text: e.source.isEmpty ? e.text : '${e.text}\n\n${e.source}',
               repeat: e.repeat,
             ),
@@ -74,7 +76,7 @@ class PrayerAzkarScreen extends StatelessWidget {
         foregroundColor: Colors.white,
         elevation: 0,
         title: Text(
-          'أذكار الصلاة',
+          L.pick('أذكار الصلاة', "Prayer azkar"),
           style: GoogleFonts.cairo(fontWeight: FontWeight.w600),
         ),
       ),
@@ -105,8 +107,8 @@ class PrayerAzkarScreen extends StatelessWidget {
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
                       content: Text(
-                        '«${category.title}» لسه بتتجهز — هنضيف أذكارها بنصها '
-                        'ومصدرها قبل ما تنزل.',
+                        L.pick('«${category.title}» لسه بتتجهز — هنضيف أذكارها بنصها ', "\"${category.title}\" is still being prepared — its azkar go in with their text ") +
+                        L.pick('ومصدرها قبل ما تنزل.', "and source before it ships."),
                         style: GoogleFonts.cairo(),
                       ),
                     ),
@@ -280,7 +282,7 @@ class _CategoryScreenState extends State<_CategoryScreen> {
                                   () => _said[index] = said + 1,
                                 ),
                         child: Text(
-                          done ? 'تم' : 'سبّح',
+                          done ? L.pick('تم', "Done") : L.pick('سبّح', "Count"),
                           style: GoogleFonts.cairo(fontSize: 13),
                         ),
                       ),

@@ -87,17 +87,16 @@ class _QiblaScreenState extends State<QiblaScreen> {
         _bearing = _qiblaBearing(lat, lon);
         _loading = false;
         if (!located) {
-          _error = 'مقدرناش ناخد موقعك الحالي، فالاتجاه محسوب على '
-              '«${settings.cityName}» (${lat.toStringAsFixed(3)}, '
-              '${lon.toStringAsFixed(3)}). حدّث الموقع من إعدادات المواقيت '
-              'لو مش مكانك.';
+          _error = L.pick(
+              'مقدرناش ناخد موقعك الحالي، فالاتجاه محسوب على «${settings.cityName}» (${lat.toStringAsFixed(3)}, ${lon.toStringAsFixed(3)}). حدّث الموقع من إعدادات المواقيت لو مش مكانك.',
+              'Could not get your current location, so the direction is worked out for "${settings.cityName}" (${lat.toStringAsFixed(3)}, ${lon.toStringAsFixed(3)}). Update the location from the prayer time settings if that is not where you are.');
         }
       });
     } catch (e) {
       if (!mounted) return;
       setState(() {
         _loading = false;
-        _error = 'تعذر حساب الاتجاه: $e';
+        _error = '${L.pick('تعذر حساب الاتجاه', "Could not work out the direction")}: $e';
       });
     }
   }
@@ -204,7 +203,7 @@ class _QiblaScreenState extends State<QiblaScreen> {
                   const SizedBox(height: 24),
                   Center(
                     child: Text(
-                      '${bearing.toStringAsFixed(0)}° من الشمال',
+                      '${bearing.toStringAsFixed(0)}° ${L.pick('من الشمال', 'from north')}',
                       style: GoogleFonts.cairo(
                         fontSize: 26,
                         fontWeight: FontWeight.w700,
@@ -233,7 +232,7 @@ class _QiblaScreenState extends State<QiblaScreen> {
                   if (heading != null)
                     Center(
                       child: Text(
-                        'اتجاه الجهاز الآن: ${heading.toStringAsFixed(0)}°',
+                        '${L.pick('اتجاه الجهاز الآن', 'Device heading now')}: ${heading.toStringAsFixed(0)}°',
                         style: GoogleFonts.cairo(
                           fontSize: 12.5,
                           color: scheme.onSurfaceVariant,
@@ -243,7 +242,7 @@ class _QiblaScreenState extends State<QiblaScreen> {
                   const SizedBox(height: 8),
                   Center(
                     child: Text(
-                      'الموقع: ${_latitude?.toStringAsFixed(3)}, '
+                      '${L.pick('الموقع', 'Location')}: ${_latitude?.toStringAsFixed(3)}, '
                       '${_longitude?.toStringAsFixed(3)}',
                       style: GoogleFonts.cairo(
                         fontSize: 12,
@@ -269,10 +268,9 @@ class _QiblaScreenState extends State<QiblaScreen> {
                   child: Padding(
                     padding: const EdgeInsets.all(14),
                     child: Text(
-                      'الاتجاه محسوب على المسافة الأقصر لكعبة مكة '
-                      '(21.4225° شمال، 39.8252° شرق). لو البوصلة بتتحرك غلط، '
-                      'حرّك الجهاز على شكل رقم ٨ دقيقة عشان الحساس يتظبط، '
-                      'وابعد عن أي حديد أو مغناطيس قريب.',
+                      L.pick(
+                          'الاتجاه محسوب على المسافة الأقصر لكعبة مكة (21.4225° شمال، 39.8252° شرق). لو البوصلة بتتحرك غلط، حرّك الجهاز على شكل رقم ٨ دقيقة عشان الحساس يتظبط، وابعد عن أي حديد أو مغناطيس قريب.',
+                          'The direction is the shortest distance to the Kaaba in Makkah (21.4225° N, 39.8252° E). If the compass moves wrongly, move the device in a figure of eight for a minute so the sensor settles, and keep away from nearby iron or magnets.'),
                       style: GoogleFonts.cairo(fontSize: 12.5, height: 1.75),
                     ),
                   ),

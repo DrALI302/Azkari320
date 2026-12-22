@@ -8,6 +8,7 @@ import 'package:timezone/timezone.dart' as tz;
 import 'deep_links.dart';
 import 'prayer_service.dart';
 import 'reminder_time.dart';
+import '../l10n/app_strings.dart';
 
 /// Result of asking for notification permission, so the UI can tell the user
 /// exactly what happened instead of silently doing nothing.
@@ -66,8 +67,8 @@ class NotificationService {
   /// notification small icon, and when that happens nothing is ever shown.
   static const String _icon = 'ic_stat_azkari';
   static const String _channelId = 'azkari_reminders';
-  static const String _channelName = 'تذكيرات الأذكار';
-  static const String _channelDescription = 'تذكيرات أذكار الصباح والمساء اليومية';
+  static String get _channelName => L.pick('تذكيرات الأذكار', "Azkar reminders");
+  static String get _channelDescription => L.pick('تذكيرات أذكار الصباح والمساء اليومية', "The daily morning and evening azkar reminders");
 
   final FlutterLocalNotificationsPlugin _plugin =
       FlutterLocalNotificationsPlugin();
@@ -290,7 +291,7 @@ class NotificationService {
       case 45:
         return 'RESTRICTED';
       default:
-        return 'غير معروف';
+        return L.pick('غير معروف', "Unknown");
     }
   }
 
@@ -328,22 +329,22 @@ class NotificationService {
   Future<List<String>> runHardFallbackTest() async {
     final results = <String>[];
     if (!await init()) {
-      results.add('التهيئة فشلت: ${lastError ?? 'سبب غير معروف'}');
+      results.add('التهيئة فشلت: ${lastError ?? L.pick('سبب غير معروف', "unknown reason")}');
       return results;
     }
     final stamp = DateTime.now().millisecondsSinceEpoch;
     var id = 2100;
     final fresh = <String, String>{
-      'azkari_test_a_$stamp': 'اختبار أ — قناة جديدة عالية الأهمية',
-      'azkari_test_b_$stamp': 'اختبار ب — قناة جديدة ثانية بالصوت',
+      'azkari_test_a_$stamp': L.pick('اختبار أ — قناة جديدة عالية الأهمية', "Test A — a new high-importance channel"),
+      'azkari_test_b_$stamp': L.pick('اختبار ب — قناة جديدة ثانية بالصوت', "Test B — a second new channel with sound"),
     };
     for (final entry in fresh.entries) {
       try {
         await _android?.createNotificationChannel(
           AndroidNotificationChannel(
             entry.key,
-            'اختبار الإشعارات',
-            description: 'قناة اختبار تُنشأ في اللحظة',
+            L.pick('اختبار الإشعارات', "Notification test"),
+            description: L.pick('قناة اختبار تُنشأ في اللحظة', "A test channel created on the spot"),
             importance: Importance.max,
             playSound: true,
             enableVibration: true,
@@ -352,11 +353,11 @@ class NotificationService {
         await _plugin.show(
           id++,
           entry.value,
-          'لو ظهرت دي يبقى المشكلة كانت في القناة القديمة.',
+          L.pick('لو ظهرت دي يبقى المشكلة كانت في القناة القديمة.', "If this one shows, the problem was the old channel."),
           NotificationDetails(
             android: AndroidNotificationDetails(
               entry.key,
-              'اختبار الإشعارات',
+              L.pick('اختبار الإشعارات', "Notification test"),
               importance: Importance.max,
               priority: Priority.max,
               playSound: true,
@@ -366,21 +367,21 @@ class NotificationService {
             ),
           ),
         );
-        results.add('${entry.value}: اتبعت');
+        results.add('${entry.value}: ${L.pick('اتبعت', 'sent')}');
       } catch (e) {
-        results.add('${entry.value}: فشل ($e)');
+        results.add('${entry.value}: ${L.pick('فشل', 'failed')} ($e)');
       }
     }
     try {
       await _plugin.show(
         id++,
-        'اختبار ج — القناة الأساسية',
-        'لو دي بس اللي ظهرت، القناة القديمة هي المتقفلة.',
+        L.pick('اختبار ج — القناة الأساسية', "Test C — the main channel"),
+        L.pick('لو دي بس اللي ظهرت، القناة القديمة هي المتقفلة.', "If only this one shows, the old channel is the blocked one."),
         _details(),
       );
-      results.add('اختبار ج (القناة الأساسية): اتبعت');
+      results.add('${L.pick('اختبار ج (القناة الأساسية)', 'Test C (the main channel)')}: ${L.pick('اتبعت', 'sent')}');
     } catch (e) {
-      results.add('اختبار ج: فشل ($e)');
+      results.add('${L.pick('اختبار ج', 'Test C')}: ${L.pick('فشل', 'failed')} ($e)');
     }
     return results;
   }
@@ -440,8 +441,8 @@ class NotificationService {
         details: NotificationDetails(
           android: AndroidNotificationDetails(
             'azkari_adhan_silent',
-            'الأذان (صامت)',
-            channelDescription: 'تنبيه وقت الصلاة بدون صوت',
+            L.pick('الأذان (صامت)', "The adhan (silent)"),
+            channelDescription: L.pick('تنبيه وقت الصلاة بدون صوت', "The prayer alert without sound"),
             importance: Importance.high,
             priority: Priority.high,
             playSound: false,
@@ -464,12 +465,12 @@ class NotificationService {
     // still needs a sound the system owns, so it uses the built-in clip.
     final effective = sound == 'custom' ? 'cc0' : sound;
     final channelName = switch (sound) {
-      'ccsa' => 'الأذان (تسجيل ٢)',
-      'omar' => 'الأذان — عمر هشام',
-      'islam' => 'الأذان — إسلام صبحي',
-      'qatami' => 'الأذان — ناصر القطامي',
-      'jazi' => 'الأذان — محمد جازي',
-      _ => 'الأذان (تسجيل ١)',
+      'ccsa' => L.pick('الأذان (تسجيل ٢)', "The adhan (recording 2)"),
+      'omar' => L.pick('الأذان — عمر هشام', "The adhan — Omar Hisham"),
+      'islam' => L.pick('الأذان — إسلام صبحي', "The adhan — Islam Sobhi"),
+      'qatami' => L.pick('الأذان — ناصر القطامي', "The adhan — Nasser Al-Qatami"),
+      'jazi' => L.pick('الأذان — محمد جازي', "The adhan — Mohamed Jazi"),
+      _ => L.pick('الأذان (تسجيل ١)', "The adhan (recording 1)"),
     };
     final raw = switch (effective) {
       'ccsa' => 'adhan_ccsa',
@@ -488,7 +489,7 @@ class NotificationService {
         android: AndroidNotificationDetails(
           channelId,
           channelName,
-          channelDescription: 'أذان الصلاة بصوت كامل',
+          channelDescription: L.pick('أذان الصلاة بصوت كامل', "The prayer adhan at full volume"),
           importance: Importance.max,
           priority: Priority.max,
           playSound: true,
@@ -520,8 +521,8 @@ class NotificationService {
       try {
         await _plugin.zonedSchedule(
           id,
-          'حان وقت صلاة $prayerName',
-          'الله أكبر — قم إلى الصلاة، تقبل الله.',
+          L.pick(L.pick('حان وقت صلاة $prayerName', "It is time for $prayerName"), "It is time for $prayerName"),
+          L.pick('الله أكبر — قم إلى الصلاة، تقبل الله.', "Allahu akbar — stand for the prayer, may Allah accept it."),
           tz.TZDateTime.from(when, tz.local),
           details,
           uiLocalNotificationDateInterpretation:
@@ -655,8 +656,8 @@ class NotificationService {
     final details = NotificationDetails(
       android: AndroidNotificationDetails(
         'azkari_approach',
-        'اقتراب الصلاة',
-        channelDescription: 'تنبيه قبل الأذان بدقائق',
+        L.pick('اقتراب الصلاة', "The prayer is near"),
+        channelDescription: L.pick('تنبيه قبل الأذان بدقائق', "An alert a few minutes before the adhan"),
         importance: Importance.high,
         priority: Priority.high,
         playSound: true,
@@ -668,10 +669,10 @@ class NotificationService {
       try {
         await _plugin.zonedSchedule(
           id,
-          'قربت صلاة $prayerName',
+          L.pick('قربت صلاة $prayerName', "$prayerName is near"),
           minutes == 0
-              ? 'حان وقت صلاة $prayerName'
-              : 'باقي $minutes دقيقة على أذان $prayerName',
+              ? L.pick(L.pick('حان وقت صلاة $prayerName', "It is time for $prayerName"), "It is time for $prayerName")
+              : L.pick('باقي $minutes دقيقة على أذان $prayerName', "$minutes minutes to the $prayerName adhan"),
           tz.TZDateTime.from(at, tz.local),
           details,
           uiLocalNotificationDateInterpretation:
@@ -793,8 +794,8 @@ class NotificationService {
       _schedule(
         id: morningNotificationId,
         time: time,
-        title: 'أذكار الصباح',
-        body: 'حان وقت أذكار الصباح، بادر بذكر الله 🌅',
+        title: L.pick('أذكار الصباح', "Morning azkar"),
+        body: L.pick('حان وقت أذكار الصباح، بادر بذكر الله 🌅', "The time for the morning azkar has come, begin with the remembrance of Allah 🌅"),
         payload: DeepLinks.morningAzkar,
         sound: sound,
       );
@@ -806,8 +807,8 @@ class NotificationService {
       _schedule(
         id: salawatNotificationId,
         time: time,
-        title: 'الصلاة على النبي ﷺ',
-        body: 'صلّ على النبي ﷺ $target مرة',
+        title: L.pick('الصلاة على النبي ﷺ', "Salawat on the Prophet ﷺ"),
+        body: L.pick('صلّ على النبي ﷺ $target مرة', "Send salawat on the Prophet ﷺ $target times"),
         payload: DeepLinks.salawatCounter,
         sound: sound,
       );
@@ -836,8 +837,8 @@ class NotificationService {
       final ok = await _zonedSchedule(
         id: salawatNotificationId + k,
         when: tz.TZDateTime.from(at, tz.local),
-        title: 'الصلاة على النبي ﷺ',
-        body: 'صلّ على النبي ﷺ $target مرة',
+        title: L.pick('الصلاة على النبي ﷺ', "Salawat on the Prophet ﷺ"),
+        body: L.pick('صلّ على النبي ﷺ $target مرة', "Send salawat on the Prophet ﷺ $target times"),
         repeatDaily: false,
         payload: DeepLinks.salawatCounter,
         sound: sound,
@@ -867,8 +868,8 @@ class NotificationService {
       _schedule(
         id: eveningNotificationId,
         time: time,
-        title: 'أذكار المساء',
-        body: 'حان وقت أذكار المساء، اختم يومك بذكر الله 🌙',
+        title: L.pick('أذكار المساء', "Evening azkar"),
+        body: L.pick('حان وقت أذكار المساء، اختم يومك بذكر الله 🌙', "The time for the evening azkar has come, close your day with the remembrance of Allah 🌙"),
         payload: DeepLinks.eveningAzkar,
         sound: sound,
       );
@@ -884,8 +885,8 @@ class NotificationService {
     final ok = await _zonedSchedule(
       id: testNotificationId,
       when: when,
-      title: 'التنبيهات شغالة ✅',
-      body: 'دي تجربة من تطبيق أذكاري، التذكيرات اليومية هتوصل بنفس الشكل.',
+      title: L.pick('التنبيهات شغالة ✅', "Alerts are working ✅"),
+      body: L.pick('دي تجربة من تطبيق أذكاري، التذكيرات اليومية هتوصل بنفس الشكل.', "This is a test from Azkari; the daily reminders arrive the same way."),
       repeatDaily: false,
     );
     // A second, independent alarm on a different path two minutes later. The
@@ -895,8 +896,8 @@ class NotificationService {
     try {
       await _plugin.zonedSchedule(
         backupTestNotificationId,
-        'التنبيهات شغالة ✅ (المسار الاحتياطي)',
-        'وصلت من المسار الاحتياطي: التنبيه الأساسي اتأجل أو النظام منعه.',
+        L.pick('التنبيهات شغالة ✅ (المسار الاحتياطي)', "Alerts are working ✅ (the fallback route)"),
+        L.pick('وصلت من المسار الاحتياطي: التنبيه الأساسي اتأجل أو النظام منعه.', "It came on the fallback route: the main alert was delayed or blocked by the system."),
         when.add(const Duration(minutes: 2)),
         _details(),
         uiLocalNotificationDateInterpretation:
@@ -918,8 +919,8 @@ class NotificationService {
     try {
       await _plugin.show(
         testNotificationId,
-        'الإشعارات شغالة ✅',
-        'لو شفت الرسالة دي، إذن الإشعارات والقناة تمام.',
+        L.pick('الإشعارات شغالة ✅', "Notifications are working ✅"),
+        L.pick('لو شفت الرسالة دي، إذن الإشعارات والقناة تمام.', "If you can see this message, the permission and the channel are fine."),
         details,
       );
       return true;
@@ -998,7 +999,7 @@ class NotificationService {
     try {
       await _android?.deleteNotificationChannel(_channelId);
       await _android?.createNotificationChannel(
-        const AndroidNotificationChannel(
+        AndroidNotificationChannel(
           _channelId,
           _channelName,
           description: _channelDescription,
@@ -1022,7 +1023,7 @@ class NotificationService {
         android: AndroidNotificationDetails(
           channelId,
           channelName,
-          channelDescription: 'تنبيه بجملة قصيرة بصوت مسموع',
+          channelDescription: L.pick('تنبيه بجملة قصيرة بصوت مسموع', "A short alert with an audible sound"),
           icon: _usingFallbackIcon ? null : _icon,
           importance: Importance.max,
           priority: Priority.max,
@@ -1041,8 +1042,8 @@ class NotificationService {
   NotificationDetails _silentDetails() => NotificationDetails(
         android: AndroidNotificationDetails(
           'azkari_reminders_silent',
-          'تذكيرات الأذكار (بدون صوت)',
-          channelDescription: 'تذكيرات أذكار الصباح والمساء بدون صوت',
+          L.pick('تذكيرات الأذكار (بدون صوت)', "Azkar reminders (silent)"),
+          channelDescription: L.pick('تذكيرات أذكار الصباح والمساء بدون صوت', "The morning and evening azkar reminders without sound"),
           icon: _usingFallbackIcon ? null : _icon,
           importance: Importance.high,
           priority: Priority.high,
@@ -1145,17 +1146,17 @@ class NotificationService {
       case morningNotificationId:
         clip = 'reminder_morning';
         channelId = 'azkari_reminders_morning_v1';
-        channelName = 'تذكير أذكار الصباح';
+        channelName = L.pick('تذكير أذكار الصباح', "Morning azkar reminder");
       case eveningNotificationId:
         clip = 'reminder_evening';
         channelId = 'azkari_reminders_evening_v1';
-        channelName = 'تذكير أذكار المساء';
+        channelName = L.pick('تذكير أذكار المساء', "Evening azkar reminder");
       // The salawat cadence arms several notifications from the same base id,
       // so the whole range belongs to the same clip and channel.
       case >= salawatNotificationId && <= salawatNotificationId + 48:
         clip = 'reminder_salawat';
         channelId = 'azkari_reminders_salawat_v1';
-        channelName = 'تذكير الصلاة على النبي';
+        channelName = L.pick('تذكير الصلاة على النبي', "Salawat reminder");
     }
 
     final details = !sound

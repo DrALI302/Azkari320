@@ -335,7 +335,7 @@ class _DigitalCounterScreenState extends State<DigitalCounterScreen>
             ),
             const SizedBox(height: 20),
             Text(
-              'النشاط خلال ٧ أيام',
+              L.pick('النشاط خلال ٧ أيام', "Activity over 7 days"),
               style: GoogleFonts.cairo(
                 fontSize: 14,
                 fontWeight: FontWeight.bold,
@@ -400,7 +400,10 @@ class _MiniWeeklyChart extends StatelessWidget {
 
   const _MiniWeeklyChart({required this.days, required this.color});
 
-  static const _weekdayLabels = ['اثنين', 'ثلاثاء', 'أربعاء', 'خميس', 'جمعة', 'سبت', 'أحد'];
+  static final _weekdayLabels = [
+    L.pick('اثنين', "Mon"), L.pick('ثلاثاء', "Tue"), L.pick('أربعاء', "Wed"),
+    L.pick('خميس', "Thu"), L.pick('جمعة', "Fri"), L.pick('سبت', "Sat"), L.pick('أحد', "Sun"),
+  ];
 
   @override
   Widget build(BuildContext context) {
