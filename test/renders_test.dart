@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -30,7 +31,34 @@ void main() {
 
   setUpAll(() async {
     GoogleFonts.config.allowRuntimeFetching = false;
-    SharedPreferences.setMockInitialValues({});
+    // The app asks the Android side two questions: which of his recordings are
+    // compiled in, and whether the OS will let the adhan screen open. Answer
+    // them the way the personal build answers, so the renders show the real
+    // list instead of a fallback.
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(
+      const MethodChannel('azkari/power'),
+      (call) async {
+        switch (call.method) {
+          case 'personalAdhanKeys':
+            return <String>['islam', 'qatami', 'jazi', 'omar'];
+          case 'canUseFullScreenIntent':
+            return true;
+          case 'hasPersonalAdhan':
+            return true;
+        }
+        return null;
+      },
+    );
+    // One prayer already on one of his recordings, so the render proves the
+    // names come through and not just the fallback.
+    SharedPreferences.setMockInitialValues({
+      'prayer_settings_v1': jsonEncode({
+        'adhanSound': {'fajr': 'islam', 'dhuhr': 'qatami'},
+        'adhanVolume': 0.9,
+        'adhanFullScreen': true,
+      }),
+    });
     for (final entry in {
       'Cairo': '/tmp/fonts/Cairo.ttf',
       'Amiri': '/tmp/fonts/Amiri-Regular.ttf',
@@ -69,7 +97,7 @@ void main() {
     );
     // Screens that load from storage need a few frames; pumpAndSettle would
     // never finish while a progress indicator is spinning.
-    for (var i = 0; i < 6; i++) {
+    for (var i = 0; i < 14; i++) {
       await tester.pump(const Duration(milliseconds: 120));
     }
     await expectLater(
@@ -94,7 +122,7 @@ void main() {
     await render(tester, '02b-azkar-category', const PrayerAzkarScreen());
     // Open the first category, the way he would.
     await tester.tap(find.text('أذكار الأذان').first);
-    for (var i = 0; i < 6; i++) {
+    for (var i = 0; i < 14; i++) {
       await tester.pump(const Duration(milliseconds: 120));
     }
     await expectLater(

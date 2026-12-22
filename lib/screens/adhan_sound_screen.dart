@@ -52,17 +52,30 @@ class _AdhanSoundScreenState extends State<AdhanSoundScreen> {
     super.dispose();
   }
 
+  /// The settings are what the screen is for, so they are shown the moment they
+  /// arrive. The two platform questions are asked afterwards and filled in when
+  /// they answer: a channel that never answers must not leave the screen on a
+  /// spinner, which is what one await for all three would do.
   Future<void> _load() async {
     final s = await _service.load();
-    final keys = await NotificationService.instance.personalAdhanKeys();
-    final allowed = await NotificationService.instance.canUseFullScreenIntent();
     if (!mounted) return;
-    setState(() {
-      _s = s;
-      _personalAdhanKeys = keys;
-      _fullScreenAllowed = allowed;
-    });
-    WidgetsBinding.instance.addPostFrameCallback((_) => _scrollTo(widget.section));
+    setState(() => _s = s);
+    WidgetsBinding.instance
+        .addPostFrameCallback((_) => _scrollTo(widget.section));
+
+    try {
+      final keys = await NotificationService.instance.personalAdhanKeys();
+      if (mounted) setState(() => _personalAdhanKeys = keys);
+    } catch (_) {
+      // No personal recordings in this build: the licensed two remain.
+    }
+    try {
+      final allowed =
+          await NotificationService.instance.canUseFullScreenIntent();
+      if (mounted) setState(() => _fullScreenAllowed = allowed);
+    } catch (_) {
+      // Unknown state: the row says so rather than blocking the screen.
+    }
   }
 
   void _scrollTo(AdhanSection section) {
