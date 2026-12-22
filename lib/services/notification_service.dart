@@ -22,6 +22,7 @@ class NotificationDiagnostics {
   final bool? batteryExempt;
   final bool? osEnabled;
   final String? installer;
+  final String? lastScheduleMode;
   final String? lastError;
 
   const NotificationDiagnostics({
@@ -35,6 +36,7 @@ class NotificationDiagnostics {
     required this.batteryExempt,
     required this.osEnabled,
     required this.installer,
+    required this.lastScheduleMode,
     required this.lastError,
   });
 }
@@ -64,6 +66,10 @@ class NotificationService {
   /// Last technical failure, shown in the settings screen so a broken
   /// notification path is visible instead of silent.
   String? lastError;
+
+  /// Which Android schedule mode the last scheduled notification actually
+  /// used, so the diagnostics can say whether the OS refused alarmClock.
+  String? lastScheduleMode;
 
   Future<bool> init() async {
     if (_initialized) return true;
@@ -277,8 +283,14 @@ class NotificationService {
     if (!await init()) return;
     try {
       await _android?.requestExactAlarmsPermission();
+      return;
     } catch (e) {
       lastError = 'exact: $e';
+    }
+    try {
+      await _powerChannel.invokeMethod<bool>('openExactAlarmSettings');
+    } catch (e) {
+      lastError = 'exact settings: $e';
     }
   }
 
@@ -390,6 +402,7 @@ class NotificationService {
       batteryExempt: await batteryExempt(),
       osEnabled: await _readNotificationsEnabled(),
       installer: await installerSource(),
+      lastScheduleMode: lastScheduleMode,
       lastError: lastError,
     );
   }
@@ -463,12 +476,16 @@ class NotificationService {
   }) async {
     final details = _details();
 
-    final exact = await canScheduleExact();
-    final modes = <AndroidScheduleMode>[
-      if (exact) AndroidScheduleMode.exactAllowWhileIdle,
+    // ColorOS (and MIUI) defer ordinary exact alarms, sometimes indefinitely.
+    // setAlarmClock semantics - the same thing a clock app uses - are the ones
+    // those ROMs keep, so try that first and fall back only if the OS refuses.
+    const modes = <AndroidScheduleMode>[
+      AndroidScheduleMode.alarmClock,
+      AndroidScheduleMode.exactAllowWhileIdle,
       AndroidScheduleMode.inexactAllowWhileIdle,
     ];
 
+    final failures = <String>[];
     for (final mode in modes) {
       try {
         await _plugin.zonedSchedule(
@@ -483,18 +500,22 @@ class NotificationService {
           matchDateTimeComponents:
               repeatDaily ? DateTimeComponents.time : null,
         );
+        lastScheduleMode = mode.name;
         lastError = null;
         return true;
       } catch (e) {
-        lastError = 'schedule($mode): $e';
+        failures.add('${mode.name}: $e');
       }
     }
+    lastScheduleMode = null;
+    lastError = 'schedule: ${failures.join(' | ')}';
 
     // Last resort for the test button: show it straight away so the user at
     // least learns whether the notification itself can appear.
     if (!repeatDaily) {
       try {
         await _plugin.show(id, title, body, details);
+        lastScheduleMode = 'immediateFallback';
         return true;
       } catch (e) {
         lastError = 'show: $e';

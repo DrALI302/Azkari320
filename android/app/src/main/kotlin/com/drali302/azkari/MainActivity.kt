@@ -53,6 +53,35 @@ class MainActivity : FlutterActivity() {
                             }
                         }
                     }
+                    "openExactAlarmSettings" -> {
+                        try {
+                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                                startActivity(
+                                    Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM).apply {
+                                        data = Uri.parse("package:$packageName")
+                                    }
+                                )
+                            } else {
+                                startActivity(
+                                    Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+                                        data = Uri.parse("package:$packageName")
+                                    }
+                                )
+                            }
+                            result.success(true)
+                        } catch (e: Exception) {
+                            try {
+                                startActivity(
+                                    Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+                                        data = Uri.parse("package:$packageName")
+                                    }
+                                )
+                                result.success(true)
+                            } catch (e2: Exception) {
+                                result.error("unavailable", e2.message, null)
+                            }
+                        }
+                    }
                     "installerSource" -> {
                         try {
                             val installer = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {

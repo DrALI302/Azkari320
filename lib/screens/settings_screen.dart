@@ -141,6 +141,28 @@ class _SettingsScreenState extends State<SettingsScreen> {
     }
   }
 
+  String _modeLabel(String mode) {
+    switch (mode) {
+      case 'alarmClock':
+        return 'منبه النظام (alarmClock)';
+      case 'exactAllowWhileIdle':
+        return 'دقيق (exactAllowWhileIdle)';
+      case 'inexactAllowWhileIdle':
+        return 'غير دقيق (inexactAllowWhileIdle) — النظام مش هيضمن الوقت';
+      case 'immediateFallback':
+        return 'النظام رفض كل أنماط الجدولة، فبعتناه فورًا بدلها';
+      default:
+        return mode;
+    }
+  }
+
+  Future<void> _openExactAlarmSettings() async {
+    await NotificationService.instance.requestExactPermission();
+    if (mounted) {
+      setState(() => _diagFuture = NotificationService.instance.diagnose());
+    }
+  }
+
   Future<void> _hardTest() async {
     await NotificationService.instance.requestPermission();
     final results = await NotificationService.instance.runHardFallbackTest();
@@ -203,7 +225,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
     }
     final ok = await NotificationService.instance.showTestNotification();
     if (ok) {
-      _showSnackBar('هيوصل تنبيه تجريبي خلال ١٠ ثواني');
+      final mode = NotificationService.instance.lastScheduleMode;
+      _showSnackBar(mode == null
+          ? 'اتظبط التنبيه، بس من غير ما نعرف النمط'
+          : 'اتظبط بنمط: ${_modeLabel(mode)} — المفروض يوصلك خلال ١٠ ثواني');
+      if (mounted) {
+        setState(() => _diagFuture = NotificationService.instance.diagnose());
+      }
       return;
     }
     final immediate = await NotificationService.instance.showImmediateTest();
@@ -892,6 +920,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                 d.channelImportance ?? 'غير معروفة'),
                             _diagRow('التنبيهات الدقيقة مسموحة',
                                 yn(d.exactAllowed)),
+                            _diagRow('نمط آخر تنبيه مجدول',
+                                d.lastScheduleMode == null
+                                    ? 'لسه ما اتجدولش'
+                                    : _modeLabel(d.lastScheduleMode!)),
                             _diagRow('أيقونة احتياطية',
                                 d.usingFallbackIcon ? 'نعم' : 'لا'),
                             _diagRow(
@@ -899,6 +931,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                 d.batteryExempt == null
                                     ? 'غير معروف'
                                     : (d.batteryExempt! ? 'نعم' : 'لا')),
+                            Align(
+                              alignment: Alignment.centerRight,
+                              child: TextButton.icon(
+                                onPressed: _openExactAlarmSettings,
+                                icon: const Icon(Icons.alarm_rounded,
+                                    size: 18),
+                                label: Text('اسمح بالمنبهات والتذكيرات',
+                                    style: GoogleFonts.cairo(fontSize: 12.5)),
+                              ),
+                            ),
                             Align(
                               alignment: Alignment.centerRight,
                               child: TextButton.icon(
@@ -924,8 +966,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
                               _diagRow('آخر خطأ', d.lastError!),
                             const SizedBox(height: 8),
                             Text(
-                              'على أوبو (ColorOS) لازم كمان: الإعدادات ← التطبيقات ← أذكاري ← الإشعارات (اسمح بها) ← التشغيل التلقائي (اسمح)، '
-                              'والإعدادات ← البطارية ← تشغيل التطبيق في الخلفية بدون قيود.',
+                              'على أوبو (ColorOS) لازم كمان:\n'
+                              '١) الإعدادات ← التطبيقات ← أذكاري ← الإشعارات (اسمح بها)\n'
+                              '٢) الإعدادات ← التطبيقات ← أذكاري ← المنبهات والتذكيرات (اسمح) — من غيرها النظام بيأجل التنبيه\n'
+                              '٣) الإعدادات ← التطبيقات ← أذكاري ← التشغيل التلقائي (اسمح)\n'
+                              '٤) الإعدادات ← البطارية ← أذكاري ← السماح بالنشاط في الخلفية بدون قيود',
                               style: GoogleFonts.cairo(
                                   fontSize: 11.5, height: 1.6),
                             ),
