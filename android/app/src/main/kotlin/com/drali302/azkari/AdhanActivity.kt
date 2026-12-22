@@ -79,7 +79,7 @@ class AdhanActivity : android.app.Activity() {
         // It costs no download and no licence.
         val root = FrameLayout(this)
         root.addView(
-            AdhanBackgroundView(this),
+            AdhanBackgroundView(this, prayer),
             FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.MATCH_PARENT,
                 FrameLayout.LayoutParams.MATCH_PARENT
@@ -289,20 +289,32 @@ class AdhanActivity : android.app.Activity() {
 
 
 /**
- * The adhan screen's backdrop: a night sky warming to sand at the horizon, a
- * crescent, and the silhouette of a mosque with a minaret. Drawn with a Canvas
- * so it is sharp on every screen and adds nothing to the APK.
+ * The adhan screen's backdrop. The sky belongs to the prayer: dawn is cold blue
+ * warming to rose, sunrise and sunset are orange, noon is a clean bright blue
+ * with the sun high, the afternoon is soft and golden, and the two night prayers
+ * are a dark sky with stars and a crescent. Drawn with a Canvas so it is sharp
+ * on every screen and adds nothing to the APK.
  */
-private class AdhanBackgroundView(context: android.content.Context) :
+private class AdhanBackgroundView(context: android.content.Context, prayer: String) :
     android.view.View(context) {
 
-    private val sky = android.graphics.LinearGradient(
-        0f, 0f, 0f, 1200f,
-        intArrayOf(0xFF0B1F2A.toInt(), 0xFF1D3B3A.toInt(), 0xFF6B5A3C.toInt(), 0xFFC89A5B.toInt()),
-        floatArrayOf(0f, 0.45f, 0.78f, 1f),
-        android.graphics.Shader.TileMode.CLAMP
-    )
     private val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
+    private val isSunrise = prayer == "الشروق"
+    private val isDhuhr = prayer == "الظهر"
+    private val isAsr = prayer == "العصر"
+    private val isMaghrib = prayer == "المغرب"
+    private val isIsha = prayer == "العشاء"
+    private val isFajr = prayer == "الفجر"
+
+    private val skyColors: IntArray = when {
+        isFajr -> intArrayOf(0xFF101B33.toInt(), 0xFF3A3F6B.toInt(), 0xFF8A6A8E.toInt(), 0xFFE0A177.toInt())
+        isSunrise -> intArrayOf(0xFF2A2E52.toInt(), 0xFFB4653F.toInt(), 0xFFE9A05A.toInt(), 0xFFF7D9A0.toInt())
+        isDhuhr -> intArrayOf(0xFF2E7EC4.toInt(), 0xFF63A9DD.toInt(), 0xFFA8CFEA.toInt(), 0xFFE6F1F8.toInt())
+        isAsr -> intArrayOf(0xFF3F6FA0.toInt(), 0xFF8FA9BC.toInt(), 0xFFE0C48A.toInt(), 0xFFF3E2BC.toInt())
+        isMaghrib -> intArrayOf(0xFF2B2A52.toInt(), 0xFF8E4436.toInt(), 0xFFD9762F.toInt(), 0xFFF4B45E.toInt())
+        isIsha -> intArrayOf(0xFF060F1C.toInt(), 0xFF0E2033.toInt(), 0xFF17324A.toInt(), 0xFF2A4A5E.toInt())
+        else -> intArrayOf(0xFF2E7EC4.toInt(), 0xFF63A9DD.toInt(), 0xFFA8CFEA.toInt(), 0xFFE6F1F8.toInt())
+    }
 
     override fun onDraw(canvas: android.graphics.Canvas) {
         val w = width.toFloat()
@@ -310,35 +322,74 @@ private class AdhanBackgroundView(context: android.content.Context) :
 
         paint.shader = android.graphics.LinearGradient(
             0f, 0f, 0f, h,
-            intArrayOf(
-                0xFF0B1F2A.toInt(),
-                0xFF1D3B3A.toInt(),
-                0xFF6B5A3C.toInt(),
-                0xFFC89A5B.toInt()
-            ),
-            floatArrayOf(0f, 0.45f, 0.78f, 1f),
+            skyColors,
+            floatArrayOf(0f, 0.45f, 0.75f, 1f),
             android.graphics.Shader.TileMode.CLAMP
         )
         canvas.drawRect(0f, 0f, w, h, paint)
         paint.shader = null
 
-        // the crescent
-        paint.color = 0x33FFF6DC
-        canvas.drawCircle(w * 0.78f, h * 0.16f, w * 0.10f, paint)
-        paint.color = 0xFF1D3B3A.toInt()
-        canvas.drawCircle(w * 0.74f, h * 0.145f, w * 0.09f, paint)
+        val night = isIsha || isFajr
+        val showSun = !night
 
-        // the silhouette
+        if (showSun) {
+            // Low near the horizon at sunrise and sunset, high and small at noon.
+            val low = isSunrise || isMaghrib || isAsr
+            val cx = w * 0.72f
+            val cy = if (low) h * 0.58f else h * 0.22f
+            val r = if (low) w * 0.085f else w * 0.055f
+
+            paint.shader = android.graphics.RadialGradient(
+                cx, cy, r * 4.5f,
+                intArrayOf(0x8CFFF3C4.toInt(), 0x00FFF3C4),
+                floatArrayOf(0f, 1f),
+                android.graphics.Shader.TileMode.CLAMP
+            )
+            canvas.drawCircle(cx, cy, r * 4.5f, paint)
+            paint.shader = null
+            paint.color = 0xFFFFF6D8.toInt()
+            canvas.drawCircle(cx, cy, r, paint)
+        }
+
+        if (night) {
+            // Stars first, so the moon sits over them.
+            paint.color = 0x88FFF6DC.toInt()
+            val rnd = java.util.Random(11)
+            for (i in 0 until 70) {
+                val x = rnd.nextFloat() * w
+                val y = rnd.nextFloat() * h * 0.5f
+                canvas.drawCircle(x, y, rnd.nextFloat() * 1.5f + 0.4f, paint)
+            }
+
+            // A crescent drawn as one shape: a disc with a second disc
+            // subtracted, so it reads as a moon and not two circles.
+            val cx = w * 0.76f
+            val cy = h * 0.17f
+            val r = w * 0.085f
+            val outer = android.graphics.Path().apply {
+                addOval(cx - r, cy - r, cx + r, cy + r, android.graphics.Path.Direction.CW)
+            }
+            val bite = android.graphics.Path().apply {
+                val bx = cx + r * 0.55f
+                val by = cy - r * 0.28f
+                val br = r * 0.92f
+                addOval(bx - br, by - br, bx + br, by + br, android.graphics.Path.Direction.CW)
+            }
+            val crescent = android.graphics.Path().apply {
+                op(outer, bite, android.graphics.Path.Op.DIFFERENCE)
+            }
+            paint.color = 0xFFFFF6DC.toInt()
+            canvas.drawPath(crescent, paint)
+        }
+
+        // The silhouette: dome, its wall, a minaret, and the ground.
         paint.color = 0xFF0A1512.toInt()
         val base = h * 0.80f
-        // dome
         canvas.drawCircle(w * 0.30f, base - h * 0.055f, w * 0.115f, paint)
         canvas.drawRect(w * 0.185f, base - h * 0.055f, w * 0.415f, h, paint)
-        // minaret
         canvas.drawRect(w * 0.62f, base - h * 0.20f, w * 0.655f, h, paint)
         canvas.drawCircle(w * 0.6375f, base - h * 0.205f, w * 0.035f, paint)
         canvas.drawRect(w * 0.628f, base - h * 0.245f, w * 0.647f, base - h * 0.20f, paint)
-        // the ground
         canvas.drawRect(0f, base + h * 0.02f, w, h, paint)
     }
 }

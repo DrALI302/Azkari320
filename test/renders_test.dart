@@ -131,4 +131,9 @@ void main() {
   testWidgets('adhan screen design', (tester) async {
     await render(tester, '07-adhan', const AdhanPreview());
   });
+
+  testWidgets('adhan screen at night', (tester) async {
+    await render(tester, '07b-adhan-night',
+        const AdhanPreview(prayer: 'العشاء', reciter: 'عمر هشام'));
+  });
 }
