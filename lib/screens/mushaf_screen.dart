@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -23,6 +24,9 @@ class _MushafScreenState extends State<MushafScreen> {
   String? _error;
   int? _lastSurah;
   int _lastAyah = 1;
+  bool _searching = false;
+  String _query = '';
+  List<_Hit> _hits = const [];
 
   @override
   void initState() {
@@ -75,6 +79,72 @@ class _MushafScreenState extends State<MushafScreen> {
     );
   }
 
+  void _runSearch(String raw) {
+    final surahs = _surahs;
+    if (surahs == null) return;
+    final q = _normalise(raw);
+    if (q.isEmpty) {
+      setState(() {
+        _query = '';
+        _hits = const [];
+      });
+      return;
+    }
+    final hits = <_Hit>[];
+    for (final surah in surahs) {
+      for (final ayah in surah.ayahs) {
+        if (_normalise(ayah.text).contains(q)) {
+          hits.add(_Hit(surah: surah, ayah: ayah));
+          if (hits.length >= 300) break;
+        }
+      }
+      if (hits.length >= 300) break;
+    }
+    setState(() {
+      _query = raw;
+      _hits = hits;
+    });
+  }
+
+  /// Folds the Uthmani text down to what a plain keyboard can type: no
+  /// diacritics, no tatweel, alef forms to bare alef, alef-maqsura to ya, and
+  /// ta-marbuta to ha, so «الصلوة» and «الصلاة» find each other.
+  static String _normalise(String input) {
+    final buffer = StringBuffer();
+    for (final rune in input.runes) {
+      // Diacritics, Quranic annotation marks and tatweel.
+      if ((rune >= 0x064B && rune <= 0x065F) ||
+          rune == 0x0670 ||
+          (rune >= 0x06D6 && rune <= 0x06ED) ||
+          rune == 0x0640 ||
+          rune == 0x06E1 ||
+          rune == 0x06E2 ||
+          rune == 0x06E5 ||
+          rune == 0x06E6 ||
+          rune == 0x06E7 ||
+          rune == 0x06E8 ||
+          rune == 0x0653 ||
+          rune == 0x0654 ||
+          rune == 0x0655) {
+        continue;
+      }
+      var char = rune;
+      if (char == 0x0623 || char == 0x0625 || char == 0x0622 || char == 0x0671) {
+        char = 0x0627; // alef
+      } else if (char == 0x0649) {
+        char = 0x064A; // alef maqsura -> ya
+      } else if (char == 0x0629) {
+        char = 0x0647; // ta marbuta -> ha
+      } else if (char == 0x0624) {
+        char = 0x0648; // waw with hamza
+      } else if (char == 0x0626) {
+        char = 0x064A; // ya with hamza
+      }
+      buffer.writeCharCode(char);
+    }
+    return buffer.toString().trim();
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -82,7 +152,34 @@ class _MushafScreenState extends State<MushafScreen> {
     final surahs = _surahs;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('المصحف')),
+      appBar: AppBar(
+        title: _searching
+            ? TextField(
+                autofocus: true,
+                textInputAction: TextInputAction.search,
+                decoration: const InputDecoration(
+                  hintText: 'ابحث في القرآن',
+                  border: InputBorder.none,
+                ),
+                onChanged: _runSearch,
+              )
+            : const Text('المصحف'),
+        actions: [
+          IconButton(
+            tooltip: _searching ? 'إغلاق البحث' : 'بحث',
+            icon: Icon(_searching ? Icons.close_rounded : Icons.search_rounded),
+            onPressed: () {
+              setState(() {
+                _searching = !_searching;
+                if (!_searching) {
+                  _query = '';
+                  _hits = const [];
+                }
+              });
+            },
+          ),
+        ],
+      ),
       body: _error != null
           ? Center(
               child: Padding(
@@ -93,7 +190,9 @@ class _MushafScreenState extends State<MushafScreen> {
             )
           : surahs == null
               ? const Center(child: CircularProgressIndicator())
-              : ListView.builder(
+              : _query.isNotEmpty
+                  ? _buildHits(context, theme, scheme)
+                  : ListView.builder(
                   padding: const EdgeInsets.fromLTRB(12, 12, 12, 24),
                   itemCount: surahs.length + 2,
                   itemBuilder: (context, index) {
@@ -155,6 +254,63 @@ class _MushafScreenState extends State<MushafScreen> {
                 ),
     );
   }
+
+  Widget _buildHits(BuildContext context, ThemeData theme, ColorScheme scheme) {
+    if (_hits.isEmpty) {
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Text(
+            'مفيش نتائج لـ «$_query».\nجرّب كلمة واحدة من غير تشكيل.',
+            textAlign: TextAlign.center,
+            style: GoogleFonts.cairo(fontSize: 14),
+          ),
+        ),
+      );
+    }
+    return ListView.builder(
+      padding: const EdgeInsets.fromLTRB(12, 8, 12, 24),
+      itemCount: _hits.length + 1,
+      itemBuilder: (context, index) {
+        if (index == 0) {
+          return Padding(
+            padding: const EdgeInsets.fromLTRB(6, 6, 6, 10),
+            child: Text(
+              '${_arabicNumber(_hits.length)} نتيجة',
+              style: GoogleFonts.cairo(
+                fontSize: 12.5,
+                color: scheme.onSurfaceVariant,
+              ),
+            ),
+          );
+        }
+        final hit = _hits[index - 1];
+        return Card(
+          margin: const EdgeInsets.only(bottom: 6),
+          child: ListTile(
+            onTap: () => _open(hit.surah.number, ayah: hit.ayah.number),
+            title: Text(
+              hit.ayah.text,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: GoogleFonts.amiri(fontSize: 19, height: 1.9),
+            ),
+            subtitle: Text(
+              '${hit.surah.name} · الآية ${_arabicNumber(hit.ayah.number)}',
+              style: GoogleFonts.cairo(fontSize: 12),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _Hit {
+  final _Surah surah;
+  final _Ayah ayah;
+
+  const _Hit({required this.surah, required this.ayah});
 }
 
 class _ContinueCard extends StatelessWidget {
@@ -315,7 +471,9 @@ class _SurahReaderState extends State<_SurahReader> {
           final ayah = ayahs[i];
           final key = _itemKeys.putIfAbsent(ayah.number, () => GlobalKey());
           final highlight = ayah.number == _currentAyah;
-          return Container(
+          return GestureDetector(
+            onLongPress: () => _showAyahSheet(ayah),
+            child: Container(
             key: key,
             margin: const EdgeInsets.symmetric(vertical: 3),
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
@@ -344,8 +502,52 @@ class _SurahReaderState extends State<_SurahReader> {
               textAlign: TextAlign.right,
               textDirection: TextDirection.rtl,
             ),
+            ),
           );
         },
+      ),
+    );
+  }
+
+  /// Long-press menu for one ayah: the reference and a copy that carries it.
+  void _showAyahSheet(_Ayah ayah) {
+    final reference = '${_surah.name}: ${_arabicNumber(ayah.number)}';
+    showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      builder: (ctx) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 4, 20, 8),
+              child: Text(
+                reference,
+                style: GoogleFonts.cairo(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+            ListTile(
+              leading: const Icon(Icons.copy_rounded),
+              title: Text('انسخ الآية مع المرجع',
+                  style: GoogleFonts.cairo()),
+              onTap: () async {
+                await Clipboard.setData(
+                  ClipboardData(text: '${ayah.text} ﴿$reference﴾'),
+                );
+                if (ctx.mounted) Navigator.pop(ctx);
+                if (mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('اتنسخت مع المرجع')),
+                  );
+                }
+              },
+            ),
+            const SizedBox(height: 8),
+          ],
+        ),
       ),
     );
   }
