@@ -1,6 +1,10 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
+import 'package:file_selector/file_selector.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:path_provider/path_provider.dart';
 
 import '../services/notification_service.dart';
 import '../services/prayer_service.dart';
@@ -21,9 +25,18 @@ class _PrayerSettingsScreenState extends State<PrayerSettingsScreen> {
   final _lngCtrl = TextEditingController();
 
   @override
+  bool? _fullScreenAllowed;
+
   void initState() {
     super.initState();
     _load();
+    _loadFullScreenState();
+  }
+
+  Future<void> _loadFullScreenState() async {
+    final ok = await NotificationService.instance.canUseFullScreenIntent();
+    if (!mounted) return;
+    setState(() => _fullScreenAllowed = ok);
   }
 
   @override
@@ -48,6 +61,48 @@ class _PrayerSettingsScreenState extends State<PrayerSettingsScreen> {
     await _service.save(s);
     // Keep the armed alarms in step with the switches.
     await NotificationService.instance.syncAdhan(s);
+  }
+
+  /// Copies a recording the user picked into the app's own storage, so the
+  /// adhan still plays after the picker's temporary permission is gone.
+  Future<void> _pickAdhanFile(PrayerKey key) async {
+    try {
+      const audio = XTypeGroup(label: 'audio', extensions: ['mp3', 'm4a', 'ogg', 'wav', 'aac', 'opus']);
+      final picked = await openFile(acceptedTypeGroups: const [audio]);
+      if (picked == null) return;
+
+      final dir = await getApplicationDocumentsDirectory();
+      final ext = picked.name.contains('.')
+          ? picked.name.substring(picked.name.lastIndexOf('.'))
+          : '.mp3';
+      final target = File('${dir.path}/adhan_${key.name}$ext');
+      await File(picked.path).copy(target.path);
+
+      final map = Map<String, String>.from(_s!.adhanCustomFile);
+      map[key.name] = target.path;
+      final sounds = Map<String, String>.from(_s!.adhanSound);
+      sounds[key.name] = 'custom';
+      await _update(_s!.copyWith(adhanSound: sounds, adhanCustomFile: map));
+    } catch (e) {
+      if (!mounted) return;
+      await showDialog<void>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: Text('تعذر فتح الملف', style: GoogleFonts.cairo()),
+          content: SelectableText(
+            'مقدرناش نقرا الملف ده ($e). جرّب ملف تاني من مدير الملفات، '
+            'أو انسخه الأول لمجلد التنزيلات.',
+            style: GoogleFonts.cairo(fontSize: 13, height: 1.7),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: Text('تمام', style: GoogleFonts.cairo()),
+            ),
+          ],
+        ),
+      );
+    }
   }
 
   void _applyPreset(CityPreset c) {
@@ -358,6 +413,10 @@ class _PrayerSettingsScreenState extends State<PrayerSettingsScreen> {
                                     DropdownMenuItem(
                                         value: 'silent',
                                         child: Text('صامت')),
+                                    if (s.customFileFor(key) != null)
+                                      const DropdownMenuItem(
+                                          value: 'custom',
+                                          child: Text('من موبايلك')),
                                   ],
                                   onChanged: (v) {
                                     if (v == null) return;
@@ -371,6 +430,18 @@ class _PrayerSettingsScreenState extends State<PrayerSettingsScreen> {
                             ],
                           ),
                         ),
+                      Padding(
+                        padding: const EdgeInsets.only(right: 16, bottom: 8),
+                        child: Align(
+                          alignment: Alignment.centerRight,
+                          child: TextButton.icon(
+                            onPressed: () => _pickAdhanFile(key),
+                            icon: const Icon(Icons.folder_open_rounded, size: 18),
+                            label: Text('اختار أذان من موبايلك',
+                                style: GoogleFonts.cairo(fontSize: 12.5)),
+                          ),
+                        ),
+                      ),
                     ],
                   const Divider(height: 24),
                   SwitchListTile(
@@ -384,6 +455,30 @@ class _PrayerSettingsScreenState extends State<PrayerSettingsScreen> {
                     ),
                     value: s.adhanFullScreen,
                     onChanged: (v) => _update(s.copyWith(adhanFullScreen: v)),
+                  ),
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: Text('فتح شاشة الأذان مسموح من النظام',
+                        style: GoogleFonts.cairo(fontSize: 13)),
+                    subtitle: Text(
+                      _fullScreenAllowed == null
+                          ? 'بنقرأ الحالة…'
+                          : (_fullScreenAllowed!
+                              ? 'نعم — الشاشة هتفتح مع الأذان'
+                              : 'لا — النظام مانع فتح الشاشة. الإشعار بصوته '
+                                  'هيوصل، بس الشاشة مش هتفتح لحد ما تسمح بها.'),
+                      style: GoogleFonts.cairo(fontSize: 11.5, height: 1.5),
+                    ),
+                    trailing: _fullScreenAllowed == false
+                        ? TextButton(
+                            onPressed: () async {
+                              await NotificationService.instance
+                                  .openFullScreenIntentSettings();
+                              await _loadFullScreenState();
+                            },
+                            child: Text('اسمح', style: GoogleFonts.cairo()),
+                          )
+                        : null,
                   ),
                   ListTile(
                     contentPadding: EdgeInsets.zero,

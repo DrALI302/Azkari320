@@ -84,6 +84,15 @@ class PrayerSettings {
   /// CC0 recording, the one that carries no licence conditions.
   final Map<String, String> adhanSound;
 
+  /// A file the user picked from his own device for a given prayer, copied
+  /// into the app's private storage. Empty means the built-in recordings.
+  final Map<String, String> adhanCustomFile;
+
+  String? customFileFor(PrayerKey key) {
+    final path = adhanCustomFile[key.name];
+    return (path == null || path.isEmpty) ? null : path;
+  }
+
   /// The full-screen adhan screen with its own volume.
   final bool adhanFullScreen;
   final double adhanVolume;
@@ -102,6 +111,7 @@ class PrayerSettings {
     this.iqamaMinutes = const {},
     this.adhanEnabled = const {},
     this.adhanSound = const {},
+    this.adhanCustomFile = const {},
     this.adhanFullScreen = true,
     this.adhanVolume = 0.9,
   });
@@ -122,6 +132,7 @@ class PrayerSettings {
     Map<String, int>? iqamaMinutes,
     Map<String, bool>? adhanEnabled,
     Map<String, String>? adhanSound,
+    Map<String, String>? adhanCustomFile,
     bool? adhanFullScreen,
     double? adhanVolume,
   }) {
@@ -137,6 +148,7 @@ class PrayerSettings {
       iqamaMinutes: iqamaMinutes ?? this.iqamaMinutes,
       adhanEnabled: adhanEnabled ?? this.adhanEnabled,
       adhanSound: adhanSound ?? this.adhanSound,
+      adhanCustomFile: adhanCustomFile ?? this.adhanCustomFile,
       adhanFullScreen: adhanFullScreen ?? this.adhanFullScreen,
       adhanVolume: adhanVolume ?? this.adhanVolume,
     );
@@ -154,6 +166,7 @@ class PrayerSettings {
         'iqamaMinutes': iqamaMinutes,
         'adhanEnabled': adhanEnabled,
         'adhanSound': adhanSound,
+        'adhanCustomFile': adhanCustomFile,
         'adhanFullScreen': adhanFullScreen,
         'adhanVolume': adhanVolume,
       };
@@ -172,6 +185,9 @@ class PrayerSettings {
               ?.map((k, v) => MapEntry(k.toString(), v.toString())) ??
           const {},
       adhanSound: (j['adhanSound'] as Map?)
+              ?.map((k, v) => MapEntry(k.toString(), v.toString())) ??
+          const {},
+      adhanCustomFile: (j['adhanCustomFile'] as Map?)
               ?.map((k, v) => MapEntry(k.toString(), v.toString())) ??
           const {},
       adhanFullScreen: j['adhanFullScreen'] as bool? ?? true,

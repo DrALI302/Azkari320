@@ -182,11 +182,44 @@ class MainActivity : FlutterActivity(), SensorEventListener {
                             }
                         }
                     }
+                    "canUseFullScreenIntent" -> {
+                        try {
+                            if (Build.VERSION.SDK_INT >= 34) {
+                                val nm = getSystemService(NOTIFICATION_SERVICE) as NotificationManager
+                                result.success(nm.canUseFullScreenIntent())
+                            } else {
+                                result.success(true)
+                            }
+                        } catch (e: Exception) {
+                            result.success(false)
+                        }
+                    }
+                    "openFullScreenIntentSettings" -> {
+                        try {
+                            if (Build.VERSION.SDK_INT >= 34) {
+                                startActivity(
+                                    Intent(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT).apply {
+                                        data = Uri.parse("package:$packageName")
+                                    }
+                                )
+                            } else {
+                                startActivity(
+                                    Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).apply {
+                                        putExtra(Settings.EXTRA_APP_PACKAGE, packageName)
+                                    }
+                                )
+                            }
+                            result.success(true)
+                        } catch (e: Exception) {
+                            result.success(false)
+                        }
+                    }
                     "showAdhanScreen" -> {
                         try {
                             val i = Intent(this, AdhanActivity::class.java).apply {
                                 putExtra("prayer", call.argument<String>("prayer") ?: "الصلاة")
                                 putExtra("sound", call.argument<String>("sound") ?: "cc0")
+                                putExtra("path", call.argument<String>("path") ?: "")
                                 putExtra(
                                     "volume",
                                     (call.argument<Double>("volume") ?: 0.9).toFloat()

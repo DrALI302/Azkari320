@@ -221,6 +221,27 @@ class NotificationService {
     }
   }
 
+  /// Whether the OS will let the full-screen adhan open at all. On Android 14+
+  /// this is a restricted permission the user can withhold.
+  Future<bool> canUseFullScreenIntent() async {
+    try {
+      return await _powerChannel.invokeMethod<bool>('canUseFullScreenIntent') ??
+          false;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  Future<bool> openFullScreenIntentSettings() async {
+    try {
+      return await _powerChannel
+              .invokeMethod<bool>('openFullScreenIntentSettings') ??
+          false;
+    } catch (_) {
+      return false;
+    }
+  }
+
   /// The Android app-standby bucket, the number the system uses to decide how
   /// hard to restrict this app. -1 when it cannot be read.
   Future<int> standbyBucket() async {
@@ -407,10 +428,15 @@ class NotificationService {
       );
     }
 
-    final channelId = sound == 'ccsa' ? 'azkari_adhan_ccsa' : 'azkari_adhan_cc0';
+    final channelId = sound == 'ccsa'
+        ? 'azkari_adhan_ccsa'
+        : 'azkari_adhan_cc0';
+    // A file from the phone plays on the adhan screen; the notification itself
+    // still needs a sound the system owns, so it uses the built-in clip.
+    final effective = sound == 'custom' ? 'cc0' : sound;
     final channelName =
         sound == 'ccsa' ? 'الأذان (تسجيل ٢)' : 'الأذان (تسجيل ١)';
-    final raw = sound == 'ccsa' ? 'adhan_ccsa' : 'adhan_cc0';
+    final raw = effective == 'ccsa' ? 'adhan_ccsa' : 'adhan_cc0';
 
     return _scheduleAdhanNotification(
       id: id,
@@ -424,7 +450,7 @@ class NotificationService {
           importance: Importance.max,
           priority: Priority.max,
           playSound: true,
-          sound: sound == 'default'
+          sound: effective == 'default'
               ? null
               : RawResourceAndroidNotificationSound(raw),
           enableVibration: true,
@@ -501,6 +527,7 @@ class NotificationService {
         prayer: prayer,
         sound: settings.soundFor(key),
         volume: settings.adhanVolume,
+        path: settings.customFileFor(key) ?? '',
       );
     } catch (e) {
       lastError = 'adhan launch: $e';
@@ -513,12 +540,14 @@ class NotificationService {
     required String prayer,
     required String sound,
     required double volume,
+    String path = '',
   }) async {
     try {
       final ok = await _powerChannel.invokeMethod<bool>('showAdhanScreen', {
         'prayer': prayer,
         'sound': sound,
         'volume': volume,
+        'path': path,
       });
       return ok ?? false;
     } catch (e) {
