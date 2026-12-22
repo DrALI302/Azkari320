@@ -51,9 +51,33 @@ class NotificationService {
       return true;
     } catch (e) {
       lastError = 'init: $e';
-      return false;
+      // A missing drawable (a shrinking build can strip it) must not leave the
+      // app with no notifications at all: fall back to the launcher icon.
+      try {
+        await _plugin.initialize(
+          const InitializationSettings(
+            android: AndroidInitializationSettings('@mipmap/ic_launcher'),
+            iOS: DarwinInitializationSettings(
+              requestAlertPermission: false,
+              requestBadgePermission: false,
+              requestSoundPermission: false,
+            ),
+          ),
+        );
+        _initialized = true;
+        _usingFallbackIcon = true;
+        return true;
+      } catch (e2) {
+        lastError = 'init: $e / fallback: $e2';
+        return false;
+      }
     }
   }
+
+  /// True when the dedicated status-bar icon was missing and the launcher icon
+  /// is being used instead.
+  bool _usingFallbackIcon = false;
+  bool get usingFallbackIcon => _usingFallbackIcon;
 
   AndroidFlutterLocalNotificationsPlugin? get _android =>
       _plugin.resolvePlatformSpecificImplementation<
@@ -182,12 +206,12 @@ class NotificationService {
     required String body,
     required bool repeatDaily,
   }) async {
-    const details = NotificationDetails(
+    final details = NotificationDetails(
       android: AndroidNotificationDetails(
         _channelId,
         _channelName,
         channelDescription: _channelDescription,
-        icon: _icon,
+        icon: _usingFallbackIcon ? null : _icon,
         importance: Importance.high,
         priority: Priority.high,
         enableVibration: true,

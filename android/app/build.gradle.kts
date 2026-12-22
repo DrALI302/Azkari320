@@ -50,6 +50,12 @@ android {
 
     buildTypes {
         release {
+            // AGP 9 shrinks resources and code by default. This app points at
+            // drawables and (later) adhan sounds by name from Dart, which the
+            // shrinker cannot see, so it deletes them and notifications fail
+            // with "invalid_icon". Keep both off until the app has a reason.
+            isMinifyEnabled = false
+            isShrinkResources = false
             signingConfig = if (hasReleaseKeystore) {
                 signingConfigs.getByName("release")
             } else {

@@ -38,6 +38,9 @@ jobs:
         continue-on-error: true
         run: flutter analyze
       - run: flutter build apk --release
+      - name: Verify the notification icon really is inside the APK
+        run: |
+          python3 -c "import zipfile;d=zipfile.ZipFile('build/app/outputs/flutter-apk/app-release.apk').read('resources.arsc');assert b'ic_stat_azkari' in d,'ic_stat_azkari is missing from the APK resource table';print('ok: ic_stat_azkari is in the APK resource table')"
       - uses: actions/upload-artifact@v4
         with:
           name: azkari-apk

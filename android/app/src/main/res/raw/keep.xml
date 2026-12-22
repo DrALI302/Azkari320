@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Resources referenced by name from Dart (flutter_local_notifications icons,
+     adhan sounds). Without this a shrinking build deletes them. -->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@drawable/ic_stat_azkari,@mipmap/ic_launcher,@mipmap/ic_launcher_round,@raw/*" />
