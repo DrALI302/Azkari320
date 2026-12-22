@@ -397,7 +397,8 @@ class _PrayerDashboardScreenState extends State<PrayerDashboardScreen> {
                   const SizedBox(height: 2),
                   Text(formatGregorian(_now),
                       textAlign: TextAlign.center,
-                      style: GoogleFonts.cairo(fontSize: 14)),
+                      style: GoogleFonts.cairo(
+                          fontSize: 14, fontWeight: FontWeight.w600)),
                 ],
               ),
             ),
@@ -476,7 +477,7 @@ class _PrayerDashboardScreenState extends State<PrayerDashboardScreen> {
                 e.time,
                 style: GoogleFonts.cairo(
                   fontSize: 15,
-                  fontWeight: isNext ? FontWeight.bold : FontWeight.w400,
+                  fontWeight: isNext ? FontWeight.bold : FontWeight.w600,
                   color: isNext ? scheme.primary : null,
                 ),
               ),
@@ -518,7 +519,7 @@ class _PrayerDashboardScreenState extends State<PrayerDashboardScreen> {
                       iqama,
                       style: GoogleFonts.cairo(
                         fontSize: 15,
-                        fontWeight: FontWeight.w400,
+                        fontWeight: FontWeight.w500,
                         color: scheme.onSurface.withValues(alpha: 0.8),
                       ),
                     ),
