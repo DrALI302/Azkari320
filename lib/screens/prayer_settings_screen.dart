@@ -408,11 +408,11 @@ class _PrayerSettingsScreenState extends State<PrayerSettingsScreen> {
                                 child: DropdownButton<String>(
                                   isExpanded: true,
                                   value: s.soundFor(key),
-                                  items: const [
-                                    DropdownMenuItem(
+                                  items: [
+                                    const DropdownMenuItem(
                                         value: 'cc0',
                                         child: Text('أذان (تسجيل ١)')),
-                                    DropdownMenuItem(
+                                    const DropdownMenuItem(
                                         value: 'ccsa',
                                         child: Text('أذان (تسجيل ٢)')),
                                     if (_personalAdhan) ...[
