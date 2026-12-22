@@ -375,6 +375,7 @@ class _SurahReader extends StatefulWidget {
 }
 
 class _SurahReaderState extends State<_SurahReader> {
+  Map<int, String>? _tafsir;
   late _Surah _surah = widget.surah;
   late final ScrollController _controller = ScrollController();
   final _itemKeys = <int, GlobalKey>{};
@@ -509,6 +510,56 @@ class _SurahReaderState extends State<_SurahReader> {
     );
   }
 
+  Future<void> _loadTafsir() async {
+    if (_tafsir != null) return;
+    final raw = await DefaultAssetBundle.of(context)
+        .loadString('assets/tafsir/muyassar.json');
+    final data = jsonDecode(raw) as Map<String, dynamic>;
+    final surahs = data['surahs'] as List;
+    final entry = surahs.firstWhere(
+      (e) => (e as Map<String, dynamic>)['n'] == _surah.number,
+      orElse: () => null,
+    ) as Map<String, dynamic>?;
+    final map = <int, String>{};
+    if (entry != null) {
+      for (final a in entry['ayahs'] as List) {
+        final m = a as Map<String, dynamic>;
+        map[(m['a'] as num).toInt()] = m['t'] as String? ?? '';
+      }
+    }
+    if (mounted) setState(() => _tafsir = map);
+  }
+
+  Future<void> _showTafsir(_Ayah ayah) async {
+    await _loadTafsir();
+    if (!mounted) return;
+    final text = _tafsir?[ayah.number] ?? '';
+    await showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(
+          'التفسير الميسر · ${_surah.name}: ${_arabicNumber(ayah.number)}',
+          style: GoogleFonts.cairo(fontSize: 15),
+        ),
+        content: SizedBox(
+          width: double.maxFinite,
+          child: SingleChildScrollView(
+            child: SelectableText(
+              text.isEmpty ? 'مفيش تفسير لهذه الآية في الملف.' : text,
+              style: GoogleFonts.amiri(fontSize: 17, height: 1.9),
+            ),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: Text('تمام', style: GoogleFonts.cairo()),
+          ),
+        ],
+      ),
+    );
+  }
+
   /// Long-press menu for one ayah: the reference and a copy that carries it.
   void _showAyahSheet(_Ayah ayah) {
     final reference = '${_surah.name}: ${_arabicNumber(ayah.number)}';
@@ -543,6 +594,18 @@ class _SurahReaderState extends State<_SurahReader> {
                     const SnackBar(content: Text('اتنسخت مع المرجع')),
                   );
                 }
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.menu_book_rounded),
+              title: Text('التفسير الميسر', style: GoogleFonts.cairo()),
+              subtitle: Text(
+                'تفسير الآية، متاح بدون إنترنت',
+                style: GoogleFonts.cairo(fontSize: 12),
+              ),
+              onTap: () {
+                Navigator.pop(ctx);
+                _showTafsir(ayah);
               },
             ),
             const SizedBox(height: 8),
