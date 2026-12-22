@@ -244,22 +244,33 @@ class _SettingsScreenState extends State<SettingsScreen> {
     }
   }
 
+
+  /// The salawat reminder is a cadence: a start time, an interval and a number
+  /// of repeats. Everything that changes any of those goes through here, so the
+  /// armed notifications always match the screen.
+  Future<void> _syncSalawat() async {
+    if (!_settings.salawatReminderEnabled) {
+      await NotificationService.instance.cancelSalawatReminder();
+      return;
+    }
+    await NotificationService.instance.scheduleSalawatCadence(
+      start: TimeOfDay(
+        hour: _settings.salawatReminderHour,
+        minute: _settings.salawatReminderMinute,
+      ),
+      intervalMinutes: _settings.salawatIntervalMinutes,
+      repeat: _settings.salawatRepeat,
+      target: _settings.salawatTarget,
+      sound: _settings.salawatSoundEnabled,
+    );
+  }
+
   Future<void> _toggleSalawatReminder(bool enabled) async {
     if (enabled && !await _ensureNotificationPermission()) return;
 
     await _updateSettings(_settings.copyWith(salawatReminderEnabled: enabled));
 
-    if (enabled) {
-      await NotificationService.instance.scheduleSalawatReminder(
-        TimeOfDay(
-          hour: _settings.salawatReminderHour,
-          minute: _settings.salawatReminderMinute,
-        ),
-        _settings.salawatTarget,
-      );
-    } else {
-      await NotificationService.instance.cancelSalawatReminder();
-    }
+    await _syncSalawat();
   }
 
   Future<void> _pickSalawatTime() async {
@@ -272,16 +283,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
     );
     if (picked == null) return;
 
-    if (_settings.salawatReminderEnabled) {
-      await NotificationService.instance.scheduleSalawatReminder(
-        picked,
-        _settings.salawatTarget,
-      );
-    }
     await _updateSettings(_settings.copyWith(
       salawatReminderHour: picked.hour,
       salawatReminderMinute: picked.minute,
     ));
+    await _syncSalawat();
   }
 
   Future<void> _editSalawatTarget() async {
@@ -311,15 +317,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     );
     if (value == null || value <= 0) return;
     await _updateSettings(_settings.copyWith(salawatTarget: value));
-    if (_settings.salawatReminderEnabled) {
-      await NotificationService.instance.scheduleSalawatReminder(
-        TimeOfDay(
-          hour: _settings.salawatReminderHour,
-          minute: _settings.salawatReminderMinute,
-        ),
-        value,
-      );
-    }
+    await _syncSalawat();
   }
 
   /// Asks for the notification permission and explains any refusal, so a
@@ -1097,8 +1095,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       style: GoogleFonts.cairo()),
                   subtitle: Text(
                     _settings.salawatReminderEnabled
-                        ? 'يومياً الساعة ${_formatTime(TimeOfDay(hour: _settings.salawatReminderHour, minute: _settings.salawatReminderMinute))} · '
-                            '${_settings.salawatTarget} مرة'
+                        ? 'كل ${_settings.salawatIntervalMinutes} دقيقة · '
+                            '${_settings.salawatRepeat} مرات · '
+                            '${_settings.salawatTarget} مرة في كل تنبيه'
                         : 'غير مفعّل',
                     style: GoogleFonts.cairo(fontSize: 12),
                   ),
@@ -1115,25 +1114,84 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     onChanged: (v) async {
                       await _updateSettings(
                           _settings.copyWith(salawatSoundEnabled: v));
-                      if (_settings.salawatReminderEnabled) {
-                        await NotificationService.instance
-                            .scheduleSalawatReminder(
-                          TimeOfDay(
-                            hour: _settings.salawatReminderHour,
-                            minute: _settings.salawatReminderMinute,
-                          ),
-                          _settings.salawatTarget,
-                          sound: v,
-                        );
-                      }
+                      await _syncSalawat();
                     },
                   ),
                 if (_settings.salawatReminderEnabled) ...[
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Text('كل قد إيه؟',
+                            style: GoogleFonts.cairo(fontSize: 13)),
+                        const SizedBox(height: 6),
+                        Wrap(
+                          spacing: 8,
+                          children: [
+                            for (final minutes in [15, 30, 60, 120])
+                              ChoiceChip(
+                                label: Text(
+                                  minutes < 60
+                                      ? '$minutes دقيقة'
+                                      : '${minutes ~/ 60} ساعة',
+                                  style: GoogleFonts.cairo(fontSize: 12.5),
+                                ),
+                                selected:
+                                    _settings.salawatIntervalMinutes == minutes,
+                                onSelected: (_) async {
+                                  await _updateSettings(_settings.copyWith(
+                                      salawatIntervalMinutes: minutes));
+                                  await _syncSalawat();
+                                },
+                              ),
+                          ],
+                        ),
+                        const SizedBox(height: 10),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Text('عدد التكرارات',
+                                  style: GoogleFonts.cairo(fontSize: 13)),
+                            ),
+                            IconButton(
+                              onPressed: _settings.salawatRepeat <= 1
+                                  ? null
+                                  : () async {
+                                      await _updateSettings(
+                                          _settings.copyWith(
+                                              salawatRepeat:
+                                                  _settings.salawatRepeat - 1));
+                                      await _syncSalawat();
+                                    },
+                              icon: const Icon(Icons.remove_circle_outline),
+                            ),
+                            Text('${_settings.salawatRepeat}',
+                                style: GoogleFonts.cairo(
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w700)),
+                            IconButton(
+                              onPressed: _settings.salawatRepeat >= 12
+                                  ? null
+                                  : () async {
+                                      await _updateSettings(
+                                          _settings.copyWith(
+                                              salawatRepeat:
+                                                  _settings.salawatRepeat + 1));
+                                      await _syncSalawat();
+                                    },
+                              icon: const Icon(Icons.add_circle_outline),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
                   ListTile(
                     contentPadding:
                         const EdgeInsets.only(right: 16, left: 16, bottom: 4),
                     leading: const SizedBox(width: 24),
-                    title: Text('وقت التذكير',
+                    title: Text('وقت أول تنبيه',
                         style: GoogleFonts.cairo(fontSize: 13)),
                     trailing: TextButton(
                       onPressed: _pickSalawatTime,

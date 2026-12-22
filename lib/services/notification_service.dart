@@ -754,12 +754,51 @@ class NotificationService {
         sound: sound,
       );
 
+  /// Arms the salawat reminder as a cadence: the first one at [start], then one
+  /// every [intervalMinutes] until [repeat] of them are armed. Each carries the
+  /// count he chose, and each opens the counter when tapped.
+  Future<int> scheduleSalawatCadence({
+    required TimeOfDay start,
+    required int intervalMinutes,
+    required int repeat,
+    required int target,
+    bool sound = true,
+  }) async {
+    await cancelSalawatReminder();
+    if (!await init()) return 0;
+    final now = DateTime.now();
+    var armed = 0;
+    final count = repeat.clamp(1, 48);
+    for (var k = 0; k < count; k++) {
+      var at = DateTime(now.year, now.month, now.day, start.hour, start.minute)
+          .add(Duration(minutes: intervalMinutes * k));
+      if (!at.isAfter(now)) {
+        at = at.add(const Duration(days: 1));
+      }
+      final ok = await _zonedSchedule(
+        id: salawatNotificationId + k,
+        when: tz.TZDateTime.from(at, tz.local),
+        title: 'الصلاة على النبي ﷺ',
+        body: 'صلّ على النبي ﷺ $target مرة',
+        repeatDaily: false,
+        payload: DeepLinks.salawatCounter,
+        sound: sound,
+      );
+      if (ok) armed++;
+    }
+    return armed;
+  }
+
   Future<void> cancelSalawatReminder() async {
     await init();
-    await _plugin.cancel(salawatNotificationId);
+    for (var k = 0; k <= 48; k++) {
+      await _plugin.cancel(salawatNotificationId + k);
+    }
     try {
       final prefs = await SharedPreferences.getInstance();
-      await prefs.remove('reminder_next_$salawatNotificationId');
+      for (var k = 0; k <= 48; k++) {
+        await prefs.remove('reminder_next_${salawatNotificationId + k}');
+      }
     } catch (_) {
       // Nothing to clear.
     }
@@ -1053,7 +1092,9 @@ class NotificationService {
         clip = 'reminder_evening';
         channelId = 'azkari_reminders_evening_v1';
         channelName = 'تذكير أذكار المساء';
-      case salawatNotificationId:
+      // The salawat cadence arms several notifications from the same base id,
+      // so the whole range belongs to the same clip and channel.
+      case >= salawatNotificationId && <= salawatNotificationId + 48:
         clip = 'reminder_salawat';
         channelId = 'azkari_reminders_salawat_v1';
         channelName = 'تذكير الصلاة على النبي';

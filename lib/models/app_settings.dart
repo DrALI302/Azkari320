@@ -15,6 +15,11 @@ class AppSettings {
   final bool morningSoundEnabled;
   final bool eveningSoundEnabled;
   final bool salawatSoundEnabled;
+
+  /// The salawat reminder is a cadence, not a single daily time: it repeats
+  /// every [salawatIntervalMinutes] for [salawatRepeat] notifications.
+  final int salawatIntervalMinutes;
+  final int salawatRepeat;
   final bool salawatReminderEnabled;
   final int salawatReminderHour;
   final int salawatReminderMinute;
@@ -39,6 +44,8 @@ class AppSettings {
     this.morningSoundEnabled = true,
     this.eveningSoundEnabled = true,
     this.salawatSoundEnabled = true,
+    this.salawatIntervalMinutes = 60,
+    this.salawatRepeat = 3,
     this.salawatReminderEnabled = false,
     this.salawatReminderHour = 20,
     this.salawatReminderMinute = 0,
@@ -66,6 +73,8 @@ class AppSettings {
     bool? morningSoundEnabled,
     bool? eveningSoundEnabled,
     bool? salawatSoundEnabled,
+    int? salawatIntervalMinutes,
+    int? salawatRepeat,
     bool? salawatReminderEnabled,
     int? salawatReminderHour,
     int? salawatReminderMinute,
@@ -99,6 +108,9 @@ class AppSettings {
       morningSoundEnabled: morningSoundEnabled ?? this.morningSoundEnabled,
       eveningSoundEnabled: eveningSoundEnabled ?? this.eveningSoundEnabled,
       salawatSoundEnabled: salawatSoundEnabled ?? this.salawatSoundEnabled,
+      salawatIntervalMinutes:
+          salawatIntervalMinutes ?? this.salawatIntervalMinutes,
+      salawatRepeat: salawatRepeat ?? this.salawatRepeat,
       salawatReminderEnabled:
           salawatReminderEnabled ?? this.salawatReminderEnabled,
       salawatReminderHour: salawatReminderHour ?? this.salawatReminderHour,
@@ -123,6 +135,8 @@ class AppSettings {
         'morningSoundEnabled': morningSoundEnabled,
         'eveningSoundEnabled': eveningSoundEnabled,
         'salawatSoundEnabled': salawatSoundEnabled,
+        'salawatIntervalMinutes': salawatIntervalMinutes,
+        'salawatRepeat': salawatRepeat,
         'salawatReminderEnabled': salawatReminderEnabled,
         'salawatReminderHour': salawatReminderHour,
         'salawatReminderMinute': salawatReminderMinute,
@@ -157,6 +171,9 @@ class AppSettings {
       morningSoundEnabled: json['morningSoundEnabled'] as bool? ?? true,
       eveningSoundEnabled: json['eveningSoundEnabled'] as bool? ?? true,
       salawatSoundEnabled: json['salawatSoundEnabled'] as bool? ?? true,
+      salawatIntervalMinutes:
+          (json['salawatIntervalMinutes'] as num?)?.toInt() ?? 60,
+      salawatRepeat: (json['salawatRepeat'] as num?)?.toInt() ?? 3,
       salawatReminderEnabled:
           json['salawatReminderEnabled'] as bool? ?? false,
       salawatReminderHour:
