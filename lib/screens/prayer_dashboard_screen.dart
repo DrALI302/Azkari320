@@ -16,7 +16,7 @@ import 'prayer_month_screen.dart';
 /// times, and the Hijri and Gregorian dates.
 class PrayerDashboardScreen extends StatefulWidget {
   final VoidCallback onContinue;
-  final String continueLabel;
+  final String? continueLabel;
 
   /// True when this screen is the app's own root: back then asks for a second
   /// press instead of dropping the user out of the app on the first one.
@@ -25,7 +25,7 @@ class PrayerDashboardScreen extends StatefulWidget {
   const PrayerDashboardScreen({
     super.key,
     required this.onContinue,
-    this.continueLabel = 'القائمة',
+    this.continueLabel,
     this.exitOnBack = false,
   });
 
@@ -52,9 +52,9 @@ class _PrayerDashboardScreenState extends State<PrayerDashboardScreen> {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
-        const SnackBar(
-          content: Text('اضغط رجوع تاني للخروج'),
-          duration: Duration(seconds: 2),
+        SnackBar(
+          content: Text(L.pick('اضغط رجوع تاني للخروج', "Press back again to exit")),
+          duration: const Duration(seconds: 2),
         ),
       );
   }
@@ -184,7 +184,7 @@ class _PrayerDashboardScreenState extends State<PrayerDashboardScreen> {
               child: FilledButton.icon(
                 onPressed: widget.onContinue,
                 icon: const Icon(Icons.grid_view_rounded),
-                label: Text(widget.continueLabel),
+                label: Text(widget.continueLabel ?? L.pick('القائمة', "Menu")),
                 style: FilledButton.styleFrom(
                     padding: const EdgeInsets.symmetric(vertical: 16)),
               ),

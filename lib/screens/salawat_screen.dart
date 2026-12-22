@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../services/digital_counter_service.dart';
 import '../widgets/digital_counter_screen.dart';
+import '../l10n/app_strings.dart';
 
 class SalawatScreen extends StatelessWidget {
   const SalawatScreen({super.key});
@@ -9,7 +10,7 @@ class SalawatScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return DigitalCounterScreen(
-      title: 'عداد الصلاة على النبي',
+      title: L.pick('عداد الصلاة على النبي', "Salawat counter"),
       dhikrText: 'اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ',
       service: DigitalCounterService('salawat_counter_v1', defaultTarget: 100),
       targetPresets: const [10, 33, 100, 500, 1000],

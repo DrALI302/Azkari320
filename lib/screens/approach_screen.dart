@@ -4,6 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 import '../services/notification_service.dart';
 import '../theme/app_theme.dart';
 import '../services/prayer_service.dart';
+import '../l10n/app_strings.dart';
 
 
 /// ضبط مواقيت اقتراب الصلاة: one switch for the whole thing, then a row per
@@ -72,7 +73,7 @@ class _ApproachScreenState extends State<ApproachScreen> {
         foregroundColor: Colors.white,
         elevation: 0,
         title: Text(
-          'ضبط مواقيت اقتراب الصلاة',
+          L.pick('ضبط مواقيت اقتراب الصلاة', "Approach reminder settings"),
           style: GoogleFonts.cairo(fontWeight: FontWeight.w600, fontSize: 17),
         ),
       ),
@@ -88,13 +89,13 @@ class _ApproachScreenState extends State<ApproachScreen> {
                     children: [
                       SwitchListTile(
                         title: Text(
-                          'اختيار التنبيه اقتراب الصلاة',
+                          L.pick('اختيار التنبيه اقتراب الصلاة', "Approach reminder sound"),
                           style: GoogleFonts.cairo(fontWeight: FontWeight.w600),
                         ),
                         subtitle: Text(
                           s.approachEnabled
-                              ? 'التنبيه شغال — كل صلاة بوقتها'
-                              : 'مقفول',
+                              ? L.pick('التنبيه شغال — كل صلاة بوقتها', "The reminder is on — every prayer at its own time")
+                              : L.pick('مقفول', "Off"),
                           style: GoogleFonts.cairo(fontSize: 12),
                         ),
                         value: s.approachEnabled,
@@ -112,8 +113,8 @@ class _ApproachScreenState extends State<ApproachScreen> {
                               const SizedBox(width: 8),
                               Expanded(
                                 child: Text(
-                                  'التنبيه بيوصل قبل الأذان بالدقايق اللي تحددها '
-                                  'لكل صلاة، على نفس مسار تنبيهات الأذان.',
+                                  L.pick('التنبيه بيوصل قبل الأذان بالدقايق اللي تحددها ', "The reminder arrives the minutes you choose before the adhan ") +
+                                  L.pick('لكل صلاة، على نفس مسار تنبيهات الأذان.', "for each prayer, on the same alert route as the adhan."),
                                   style: GoogleFonts.cairo(
                                     fontSize: 11.5,
                                     height: 1.6,
@@ -181,8 +182,8 @@ class _PrayerApproachCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final label = switch (entry.key) {
-      PrayerKey.sunrise => 'قبل شروق الشمس',
-      _ => 'قبل أذان ${entry.name}',
+      PrayerKey.sunrise => L.pick('قبل شروق الشمس', "Before sunrise"),
+      _ => L.pick('قبل أذان ${entry.name}', "Before the ${entry.name} adhan"),
     };
     final active = enabled && on;
     return Container(
@@ -237,7 +238,7 @@ class _PrayerApproachCard extends StatelessWidget {
                       ),
                     ),
                     Text(
-                      'دقيقة',
+                      L.pick('دقيقة', "minutes"),
                       style: GoogleFonts.cairo(
                         fontSize: 11,
                         color: context.appPrimary.withValues(alpha: 0.8),

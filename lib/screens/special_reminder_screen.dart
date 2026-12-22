@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../data/prayer_azkar.dart';
 import '../services/notification_service.dart';
 import '../theme/app_theme.dart';
+import '../l10n/app_strings.dart';
 
 
 /// One of the extra sections from المزيد: a daily reminder with its own switch
@@ -137,7 +138,7 @@ class _SpecialReminderScreenState extends State<SpecialReminderScreen> {
                   child: Column(
                     children: [
                       SwitchListTile(
-                        title: Text('التذكير اليومي',
+                        title: Text(L.pick('التذكير اليومي', "Daily reminder"),
                             style: GoogleFonts.cairo(
                                 fontSize: 14.5, fontWeight: FontWeight.w600)),
                         subtitle: Text(widget.subtitle,
@@ -147,7 +148,7 @@ class _SpecialReminderScreenState extends State<SpecialReminderScreen> {
                         onChanged: _toggle,
                       ),
                       ListTile(
-                        title: Text('الوقت',
+                        title: Text(L.pick('الوقت', "Time"),
                             style: GoogleFonts.cairo(fontSize: 13)),
                         trailing: TextButton(
                           onPressed: _pickTime,

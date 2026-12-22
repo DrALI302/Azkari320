@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../services/prayer_service.dart';
 import '../theme/app_theme.dart';
+import '../l10n/app_strings.dart';
 
 
 class _Fast {
@@ -13,13 +14,13 @@ class _Fast {
 }
 
 /// The optional fasts he listed, in his order.
-const List<_Fast> _fasts = [
-  _Fast('shawwal', 'ستة أيام من شوال'),
-  _Fast('dhul_hijjah', 'صيام التسع الأول من ذي الحجة'),
-  _Fast('ashura', 'تاسوعاء وعاشوراء من شهر الله المحرم'),
-  _Fast('mon_thu', 'صيام الاثنين والخميس'),
-  _Fast('white_days', 'صيام الثلاثة البيض'),
-  _Fast('dawud', 'صيام داود عليه السلام'),
+final List<_Fast> _fasts = [
+  _Fast('shawwal', L.pick('ستة أيام من شوال', "The six days of Shawwal")),
+  _Fast('dhul_hijjah', L.pick('صيام التسع الأول من ذي الحجة', "Fasting the first nine days of Dhul-Hijjah")),
+  _Fast('ashura', L.pick('تاسوعاء وعاشوراء من شهر الله المحرم', "Tasua and Ashura in Muharram")),
+  _Fast('mon_thu', L.pick('صيام الاثنين والخميس', "Fasting Mondays and Thursdays")),
+  _Fast('white_days', L.pick('صيام الثلاثة البيض', "Fasting the white days")),
+  _Fast('dawud', L.pick('صيام داود عليه السلام', "The fast of Dawud, peace be upon him")),
 ];
 
 /// صيام التطوع: the optional fasts with a switch each, kept on the device, and
@@ -86,7 +87,7 @@ class _FastingScreenState extends State<FastingScreen> {
         backgroundColor: context.appPrimary,
         foregroundColor: Colors.white,
         elevation: 0,
-        title: Text('صيام التطوع',
+        title: Text(L.pick('صيام التطوع', "Optional fasts"),
             style: GoogleFonts.cairo(fontWeight: FontWeight.w600)),
       ),
       body: _loading
@@ -126,14 +127,14 @@ class _FastingScreenState extends State<FastingScreen> {
                       onChanged: (_) => _clearAll(),
                     ),
                     title: Text(
-                      'إلغاء',
+                      L.pick('إلغاء', "Cancel"),
                       style: GoogleFonts.cairo(
                         fontSize: 14.5,
                         color: context.appPrimary,
                       ),
                     ),
                     subtitle: Text(
-                      'إيقاف كل الصيامات المختارة',
+                      L.pick('إيقاف كل الصيامات المختارة', "Turn off every selected fast"),
                       style: GoogleFonts.cairo(fontSize: 11.5),
                     ),
                     onTap: _clearAll,

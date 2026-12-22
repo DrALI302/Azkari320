@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../l10n/app_strings.dart';
 
 /// The Quran text is the Tanzil Uthmani text, bundled verbatim.
 /// Copyright (C) 2007-2021 Tanzil Project, Creative Commons Attribution 3.0,
@@ -157,16 +158,16 @@ class _MushafScreenState extends State<MushafScreen> {
             ? TextField(
                 autofocus: true,
                 textInputAction: TextInputAction.search,
-                decoration: const InputDecoration(
-                  hintText: 'ابحث في القرآن',
+                decoration: InputDecoration(
+                  hintText: L.pick('ابحث في القرآن', "Search the Quran"),
                   border: InputBorder.none,
                 ),
                 onChanged: _runSearch,
               )
-            : const Text('المصحف'),
+            : Text(L.pick('المصحف', "Mushaf")),
         actions: [
           IconButton(
-            tooltip: _searching ? 'إغلاق البحث' : 'بحث',
+            tooltip: _searching ? L.pick('إغلاق البحث', "Close search") : L.pick('بحث', "Search"),
             icon: Icon(_searching ? Icons.close_rounded : Icons.search_rounded),
             onPressed: () {
               setState(() {
@@ -184,7 +185,7 @@ class _MushafScreenState extends State<MushafScreen> {
           ? Center(
               child: Padding(
                 padding: const EdgeInsets.all(24),
-                child: Text('تعذر تحميل نص المصحف\n$_error',
+                child: Text(L.pick('تعذر تحميل نص المصحف\n$_error', "Could not load the Quran text\n$_error"),
                     textAlign: TextAlign.center),
               ),
             )
@@ -210,8 +211,8 @@ class _MushafScreenState extends State<MushafScreen> {
                       return Padding(
                         padding: const EdgeInsets.fromLTRB(8, 24, 8, 8),
                         child: Text(
-                          'نص القرآن: مشروع تنزيل (Tanzil.net) — رخصة المشاع '
-                          'الإبداعي بنسبة المصنف 3.0. النص منقول كما هو دون تغيير.',
+                          L.pick('نص القرآن: مشروع تنزيل (Tanzil.net) — رخصة المشاع ', "Quran text: the Tanzil project (Tanzil.net) — Creative Commons ") +
+                          L.pick('الإبداعي بنسبة المصنف 3.0. النص منقول كما هو دون تغيير.', "Attribution 3.0. The text is reproduced unchanged."),
                           textAlign: TextAlign.center,
                           style: theme.textTheme.bodySmall?.copyWith(
                             color: scheme.onSurfaceVariant,
@@ -243,7 +244,7 @@ class _MushafScreenState extends State<MushafScreen> {
                           ),
                         ),
                         subtitle: Text(
-                          '${_arabicNumber(surah.ayahCount)} آية'
+                          '${L.pick('${_arabicNumber(surah.ayahCount)} آية', "${_arabicNumber(surah.ayahCount)} verses")}'
                           ' · ${surah.revelation}',
                           style: theme.textTheme.bodySmall,
                         ),
@@ -261,7 +262,7 @@ class _MushafScreenState extends State<MushafScreen> {
         child: Padding(
           padding: const EdgeInsets.all(24),
           child: Text(
-            'مفيش نتائج لـ «$_query».\nجرّب كلمة واحدة من غير تشكيل.',
+            L.pick('مفيش نتائج لـ «$_query».\nجرّب كلمة واحدة من غير تشكيل.', "No results for \"$_query\".\nTry a single word without the vowel marks."),
             textAlign: TextAlign.center,
             style: GoogleFonts.cairo(fontSize: 14),
           ),
@@ -276,7 +277,7 @@ class _MushafScreenState extends State<MushafScreen> {
           return Padding(
             padding: const EdgeInsets.fromLTRB(6, 6, 6, 10),
             child: Text(
-              '${_arabicNumber(_hits.length)} نتيجة',
+              L.pick('${_arabicNumber(_hits.length)} نتيجة', "${_arabicNumber(_hits.length)} results"),
               style: GoogleFonts.cairo(
                 fontSize: 12.5,
                 color: scheme.onSurfaceVariant,
@@ -296,7 +297,7 @@ class _MushafScreenState extends State<MushafScreen> {
               style: GoogleFonts.amiri(fontSize: 19, height: 1.9),
             ),
             subtitle: Text(
-              '${hit.surah.name} · الآية ${_arabicNumber(hit.ayah.number)}',
+              L.pick('${hit.surah.name} · الآية ${_arabicNumber(hit.ayah.number)}', "${hit.surah.name} · verse ${_arabicNumber(hit.ayah.number)}"),
               style: GoogleFonts.cairo(fontSize: 12),
             ),
           ),
@@ -338,14 +339,14 @@ class _ContinueCard extends StatelessWidget {
         onTap: () => onTap(s, ayah),
         leading: Icon(Icons.bookmark_rounded, color: scheme.onPrimaryContainer),
         title: Text(
-          'متابعة القراءة',
+          L.pick('متابعة القراءة', "Continue reading"),
           style: TextStyle(
             color: scheme.onPrimaryContainer,
             fontWeight: FontWeight.w700,
           ),
         ),
         subtitle: Text(
-          '${nameFor(s)} · الآية ${_arabicNumber(ayah)}',
+          L.pick('${nameFor(s)} · الآية ${_arabicNumber(ayah)}', "${nameFor(s)} · verse ${_arabicNumber(ayah)}"),
           style: TextStyle(color: scheme.onPrimaryContainer),
         ),
         trailing: Icon(Icons.chevron_left_rounded,
@@ -426,13 +427,13 @@ class _SurahReaderState extends State<_SurahReader> {
         title: Text(_surah.name),
         actions: [
           IconButton(
-            tooltip: 'السورة السابقة',
+            tooltip: L.pick('السورة السابقة', "Previous surah"),
             onPressed:
                 _surah.number > 1 ? () => _goTo(_surah.number - 1) : null,
             icon: const Icon(Icons.chevron_right_rounded),
           ),
           IconButton(
-            tooltip: 'السورة التالية',
+            tooltip: L.pick('السورة التالية', "Next surah"),
             onPressed: _surah.number < widget.totalSurahs
                 ? () => _goTo(_surah.number + 1)
                 : null,
@@ -461,8 +462,8 @@ class _SurahReaderState extends State<_SurahReader> {
             return Padding(
               padding: const EdgeInsets.only(top: 24),
               child: Text(
-                'نص القرآن: مشروع تنزيل (Tanzil.net) — رخصة المشاع الإبداعي '
-                'بنسبة المصنف 3.0.',
+                L.pick('نص القرآن: مشروع تنزيل (Tanzil.net) — رخصة المشاع الإبداعي ', "Quran text: the Tanzil project (Tanzil.net) — Creative Commons ") +
+                L.pick('بنسبة المصنف 3.0.', "Attribution 3.0."),
                 textAlign: TextAlign.center,
                 style: theme.textTheme.bodySmall
                     ?.copyWith(color: scheme.onSurfaceVariant),
@@ -538,14 +539,14 @@ class _SurahReaderState extends State<_SurahReader> {
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text(
-          'التفسير الميسر · ${_surah.name}: ${_arabicNumber(ayah.number)}',
+          L.pick('التفسير الميسر · ${_surah.name}: ${_arabicNumber(ayah.number)}', "Muyassar tafsir · ${_surah.name}: ${_arabicNumber(ayah.number)}"),
           style: GoogleFonts.cairo(fontSize: 15),
         ),
         content: SizedBox(
           width: double.maxFinite,
           child: SingleChildScrollView(
             child: SelectableText(
-              text.isEmpty ? 'مفيش تفسير لهذه الآية في الملف.' : text,
+              text.isEmpty ? L.pick('مفيش تفسير لهذه الآية في الملف.', "There is no tafsir for this verse in the file.") : text,
               style: GoogleFonts.amiri(fontSize: 17, height: 1.9),
             ),
           ),
@@ -553,7 +554,7 @@ class _SurahReaderState extends State<_SurahReader> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: Text('تمام', style: GoogleFonts.cairo()),
+            child: Text(L.pick('تمام', "OK"), style: GoogleFonts.cairo()),
           ),
         ],
       ),
@@ -582,7 +583,7 @@ class _SurahReaderState extends State<_SurahReader> {
             ),
             ListTile(
               leading: const Icon(Icons.copy_rounded),
-              title: Text('انسخ الآية مع المرجع',
+              title: Text(L.pick('انسخ الآية مع المرجع', "Copy the verse with its reference"),
                   style: GoogleFonts.cairo()),
               onTap: () async {
                 await Clipboard.setData(
@@ -591,16 +592,16 @@ class _SurahReaderState extends State<_SurahReader> {
                 if (ctx.mounted) Navigator.pop(ctx);
                 if (mounted) {
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('اتنسخت مع المرجع')),
+                    SnackBar(content: Text(L.pick('اتنسخت مع المرجع', "Copied with its reference"))),
                   );
                 }
               },
             ),
             ListTile(
               leading: const Icon(Icons.menu_book_rounded),
-              title: Text('التفسير الميسر', style: GoogleFonts.cairo()),
+              title: Text(L.pick('التفسير الميسر', "Muyassar tafsir"), style: GoogleFonts.cairo()),
               subtitle: Text(
-                'تفسير الآية، متاح بدون إنترنت',
+                L.pick('تفسير الآية، متاح بدون إنترنت', "The tafsir of the verse, available offline"),
                 style: GoogleFonts.cairo(fontSize: 12),
               ),
               onTap: () {
@@ -644,26 +645,26 @@ class _Ayah {
       _Ayah(number: json['a'] as int, text: json['t'] as String);
 }
 
-const List<String> _surahRevelation = [
-  'مكية', 'مدنية', 'مدنية', 'مدنية', 'مدنية', 'مكية',
-  'مكية', 'مدنية', 'مدنية', 'مكية', 'مكية', 'مكية',
-  'مدنية', 'مكية', 'مكية', 'مكية', 'مكية', 'مكية',
-  'مكية', 'مكية', 'مكية', 'مدنية', 'مكية', 'مدنية',
-  'مكية', 'مكية', 'مكية', 'مكية', 'مكية', 'مكية',
-  'مكية', 'مكية', 'مدنية', 'مكية', 'مكية', 'مكية',
-  'مكية', 'مكية', 'مكية', 'مكية', 'مكية', 'مكية',
-  'مكية', 'مكية', 'مكية', 'مكية', 'مدنية', 'مدنية',
-  'مدنية', 'مكية', 'مكية', 'مكية', 'مكية', 'مكية',
-  'مدنية', 'مكية', 'مدنية', 'مدنية', 'مدنية', 'مدنية',
-  'مدنية', 'مدنية', 'مدنية', 'مدنية', 'مدنية', 'مدنية',
-  'مكية', 'مكية', 'مكية', 'مكية', 'مكية', 'مكية',
-  'مكية', 'مكية', 'مكية', 'مدنية', 'مكية', 'مكية',
-  'مكية', 'مكية', 'مكية', 'مكية', 'مكية', 'مكية',
-  'مكية', 'مكية', 'مكية', 'مكية', 'مكية', 'مكية',
-  'مكية', 'مكية', 'مكية', 'مكية', 'مكية', 'مكية',
-  'مكية', 'مدنية', 'مدنية', 'مكية', 'مكية', 'مكية',
-  'مكية', 'مكية', 'مكية', 'مكية', 'مكية', 'مكية',
-  'مكية', 'مدنية', 'مكية', 'مكية', 'مكية', 'مكية',
+final List<String> _surahRevelation = [
+  L.pick('مكية', "Meccan"), L.pick('مدنية', "Medinan"), L.pick('مدنية', "Medinan"), L.pick('مدنية', "Medinan"), L.pick('مدنية', "Medinan"), L.pick('مكية', "Meccan"),
+  L.pick('مكية', "Meccan"), L.pick('مدنية', "Medinan"), L.pick('مدنية', "Medinan"), L.pick('مكية', "Meccan"), L.pick('مكية', "Meccan"), L.pick('مكية', "Meccan"),
+  L.pick('مدنية', "Medinan"), L.pick('مكية', "Meccan"), L.pick('مكية', "Meccan"), L.pick('مكية', "Meccan"), L.pick('مكية', "Meccan"), L.pick('مكية', "Meccan"),
+  L.pick('مكية', "Meccan"), L.pick('مكية', "Meccan"), L.pick('مكية', "Meccan"), L.pick('مدنية', "Medinan"), L.pick('مكية', "Meccan"), L.pick('مدنية', "Medinan"),
+  L.pick('مكية', "Meccan"), L.pick('مكية', "Meccan"), L.pick('مكية', "Meccan"), L.pick('مكية', "Meccan"), L.pick('مكية', "Meccan"), L.pick('مكية', "Meccan"),
+  L.pick('مكية', "Meccan"), L.pick('مكية', "Meccan"), L.pick('مدنية', "Medinan"), L.pick('مكية', "Meccan"), L.pick('مكية', "Meccan"), L.pick('مكية', "Meccan"),
+  L.pick('مكية', "Meccan"), L.pick('مكية', "Meccan"), L.pick('مكية', "Meccan"), L.pick('مكية', "Meccan"), L.pick('مكية', "Meccan"), L.pick('مكية', "Meccan"),
+  L.pick('مكية', "Meccan"), L.pick('مكية', "Meccan"), L.pick('مكية', "Meccan"), L.pick('مكية', "Meccan"), L.pick('مدنية', "Medinan"), L.pick('مدنية', "Medinan"),
+  L.pick('مدنية', "Medinan"), L.pick('مكية', "Meccan"), L.pick('مكية', "Meccan"), L.pick('مكية', "Meccan"), L.pick('مكية', "Meccan"), L.pick('مكية', "Meccan"),
+  L.pick('مدنية', "Medinan"), L.pick('مكية', "Meccan"), L.pick('مدنية', "Medinan"), L.pick('مدنية', "Medinan"), L.pick('مدنية', "Medinan"), L.pick('مدنية', "Medinan"),
+  L.pick('مدنية', "Medinan"), L.pick('مدنية', "Medinan"), L.pick('مدنية', "Medinan"), L.pick('مدنية', "Medinan"), L.pick('مدنية', "Medinan"), L.pick('مدنية', "Medinan"),
+  L.pick('مكية', "Meccan"), L.pick('مكية', "Meccan"), L.pick('مكية', "Meccan"), L.pick('مكية', "Meccan"), L.pick('مكية', "Meccan"), L.pick('مكية', "Meccan"),
+  L.pick('مكية', "Meccan"), L.pick('مكية', "Meccan"), L.pick('مكية', "Meccan"), L.pick('مدنية', "Medinan"), L.pick('مكية', "Meccan"), L.pick('مكية', "Meccan"),
+  L.pick('مكية', "Meccan"), L.pick('مكية', "Meccan"), L.pick('مكية', "Meccan"), L.pick('مكية', "Meccan"), L.pick('مكية', "Meccan"), L.pick('مكية', "Meccan"),
+  L.pick('مكية', "Meccan"), L.pick('مكية', "Meccan"), L.pick('مكية', "Meccan"), L.pick('مكية', "Meccan"), L.pick('مكية', "Meccan"), L.pick('مكية', "Meccan"),
+  L.pick('مكية', "Meccan"), L.pick('مكية', "Meccan"), L.pick('مكية', "Meccan"), L.pick('مكية', "Meccan"), L.pick('مكية', "Meccan"), L.pick('مكية', "Meccan"),
+  L.pick('مكية', "Meccan"), L.pick('مدنية', "Medinan"), L.pick('مدنية', "Medinan"), L.pick('مكية', "Meccan"), L.pick('مكية', "Meccan"), L.pick('مكية', "Meccan"),
+  L.pick('مكية', "Meccan"), L.pick('مكية', "Meccan"), L.pick('مكية', "Meccan"), L.pick('مكية', "Meccan"), L.pick('مكية', "Meccan"), L.pick('مكية', "Meccan"),
+  L.pick('مكية', "Meccan"), L.pick('مدنية', "Medinan"), L.pick('مكية', "Meccan"), L.pick('مكية', "Meccan"), L.pick('مكية', "Meccan"), L.pick('مكية', "Meccan"),
 ];
 
 const List<String> _surahNames = [

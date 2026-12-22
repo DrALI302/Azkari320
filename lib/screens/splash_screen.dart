@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../theme/app_theme.dart';
+import '../l10n/app_strings.dart';
 
 class SplashScreen extends StatefulWidget {
   final VoidCallback onFinished;
@@ -86,7 +87,7 @@ class _SplashScreenState extends State<SplashScreen>
                 ),
                 const SizedBox(height: 28),
                 Text(
-                  'أذكاري',
+                  L.pick('أذكاري', "Azkari"),
                   style: GoogleFonts.amiri(
                     fontSize: 42,
                     color: Colors.white,

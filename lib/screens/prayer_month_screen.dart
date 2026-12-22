@@ -137,8 +137,8 @@ class _PrayerMonthScreenState extends State<PrayerMonthScreen> {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  '${kCalcMethods[s.method] ?? 'طريقة الحساب'}'
-                  '${s.hanafi ? ' • العصر على المذهب الحنفي' : ''}',
+                  '${kCalcMethods[s.method] ?? L.pick('طريقة الحساب', "Calculation method")}'
+                  '${s.hanafi ? L.pick(' • العصر على المذهب الحنفي', " • Asr on the Hanafi school") : ''}',
                   style: GoogleFonts.cairo(
                     fontSize: 11.5,
                     color: Colors.white.withValues(alpha: 0.85),
