@@ -11,6 +11,9 @@
          والتذكيرات» dependency entirely. -->
     <uses-permission android:name="android.permission.USE_EXACT_ALARM"/>
     <uses-permission android:name="android.permission.VIBRATE"/>
+    <!-- The full-screen adhan. On Android 14+ this is a restricted permission;
+         the notification still arrives with its sound if it is not granted. -->
+    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT"/>
     <!-- google_fonts downloads Cairo on first run. -->
     <uses-permission android:name="android.permission.INTERNET"/>
     <!-- Prayer times by GPS; the manual city/coordinates path stays available. -->
@@ -42,6 +45,14 @@
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity>
+        <activity
+            android:name=".AdhanActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:launchMode="singleInstance"
+            android:showOnLockScreen="true"
+            android:turnScreenOn="true"
+            android:theme="@android:style/Theme.DeviceDefault.NoActionBar" />
         <!-- flutter_local_notifications does not declare these itself; without
              ScheduledNotificationReceiver an alarm fires into nothing and the
              plugin still reports success. This is the receiver that actually

@@ -1,0 +1,20 @@
+Adhan recordings bundled with the app
+=====================================
+
+1. adhan_cc0.ogg  (res/raw/adhan_cc0.ogg)
+   Title:  Beautiful adhan.ogg
+   Author: Adam-synagda
+   Source: https://commons.wikimedia.org/wiki/File:Beautiful_adhan.ogg
+   Licence: Creative Commons CC0 1.0 Universal (public domain dedication)
+   Licence text: https://creativecommons.org/publicdomain/zero/1.0/
+   Retrieved: 2026-12-22. Unmodified.
+
+2. adhan_ccsa.ogg  (res/raw/adhan_ccsa.ogg)
+   Title:  Azan.ogg
+   Author: Andrewler
+   Source: https://commons.wikimedia.org/wiki/File:Azan.ogg
+   Licence: Creative Commons Attribution-ShareAlike 4.0 International
+   Licence text: https://creativecommons.org/licenses/by-sa/4.0/
+   Retrieved: 2026-12-22. Unmodified; attributed in the app's About screen.
+
+Both files are Ogg Vorbis, 64 kbps, and are played back unmodified.

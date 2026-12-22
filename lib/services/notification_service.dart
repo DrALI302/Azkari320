@@ -378,14 +378,136 @@ class NotificationService {
     required int id,
     required DateTime at,
     required String prayerName,
+    String sound = 'cc0',
+    bool fullScreen = true,
   }) {
-    return _zonedSchedule(
+    if (sound == 'silent') {
+      // A silent adhan is still a notification, on its own channel so it never
+      // inherits the sound of the others.
+      return _scheduleAdhanNotification(
+        id: id,
+        when: at,
+        prayerName: prayerName,
+        details: NotificationDetails(
+          android: AndroidNotificationDetails(
+            'azkari_adhan_silent',
+            'الأذان (صامت)',
+            channelDescription: 'تنبيه وقت الصلاة بدون صوت',
+            importance: Importance.high,
+            priority: Priority.high,
+            playSound: false,
+            enableVibration: true,
+            category: AndroidNotificationCategory.alarm,
+          ),
+        ),
+      );
+    }
+
+    final channelId = sound == 'ccsa' ? 'azkari_adhan_ccsa' : 'azkari_adhan_cc0';
+    final channelName =
+        sound == 'ccsa' ? 'الأذان (تسجيل ٢)' : 'الأذان (تسجيل ١)';
+    final raw = sound == 'ccsa' ? 'adhan_ccsa' : 'adhan_cc0';
+
+    return _scheduleAdhanNotification(
       id: id,
-      when: tz.TZDateTime.from(at.toUtc(), tz.UTC),
-      title: 'حان وقت صلاة $prayerName',
-      body: 'الله أكبر — قم إلى الصلاة، تقبل الله.',
-      repeatDaily: false,
+      when: at,
+      prayerName: prayerName,
+      details: NotificationDetails(
+        android: AndroidNotificationDetails(
+          channelId,
+          channelName,
+          channelDescription: 'أذان الصلاة بصوت كامل',
+          importance: Importance.max,
+          priority: Priority.max,
+          playSound: true,
+          sound: sound == 'default'
+              ? null
+              : RawResourceAndroidNotificationSound(raw),
+          enableVibration: true,
+          category: AndroidNotificationCategory.alarm,
+          audioAttributesUsage: AudioAttributesUsage.alarm,
+          fullScreenIntent: fullScreen,
+          visibility: NotificationVisibility.public,
+        ),
+      ),
     );
+  }
+
+  Future<bool> _scheduleAdhanNotification({
+    required int id,
+    required DateTime when,
+    required String prayerName,
+    required NotificationDetails details,
+  }) async {
+    if (!await init()) return false;
+    const modes = <AndroidScheduleMode>[
+      AndroidScheduleMode.alarmClock,
+      AndroidScheduleMode.exactAllowWhileIdle,
+    ];
+    for (final mode in modes) {
+      try {
+        await _plugin.zonedSchedule(
+          id,
+          'حان وقت صلاة $prayerName',
+          'الله أكبر — قم إلى الصلاة، تقبل الله.',
+          tz.TZDateTime.from(when, tz.local),
+          details,
+          uiLocalNotificationDateInterpretation:
+              UILocalNotificationDateInterpretation.absoluteTime,
+          androidScheduleMode: mode,
+          payload: 'adhan:$prayerName',
+        );
+        lastScheduleMode = mode.name;
+        return true;
+      } catch (e) {
+        lastError = 'adhan($mode): $e';
+      }
+    }
+    return false;
+  }
+
+  /// If the app was opened by an adhan notification, hand it to the native
+  /// full-screen screen with the prayer's own sound and volume.
+  Future<void> handleAdhanLaunch(PrayerSettings settings) async {
+    try {
+      if (!await init()) return;
+      final details = await _plugin.getNotificationAppLaunchDetails();
+      final payload = details?.notificationResponse?.payload;
+      if (payload == null || !payload.startsWith('adhan:')) return;
+      final prayer = payload.substring('adhan:'.length);
+      PrayerKey? key;
+      for (final k in PrayerKey.values) {
+        if (kPrayerNames[k] == prayer) key = k;
+      }
+      if (key == null) return;
+      await showAdhanScreen(
+        prayer: prayer,
+        sound: settings.soundFor(key),
+        volume: settings.adhanVolume,
+      );
+    } catch (e) {
+      lastError = 'adhan launch: $e';
+    }
+  }
+
+  /// Opens the native full-screen adhan screen. It lives outside Flutter so it
+  /// can open and play when the app itself is not running.
+  Future<bool> showAdhanScreen({
+    required String prayer,
+    required String sound,
+    required double volume,
+  }) async {
+    try {
+      final ok = await _powerChannel.invokeMethod<bool>('showAdhanScreen', {
+        'prayer': prayer,
+        'sound': sound,
+        'volume': volume,
+      });
+      return ok ?? false;
+    } catch (e) {
+      lastError = 'adhan screen: $e';
+      return false;
+    }
   }
 
   /// Arms one adhan alarm per prayer for the next occurrence of each, on the
@@ -414,6 +536,8 @@ class NotificationService {
         id: adhanIdBase + key.index,
         at: next.time,
         prayerName: next.name,
+        sound: settings.soundFor(key),
+        fullScreen: settings.adhanFullScreen,
       );
     }
   }

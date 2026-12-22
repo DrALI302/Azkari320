@@ -80,6 +80,16 @@ class PrayerSettings {
   bool adhanFor(PrayerKey key) =>
       key != PrayerKey.sunrise && (adhanEnabled[key.name] ?? true);
 
+  /// Per-prayer sound: 'cc0', 'ccsa', 'default' or 'silent'. Default is the
+  /// CC0 recording, the one that carries no licence conditions.
+  final Map<String, String> adhanSound;
+
+  /// The full-screen adhan screen with its own volume.
+  final bool adhanFullScreen;
+  final double adhanVolume;
+
+  String soundFor(PrayerKey key) => adhanSound[key.name] ?? 'cc0';
+
   const PrayerSettings({
     this.cityName = 'القاهرة',
     this.latitude = 30.0444,
@@ -91,6 +101,9 @@ class PrayerSettings {
     this.manualTimes = const {},
     this.iqamaMinutes = const {},
     this.adhanEnabled = const {},
+    this.adhanSound = const {},
+    this.adhanFullScreen = true,
+    this.adhanVolume = 0.9,
   });
 
   /// Iqama delay for [key] in minutes (sunrise has none).
@@ -108,6 +121,9 @@ class PrayerSettings {
     Map<String, String>? manualTimes,
     Map<String, int>? iqamaMinutes,
     Map<String, bool>? adhanEnabled,
+    Map<String, String>? adhanSound,
+    bool? adhanFullScreen,
+    double? adhanVolume,
   }) {
     return PrayerSettings(
       cityName: cityName ?? this.cityName,
@@ -120,6 +136,9 @@ class PrayerSettings {
       manualTimes: manualTimes ?? this.manualTimes,
       iqamaMinutes: iqamaMinutes ?? this.iqamaMinutes,
       adhanEnabled: adhanEnabled ?? this.adhanEnabled,
+      adhanSound: adhanSound ?? this.adhanSound,
+      adhanFullScreen: adhanFullScreen ?? this.adhanFullScreen,
+      adhanVolume: adhanVolume ?? this.adhanVolume,
     );
   }
 
@@ -134,6 +153,9 @@ class PrayerSettings {
         'manualTimes': manualTimes,
         'iqamaMinutes': iqamaMinutes,
         'adhanEnabled': adhanEnabled,
+        'adhanSound': adhanSound,
+        'adhanFullScreen': adhanFullScreen,
+        'adhanVolume': adhanVolume,
       };
 
   factory PrayerSettings.fromJson(Map<String, dynamic> j) {
@@ -149,6 +171,11 @@ class PrayerSettings {
       manualTimes: (j['manualTimes'] as Map?)
               ?.map((k, v) => MapEntry(k.toString(), v.toString())) ??
           const {},
+      adhanSound: (j['adhanSound'] as Map?)
+              ?.map((k, v) => MapEntry(k.toString(), v.toString())) ??
+          const {},
+      adhanFullScreen: j['adhanFullScreen'] as bool? ?? true,
+      adhanVolume: (j['adhanVolume'] as num?)?.toDouble() ?? 0.9,
       adhanEnabled: (j['adhanEnabled'] as Map?)?.map(
             (k, v) => MapEntry(k.toString(), v as bool? ?? true),
           ) ??

@@ -15,6 +15,17 @@ class AboutScreen extends StatelessWidget {
     'يمكنك حذف جميع بياناتك في أي وقت بحذف التطبيق من جهازك.',
   ];
 
+  static const _licences = [
+    'نص القرآن: مشروع تنزيل (Tanzil.net)، رخصة المشاع الإبداعي بنسبة المصنف 3.0، '
+        'منقول كما هو دون تغيير.',
+    'التفسير الميسر: مجمع الملك فهد لطباعة المصحف الشريف، عبر مجموعة '
+        'tafsir_api المفتوحة المصدر، مضمّن للقراءة بدون إنترنت.',
+    'تسجيل الأذان ١: Beautiful adhan.ogg للمؤلف Adam-synagda، رخصة CC0 1.0 '
+        '(ملكية عامة) — Wikimedia Commons.',
+    'تسجيل الأذان ٢: Azan.ogg للمؤلف Andrewler، رخصة CC BY-SA 4.0، '
+        'مستخدم دون تعديل — Wikimedia Commons.',
+  ];
+
   static const String privacyPolicyUrl =
       'https://drali302.github.io/Azkari320/privacy.html';
 
@@ -124,6 +135,46 @@ class AboutScreen extends StatelessWidget {
                             child: Text(line,
                                 style: GoogleFonts.cairo(
                                     fontSize: 13.5, height: 1.7)),
+                          ),
+                        ],
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 16),
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Icon(Icons.audio_file_rounded, color: scheme.primary),
+                      const SizedBox(width: 10),
+                      Text('المصادر والتراخيص',
+                          style: GoogleFonts.cairo(
+                              fontSize: 17, fontWeight: FontWeight.bold)),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  for (final line in _licences)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 10),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.only(top: 8, left: 10),
+                            child: Icon(Icons.circle,
+                                size: 6, color: scheme.primary),
+                          ),
+                          Expanded(
+                            child: Text(line,
+                                style: GoogleFonts.cairo(
+                                    fontSize: 13, height: 1.7)),
                           ),
                         ],
                       ),

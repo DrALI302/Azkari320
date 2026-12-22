@@ -182,6 +182,23 @@ class MainActivity : FlutterActivity(), SensorEventListener {
                             }
                         }
                     }
+                    "showAdhanScreen" -> {
+                        try {
+                            val i = Intent(this, AdhanActivity::class.java).apply {
+                                putExtra("prayer", call.argument<String>("prayer") ?: "الصلاة")
+                                putExtra("sound", call.argument<String>("sound") ?: "cc0")
+                                putExtra(
+                                    "volume",
+                                    (call.argument<Double>("volume") ?: 0.9).toFloat()
+                                )
+                                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                            }
+                            startActivity(i)
+                            result.success(true)
+                        } catch (e: Exception) {
+                            result.error("unavailable", e.message, null)
+                        }
+                    }
                     "standbyBucket" -> {
                         try {
                             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {

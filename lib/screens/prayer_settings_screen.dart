@@ -321,7 +321,7 @@ class _PrayerSettingsScreenState extends State<PrayerSettingsScreen> {
                         fontSize: 12, height: 1.6),
                   ),
                   for (final key in PrayerKey.values)
-                    if (key != PrayerKey.sunrise)
+                    if (key != PrayerKey.sunrise) ...[
                       SwitchListTile(
                         contentPadding: EdgeInsets.zero,
                         title: Text(kPrayerNames[key]!,
@@ -333,6 +333,71 @@ class _PrayerSettingsScreenState extends State<PrayerSettingsScreen> {
                           _update(s.copyWith(adhanEnabled: map));
                         },
                       ),
+                      if (s.adhanFor(key))
+                        Padding(
+                          padding: const EdgeInsets.only(right: 16, bottom: 6),
+                          child: Row(
+                            children: [
+                              Text('الصوت',
+                                  style: GoogleFonts.cairo(fontSize: 12.5)),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: DropdownButton<String>(
+                                  isExpanded: true,
+                                  value: s.soundFor(key),
+                                  items: const [
+                                    DropdownMenuItem(
+                                        value: 'cc0',
+                                        child: Text('أذان (تسجيل ١)')),
+                                    DropdownMenuItem(
+                                        value: 'ccsa',
+                                        child: Text('أذان (تسجيل ٢)')),
+                                    DropdownMenuItem(
+                                        value: 'default',
+                                        child: Text('نغمة النظام')),
+                                    DropdownMenuItem(
+                                        value: 'silent',
+                                        child: Text('صامت')),
+                                  ],
+                                  onChanged: (v) {
+                                    if (v == null) return;
+                                    final map =
+                                        Map<String, String>.from(s.adhanSound);
+                                    map[key.name] = v;
+                                    _update(s.copyWith(adhanSound: map));
+                                  },
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                    ],
+                  const Divider(height: 24),
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: Text('شاشة الأذان بملء الشاشة',
+                        style: GoogleFonts.cairo()),
+                    subtitle: Text(
+                      'بتفتح شاشة الأذان وتشتغل حتى لو التطبيق مقفول. لو النظام '
+                      'منعها، الإشعار بصوته بيوصل برضه.',
+                      style: GoogleFonts.cairo(fontSize: 11.5, height: 1.5),
+                    ),
+                    value: s.adhanFullScreen,
+                    onChanged: (v) => _update(s.copyWith(adhanFullScreen: v)),
+                  ),
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: Text('مستوى صوت الأذان',
+                        style: GoogleFonts.cairo(fontSize: 13)),
+                    subtitle: Slider(
+                      value: s.adhanVolume,
+                      min: 0.1,
+                      max: 1.0,
+                      divisions: 9,
+                      label: '${(s.adhanVolume * 100).round()}%',
+                      onChanged: (v) => _update(s.copyWith(adhanVolume: v)),
+                    ),
+                  ),
                 ],
               ),
             ),

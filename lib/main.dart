@@ -76,6 +76,17 @@ class _AzkariAppState extends State<AzkariApp> with WidgetsBindingObserver {
     unawaited(_askOnceForBatteryExemption());
     unawaited(_syncAdhan());
     unawaited(_catchUpMissedReminder(settings));
+    unawaited(_handleAdhanLaunch());
+  }
+
+  /// The full-screen adhan opens from a notification; this is the hand-off.
+  Future<void> _handleAdhanLaunch() async {
+    try {
+      final prayer = await PrayerService.instance.load();
+      await NotificationService.instance.handleAdhanLaunch(prayer);
+    } catch (_) {
+      // Nothing to hand off.
+    }
   }
 
   /// Last-resort path: if a reminder's time passed while the app was not
