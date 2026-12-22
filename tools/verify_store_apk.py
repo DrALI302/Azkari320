@@ -1,37 +1,67 @@
 """Fail the store job unless the artifact is the store build.
 
 Checks, from the APK itself and not from the source tree:
-  * only the licensed adhan/reminder audio is in res/raw
-  * none of his own recordings is present
+  * every licensed adhan/reminder recording is in the artifact
+  * none of his own recordings is in it
+  * nothing else that plays is in it
   * the INTERNET permission is not declared
+
+AGP 9 renames resource files on the way into the APK (res/Q8.ogg and so on),
+so the files are matched by content hash, never by name.
 """
+import hashlib
+import pathlib
 import sys
 import zipfile
 
 APK = 'build/app/outputs/flutter-apk/app-release.apk'
-PERSONAL = ('adhan_islam', 'adhan_jazi', 'adhan_omar', 'adhan_qatami')
+LICENSED = 'android/app/src/main/res/raw'
+PERSONAL = 'android/app/src/personal/res/raw'
+AUDIO = ('ogg', 'mp3', 'wav', 'm4a')
+
+
+def digests(folder):
+    out = {}
+    for path in sorted(pathlib.Path(folder).glob('*')):
+        if path.suffix.lstrip('.').lower() in AUDIO:
+            out[hashlib.sha256(path.read_bytes()).hexdigest()] = path.name
+    return out
+
+
+licensed = digests(LICENSED)
+personal = digests(PERSONAL) if pathlib.Path(PERSONAL).is_dir() else {}
 
 z = zipfile.ZipFile(APK)
-names = z.namelist()
-audio = sorted(
-    n for n in names
-    if n.startswith('res/raw/') and n.rsplit('.', 1)[-1] in ('ogg', 'mp3', 'wav', 'm4a')
-)
-personal = [n for n in audio if any(k in n for k in PERSONAL)]
-print('audio in the store APK:', audio)
+found = {}
+for name in z.namelist():
+    if name.rsplit('.', 1)[-1].lower() in AUDIO:
+        found.setdefault(hashlib.sha256(z.read(name)).hexdigest(), []).append(name)
+
+print('licensed audio in the source tree: %s' % sorted(licensed.values()))
+print('audio entries in the APK: %s' % sorted(n for v in found.values() for n in v))
 
 problems = []
-if personal:
-    problems.append('his own recordings are in the store build: %s' % personal)
-for needed in ('res/raw/adhan_cc0.ogg', 'res/raw/adhan_ccsa.ogg'):
-    if needed not in audio:
-        problems.append('%s is missing' % needed)
+for digest, name in personal.items():
+    if digest in found:
+        problems.append('his own recording %s is in the store build' % name)
+missing = [name for digest, name in licensed.items() if digest not in found]
+if missing:
+    problems.append('licensed audio missing from the APK: %s' % missing)
+unknown = [
+    n for digest, names in found.items()
+    if digest not in licensed and digest not in personal
+    for n in names
+]
+if unknown:
+    problems.append('audio with no licence on file: %s' % unknown)
+
 manifest = z.read('AndroidManifest.xml')
-if b'internet' in manifest.lower():
-    problems.append('the INTERNET permission is still declared')
+for needle in (b'INTERNET', 'INTERNET'.encode('utf-16-le')):
+    if needle in manifest:
+        problems.append('the INTERNET permission is still declared')
 
 if problems:
     for p in problems:
         print('FAIL:', p)
     sys.exit(1)
-print('ok: %d licensed audio files, no personal recordings, no INTERNET' % len(audio))
+print('ok: %d licensed audio files, no personal recordings, no INTERNET' % len(found))
