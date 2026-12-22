@@ -246,7 +246,10 @@ class _AzkariAppState extends State<AzkariApp> with WidgetsBindingObserver {
     }
 
     if (settings.morningReminderEnabled) {
-      await notifications.scheduleMorningReminder(settings.morningReminderTime);
+      await notifications.scheduleMorningReminder(
+        settings.morningReminderTime,
+        sound: settings.morningSoundEnabled,
+      );
     } else {
       await notifications.cancelMorningReminder();
     }
@@ -255,13 +258,17 @@ class _AzkariAppState extends State<AzkariApp> with WidgetsBindingObserver {
       await notifications.scheduleSalawatReminder(
         TimeOfDay(hour: settings.salawatReminderHour, minute: settings.salawatReminderMinute),
         settings.salawatTarget,
+        sound: settings.salawatSoundEnabled,
       );
     } else {
       await notifications.cancelSalawatReminder();
     }
 
     if (settings.eveningReminderEnabled) {
-      await notifications.scheduleEveningReminder(settings.eveningReminderTime);
+      await notifications.scheduleEveningReminder(
+        settings.eveningReminderTime,
+        sound: settings.eveningSoundEnabled,
+      );
     } else {
       await notifications.cancelEveningReminder();
     }

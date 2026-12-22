@@ -567,22 +567,28 @@ class NotificationService {
     }
   }
 
-  Future<bool> scheduleMorningReminder(TimeOfDay time) => _schedule(
+  Future<bool> scheduleMorningReminder(TimeOfDay time,
+          {bool sound = true}) =>
+      _schedule(
         id: morningNotificationId,
         time: time,
         title: 'أذكار الصباح',
         body: 'حان وقت أذكار الصباح، بادر بذكر الله 🌅',
         payload: DeepLinks.morningAzkar,
+        sound: sound,
       );
 
   /// The salawat reminder carries its own count so the notification itself
   /// tells him what to do, and opens the counter when tapped.
-  Future<bool> scheduleSalawatReminder(TimeOfDay time, int target) => _schedule(
+  Future<bool> scheduleSalawatReminder(TimeOfDay time, int target,
+          {bool sound = true}) =>
+      _schedule(
         id: salawatNotificationId,
         time: time,
         title: 'الصلاة على النبي ﷺ',
         body: 'صلّ على النبي ﷺ $target مرة',
         payload: DeepLinks.salawatCounter,
+        sound: sound,
       );
 
   Future<void> cancelSalawatReminder() async {
@@ -596,12 +602,15 @@ class NotificationService {
     }
   }
 
-  Future<bool> scheduleEveningReminder(TimeOfDay time) => _schedule(
+  Future<bool> scheduleEveningReminder(TimeOfDay time,
+          {bool sound = true}) =>
+      _schedule(
         id: eveningNotificationId,
         time: time,
         title: 'أذكار المساء',
         body: 'حان وقت أذكار المساء، اختم يومك بذكر الله 🌙',
         payload: DeepLinks.eveningAzkar,
+        sound: sound,
       );
 
   /// Fires one notification about ten seconds from now so the user can confirm
@@ -743,6 +752,23 @@ class NotificationService {
     }
   }
 
+  /// The same reminder, on a channel with no sound, for the per-reminder sound
+  /// switch. A channel's sound cannot be changed after it is created, so the
+  /// silent variant needs its own id.
+  NotificationDetails _silentDetails() => NotificationDetails(
+        android: AndroidNotificationDetails(
+          'azkari_reminders_silent',
+          'تذكيرات الأذكار (بدون صوت)',
+          channelDescription: 'تذكيرات أذكار الصباح والمساء بدون صوت',
+          icon: _usingFallbackIcon ? null : _icon,
+          importance: Importance.high,
+          priority: Priority.high,
+          playSound: false,
+          enableVibration: true,
+        ),
+        iOS: const DarwinNotificationDetails(presentSound: false),
+      );
+
   NotificationDetails _details() => NotificationDetails(
         android: AndroidNotificationDetails(
           _channelId,
@@ -784,6 +810,7 @@ class NotificationService {
     required String title,
     required String body,
     String? payload,
+    bool sound = true,
   }) async {
     if (!await init()) return false;
     final when = _nextInstanceOf(time);
@@ -794,6 +821,7 @@ class NotificationService {
       body: body,
       repeatDaily: true,
       payload: payload,
+      sound: sound,
     );
     // Read-back value for the reminders screen: the exact local instant that
     // was handed to the system, not a recomputation.
@@ -822,8 +850,9 @@ class NotificationService {
     required String body,
     required bool repeatDaily,
     String? payload,
+    bool sound = true,
   }) async {
-    final details = _details();
+    final details = sound ? _details() : _silentDetails();
 
     // ColorOS (and MIUI) defer ordinary exact alarms, sometimes indefinitely.
     // setAlarmClock semantics - the same thing a clock app uses - are the ones

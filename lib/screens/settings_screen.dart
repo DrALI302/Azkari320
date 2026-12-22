@@ -985,6 +985,25 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   onChanged: _toggleMorningReminder,
                 ),
                 if (_settings.morningReminderEnabled)
+                  SwitchListTile(
+                    contentPadding: const EdgeInsets.only(right: 16, left: 16),
+                    secondary: const SizedBox(width: 24),
+                    title: Text('صوت التنبيه',
+                        style: GoogleFonts.cairo(fontSize: 13)),
+                    value: _settings.morningSoundEnabled,
+                    onChanged: (v) async {
+                      await _updateSettings(
+                          _settings.copyWith(morningSoundEnabled: v));
+                      if (_settings.morningReminderEnabled) {
+                        await NotificationService.instance
+                            .scheduleMorningReminder(
+                          _settings.morningReminderTime,
+                          sound: v,
+                        );
+                      }
+                    },
+                  ),
+                if (_settings.morningReminderEnabled)
                   ListTile(
                     contentPadding:
                         const EdgeInsets.only(right: 16, left: 16, bottom: 8),
@@ -1009,6 +1028,25 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   value: _settings.eveningReminderEnabled,
                   onChanged: _toggleEveningReminder,
                 ),
+                if (_settings.eveningReminderEnabled)
+                  SwitchListTile(
+                    contentPadding: const EdgeInsets.only(right: 16, left: 16),
+                    secondary: const SizedBox(width: 24),
+                    title: Text('صوت التنبيه',
+                        style: GoogleFonts.cairo(fontSize: 13)),
+                    value: _settings.eveningSoundEnabled,
+                    onChanged: (v) async {
+                      await _updateSettings(
+                          _settings.copyWith(eveningSoundEnabled: v));
+                      if (_settings.eveningReminderEnabled) {
+                        await NotificationService.instance
+                            .scheduleEveningReminder(
+                          _settings.eveningReminderTime,
+                          sound: v,
+                        );
+                      }
+                    },
+                  ),
                 if (_settings.eveningReminderEnabled)
                   ListTile(
                     contentPadding:
@@ -1036,6 +1074,29 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   value: _settings.salawatReminderEnabled,
                   onChanged: _toggleSalawatReminder,
                 ),
+                if (_settings.salawatReminderEnabled)
+                  SwitchListTile(
+                    contentPadding: const EdgeInsets.only(right: 16, left: 16),
+                    secondary: const SizedBox(width: 24),
+                    title: Text('صوت التنبيه',
+                        style: GoogleFonts.cairo(fontSize: 13)),
+                    value: _settings.salawatSoundEnabled,
+                    onChanged: (v) async {
+                      await _updateSettings(
+                          _settings.copyWith(salawatSoundEnabled: v));
+                      if (_settings.salawatReminderEnabled) {
+                        await NotificationService.instance
+                            .scheduleSalawatReminder(
+                          TimeOfDay(
+                            hour: _settings.salawatReminderHour,
+                            minute: _settings.salawatReminderMinute,
+                          ),
+                          _settings.salawatTarget,
+                          sound: v,
+                        );
+                      }
+                    },
+                  ),
                 if (_settings.salawatReminderEnabled) ...[
                   ListTile(
                     contentPadding:

@@ -12,6 +12,9 @@ class AppSettings {
   final bool morningReminderEnabled;
   final int morningReminderHour;
   final int morningReminderMinute;
+  final bool morningSoundEnabled;
+  final bool eveningSoundEnabled;
+  final bool salawatSoundEnabled;
   final bool salawatReminderEnabled;
   final int salawatReminderHour;
   final int salawatReminderMinute;
@@ -33,6 +36,9 @@ class AppSettings {
     this.morningReminderEnabled = false,
     this.morningReminderHour = 6,
     this.morningReminderMinute = 0,
+    this.morningSoundEnabled = true,
+    this.eveningSoundEnabled = true,
+    this.salawatSoundEnabled = true,
     this.salawatReminderEnabled = false,
     this.salawatReminderHour = 20,
     this.salawatReminderMinute = 0,
@@ -57,6 +63,9 @@ class AppSettings {
     bool? hideCompleted,
     bool? isDark,
     AppThemeColor? themeColor,
+    bool? morningSoundEnabled,
+    bool? eveningSoundEnabled,
+    bool? salawatSoundEnabled,
     bool? salawatReminderEnabled,
     int? salawatReminderHour,
     int? salawatReminderMinute,
@@ -102,6 +111,9 @@ class AppSettings {
         'morningReminderEnabled': morningReminderEnabled,
         'morningReminderHour': morningReminderHour,
         'morningReminderMinute': morningReminderMinute,
+        'morningSoundEnabled': morningSoundEnabled,
+        'eveningSoundEnabled': eveningSoundEnabled,
+        'salawatSoundEnabled': salawatSoundEnabled,
         'salawatReminderEnabled': salawatReminderEnabled,
         'salawatReminderHour': salawatReminderHour,
         'salawatReminderMinute': salawatReminderMinute,
