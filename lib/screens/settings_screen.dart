@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../models/app_settings.dart';
 import '../services/haptics.dart';
@@ -142,6 +143,25 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final minute = time.minute.toString().padLeft(2, '0');
     final period = time.period == DayPeriod.am ? 'ص' : 'م';
     return '$hour:$minute $period';
+  }
+
+  /// Package id used for the Play listing (must match applicationId).
+  static const _packageId = 'com.drali302.azkari';
+
+  Future<void> _openStoreListing() async {
+    final market = Uri.parse('market://details?id=$_packageId');
+    final web = Uri.parse(
+        'https://play.google.com/store/apps/details?id=$_packageId');
+    try {
+      if (await launchUrl(market, mode: LaunchMode.externalApplication)) return;
+    } catch (_) {
+      // No Play Store app (or no listing yet): fall through to the web page.
+    }
+    try {
+      await launchUrl(web, mode: LaunchMode.externalApplication);
+    } catch (_) {
+      // Nothing opened; the app has no browser either.
+    }
   }
 
   Future<void> _exportBackup() async {
@@ -514,6 +534,20 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 context,
                 MaterialPageRoute(builder: (_) => const AboutScreen()),
               ),
+            ),
+          ),
+          const SizedBox(height: 24),
+          Card(
+            child: ListTile(
+              leading: Icon(Icons.star_rate_rounded,
+                  color: theme.colorScheme.primary),
+              title: Text('قيّم التطبيق', style: GoogleFonts.cairo()),
+              subtitle: Text(
+                'لو عجبك التطبيق، قيّمه على جوجل بلاي',
+                style: GoogleFonts.cairo(fontSize: 12),
+              ),
+              trailing: const Icon(Icons.chevron_left),
+              onTap: _openStoreListing,
             ),
           ),
           const SizedBox(height: 24),

@@ -24,12 +24,6 @@ class NotificationService {
     if (_initialized) return;
 
     tz_data.initializeTimeZones();
-    try {
-      tz.setLocalLocation(tz.getLocation(DateTime.now().timeZoneName));
-    } catch (_) {
-      // Fall back silently; zonedSchedule will still use UTC-relative time
-      // if the device timezone name isn't recognized by the tz database.
-    }
 
     const androidSettings =
         AndroidInitializationSettings('@mipmap/ic_launcher');
@@ -127,19 +121,17 @@ class NotificationService {
     );
   }
 
+  /// Builds the next occurrence of [time] in the device's own wall clock and
+  /// hands it to the scheduler in UTC. Android/iOS give Dart a short zone name
+  /// ("EET", "GMT+02:00"), which package:timezone cannot resolve, so we let
+  /// the platform do the conversion instead. The schedule is rebuilt on every
+  /// app launch, so a DST change corrects itself the next time the app opens.
   tz.TZDateTime _nextInstanceOf(TimeOfDay time) {
-    final now = tz.TZDateTime.now(tz.local);
-    var scheduled = tz.TZDateTime(
-      tz.local,
-      now.year,
-      now.month,
-      now.day,
-      time.hour,
-      time.minute,
-    );
-    if (scheduled.isBefore(now)) {
-      scheduled = scheduled.add(const Duration(days: 1));
+    final now = DateTime.now();
+    var next = DateTime(now.year, now.month, now.day, time.hour, time.minute);
+    if (!next.isAfter(now)) {
+      next = next.add(const Duration(days: 1));
     }
-    return scheduled;
+    return tz.TZDateTime.from(next.toUtc(), tz.UTC);
   }
 }
