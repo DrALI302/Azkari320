@@ -160,11 +160,46 @@ class PrayerSettings {
 
   String soundFor(PrayerKey key) => adhanSound[key.name] ?? 'cc0';
 
+  /// His town. This repository builds his own APK, so the app opens on ملوي
+  /// and its governorate; a build made for anyone else passes
+  /// `--dart-define=AZKARI_CITY=القاهرة` (or any name from [kCityPresets]) and
+  /// gets that city instead. Nothing here is guessed at run time: the values
+  /// come from the same [kCityPresets] entry the picker uses.
+  static const _defaultCityName =
+      String.fromEnvironment('AZKARI_CITY', defaultValue: 'ملوي');
+
+  static CityPreset get _defaultCity {
+    for (final c in kCityPresets) {
+      if (c.name == _defaultCityName) return c;
+    }
+    return kCityPresets.first;
+  }
+
+  PrayerSettings.defaults()
+      : cityName = _defaultCity.name,
+        cityGovernorate = _defaultCity.gov,
+        latitude = _defaultCity.lat,
+        longitude = _defaultCity.lng,
+        method = 'egyptian',
+        hanafi = false,
+        hijriOffset = 0,
+        showAfterSplash = true,
+        manualTimes = const {},
+        iqamaMinutes = const {},
+        adhanEnabled = const {},
+        adhanSound = const {},
+        adhanCustomFile = const {},
+        adhanFullScreen = true,
+        adhanVolume = 0.9,
+        approachEnabled = false,
+        approachOn = const {},
+        approachMinutes = const {};
+
   const PrayerSettings({
-    this.cityName = 'القاهرة',
-    this.cityGovernorate = 'القاهرة',
-    this.latitude = 30.0444,
-    this.longitude = 31.2357,
+    this.cityName = 'ملوي',
+    this.cityGovernorate = 'المنيا',
+    this.latitude = 27.7319,
+    this.longitude = 30.8411,
     this.method = 'egyptian',
     this.hanafi = false,
     this.hijriOffset = 0,

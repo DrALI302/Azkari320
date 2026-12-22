@@ -22,7 +22,6 @@ import 'package:azkari5/models/section.dart';
 import 'package:azkari5/models/zekr.dart';
 import 'package:azkari5/screens/azkar_screen.dart';
 import 'package:azkari5/screens/takbir_screen.dart';
-import 'package:azkari5/services/prayer_service.dart';
 import 'package:azkari5/theme/app_theme.dart';
 
 import 'preview/adhan_preview.dart';
