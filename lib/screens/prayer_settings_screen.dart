@@ -8,7 +8,6 @@ import 'package:path_provider/path_provider.dart';
 
 import '../services/notification_service.dart';
 import '../services/prayer_service.dart';
-import 'approach_screen.dart';
 
 /// Full manual control over the prayer screen: city/coordinates, calculation
 /// method, Hijri date adjustment, and per-prayer manual times.

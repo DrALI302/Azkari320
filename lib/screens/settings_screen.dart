@@ -20,10 +20,7 @@ import '../theme/app_theme.dart';
 import 'about_screen.dart';
 import 'prayer_dashboard_screen.dart';
 import '../widgets/import_mode_dialog.dart';
-import 'adhan_sound_screen.dart';
-import 'approach_screen.dart';
 import 'more_screen.dart';
-import 'prayer_settings_screen.dart';
 
 class SettingsScreen extends StatefulWidget {
   final AppSettings settings;
@@ -274,52 +271,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     await _syncSalawat();
   }
 
-  Future<void> _pickSalawatTime() async {
-    final picked = await showTimePicker(
-      context: context,
-      initialTime: TimeOfDay(
-        hour: _settings.salawatReminderHour,
-        minute: _settings.salawatReminderMinute,
-      ),
-    );
-    if (picked == null) return;
 
-    await _updateSettings(_settings.copyWith(
-      salawatReminderHour: picked.hour,
-      salawatReminderMinute: picked.minute,
-    ));
-    await _syncSalawat();
-  }
-
-  Future<void> _editSalawatTarget() async {
-    final controller =
-        TextEditingController(text: _settings.salawatTarget.toString());
-    final value = await showDialog<int>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text('عدد الصلاة على النبي', style: GoogleFonts.cairo()),
-        content: TextField(
-          controller: controller,
-          keyboardType: TextInputType.number,
-          decoration: const InputDecoration(labelText: 'العدد'),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: Text('إلغاء', style: GoogleFonts.cairo()),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(
-                ctx, int.tryParse(controller.text.trim()) ?? 0),
-            child: Text('حفظ', style: GoogleFonts.cairo()),
-          ),
-        ],
-      ),
-    );
-    if (value == null || value <= 0) return;
-    await _updateSettings(_settings.copyWith(salawatTarget: value));
-    await _syncSalawat();
-  }
 
   /// Asks for the notification permission and explains any refusal, so a
   /// reminder switch never flips on while notifications are actually blocked.
@@ -1604,20 +1556,3 @@ class _BannerRow extends StatelessWidget {
   }
 }
 
-/// A plain row with a chevron, grouped above the banner.
-class _ShortcutRow extends StatelessWidget {
-  final String title;
-  final VoidCallback onTap;
-
-  const _ShortcutRow({required this.title, required this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    return ListTile(
-      contentPadding: const EdgeInsets.symmetric(horizontal: 4),
-      title: Text(title, style: GoogleFonts.cairo(fontSize: 14.5)),
-      trailing: const Icon(Icons.chevron_left_rounded),
-      onTap: onTap,
-    );
-  }
-}

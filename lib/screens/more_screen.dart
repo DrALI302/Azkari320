@@ -6,7 +6,6 @@ import 'fasting_screen.dart';
 import 'ramadan_screen.dart';
 import 'special_reminder_screen.dart';
 import 'takbir_screen.dart';
-import 'home_screen.dart';
 import '../widgets/drawn_icons.dart';
 import '../theme/app_theme.dart';
 
