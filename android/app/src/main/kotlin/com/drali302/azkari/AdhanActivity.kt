@@ -156,8 +156,13 @@ class AdhanActivity : android.app.Activity() {
                     "islam" -> resources.getIdentifier("adhan_islam", "raw", packageName)
                     else -> 0
                 }
-                if (resId == 0) return MediaPlayer.create(this, R.raw.adhan_cc0)
-                MediaPlayer.create(this, resId)
+                // A missing personal recording falls back to the bundled clip
+                // rather than leaving him in silence.
+                if (resId == 0) {
+                    MediaPlayer.create(this, R.raw.adhan_cc0)
+                } else {
+                    MediaPlayer.create(this, resId)
+                }
             }
             player?.apply {
                 setVolume(volume, volume)
