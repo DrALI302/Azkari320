@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../services/notification_service.dart';
 import '../theme/app_theme.dart';
 import '../services/prayer_service.dart';
+import '../l10n/app_strings.dart';
 
 
 /// إعدادات رمضان: a suhoor reminder before Fajr and an iftar reminder at
@@ -78,10 +79,10 @@ class _RamadanScreenState extends State<RamadanScreen> {
       await NotificationService.instance.scheduleSpecial(
         id: _suhoorId,
         channelId: 'azkari_suhoor_v1',
-        channelName: 'تذكير السحور',
+        channelName: L.pick('تذكير السحور', "Suhoor reminder"),
         time: TimeOfDay(hour: total ~/ 60, minute: total % 60),
-        title: 'السحور',
-        body: 'باقي $_minutesBefore دقيقة على أذان الفجر — تسحّر',
+        title: L.pick('السحور', "Suhoor"),
+        body: L.pick('باقي $_minutesBefore دقيقة على أذان الفجر — تسحّر', "$_minutesBefore minutes to Fajr — have suhoor"),
       );
     } else {
       await NotificationService.instance.cancelSpecial(_suhoorId);
@@ -93,10 +94,10 @@ class _RamadanScreenState extends State<RamadanScreen> {
       await NotificationService.instance.scheduleSpecial(
         id: _iftarId,
         channelId: 'azkari_iftar_v1',
-        channelName: 'تذكير الإفطار',
+        channelName: L.pick('تذكير الإفطار', "Iftar reminder"),
         time: maghrib,
-        title: 'الإفطار',
-        body: 'حان وقت الإفطار، تقبّل الله صيامك',
+        title: L.pick('الإفطار', "Iftar"),
+        body: L.pick('حان وقت الإفطار، تقبّل الله صيامك', "It is time to break the fast — may Allah accept your fast"),
       );
     } else {
       await NotificationService.instance.cancelSpecial(_iftarId);
@@ -113,7 +114,7 @@ class _RamadanScreenState extends State<RamadanScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text('إعدادات رمضان',
+        title: Text(L.pick('إعدادات رمضان', "Ramadan settings"),
             style:
                 GoogleFonts.cairo(fontWeight: FontWeight.w600, fontSize: 17)),
       ),
@@ -126,10 +127,10 @@ class _RamadanScreenState extends State<RamadanScreen> {
                   child: Column(
                     children: [
                       SwitchListTile(
-                        title: Text('تذكير السحور',
+                        title: Text(L.pick('تذكير السحور', "Suhoor reminder"),
                             style: GoogleFonts.cairo(fontSize: 14.5)),
                         subtitle: Text(
-                          'قبل أذان الفجر بـ $_minutesBefore دقيقة',
+                          L.pick('قبل أذان الفجر بـ $_minutesBefore دقيقة', "$_minutesBefore minutes before Fajr"),
                           style: GoogleFonts.cairo(fontSize: 11.5),
                         ),
                         value: _suhoor,
@@ -141,7 +142,7 @@ class _RamadanScreenState extends State<RamadanScreen> {
                           child: Row(
                             children: [
                               Expanded(
-                                child: Text('كم دقيقة قبل الفجر؟',
+                                child: Text(L.pick('كم دقيقة قبل الفجر؟', "How many minutes before Fajr?"),
                                     style: GoogleFonts.cairo(fontSize: 13)),
                               ),
                               IconButton(
@@ -167,10 +168,10 @@ class _RamadanScreenState extends State<RamadanScreen> {
                         ),
                       const Divider(height: 1),
                       SwitchListTile(
-                        title: Text('تذكير الإفطار',
+                        title: Text(L.pick('تذكير الإفطار', "Iftar reminder"),
                             style: GoogleFonts.cairo(fontSize: 14.5)),
                         subtitle: Text(
-                          'مع أذان المغرب',
+                          L.pick('مع أذان المغرب', "With the Maghrib adhan"),
                           style: GoogleFonts.cairo(fontSize: 11.5),
                         ),
                         value: _iftar,
@@ -184,8 +185,8 @@ class _RamadanScreenState extends State<RamadanScreen> {
                   child: Padding(
                     padding: const EdgeInsets.all(14),
                     child: Text(
-                      'الوقتان بيتحسبوا من مواقيت الصلاة بتاعتك، مش ساعة ثابتة، '
-                      'فمع تغيّر المواقيت خلال الشهر التذكير بيفضل مظبوط.',
+                      L.pick('الوقتان بيتحسبوا من مواقيت الصلاة بتاعتك، مش ساعة ثابتة، ', "Both times are worked out from your own prayer times, not a fixed clock, ") +
+                      L.pick('فمع تغيّر المواقيت خلال الشهر التذكير بيفضل مظبوط.', "so the reminder stays right as the times shift through the month."),
                       style: GoogleFonts.cairo(
                           fontSize: 11.5, height: 1.6, color: context.appPrimary),
                     ),

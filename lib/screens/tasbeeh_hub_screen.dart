@@ -8,6 +8,7 @@ import '../services/digital_counter_service.dart';
 import '../widgets/digital_counter_screen.dart';
 import 'salawat_screen.dart';
 import 'tasbeeh_screen.dart';
+import '../l10n/app_strings.dart';
 
 /// One place for every counter in the app: the electronic tasbeeh, the salawat
 /// counter, and his own adhkar with their own targets. The azkar drawer no
@@ -120,7 +121,7 @@ class _TasbeehHubScreenState extends State<TasbeehHubScreen> {
     final result = await showDialog<_CustomCounter>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text(existing == null ? 'ذكر جديد' : 'تعديل الذكر',
+        title: Text(existing == null ? L.pick('ذكر جديد', "New dhikr") : L.pick('تعديل الذكر', "Edit the dhikr"),
             style: GoogleFonts.cairo()),
         content: SingleChildScrollView(
           child: Column(
@@ -128,21 +129,21 @@ class _TasbeehHubScreenState extends State<TasbeehHubScreen> {
             children: [
               TextField(
                 controller: titleCtrl,
-                decoration: const InputDecoration(labelText: 'الاسم'),
+                decoration: InputDecoration(labelText: L.pick('الاسم', "Name")),
                 style: GoogleFonts.cairo(),
               ),
               const SizedBox(height: 8),
               TextField(
                 controller: textCtrl,
                 maxLines: 2,
-                decoration: const InputDecoration(labelText: 'الذكر'),
+                decoration: InputDecoration(labelText: L.pick('الذكر', "The dhikr")),
                 style: GoogleFonts.cairo(),
               ),
               const SizedBox(height: 8),
               TextField(
                 controller: targetCtrl,
                 keyboardType: TextInputType.number,
-                decoration: const InputDecoration(labelText: 'الهدف (عدد المرات)'),
+                decoration: InputDecoration(labelText: L.pick('الهدف (عدد المرات)', "Target (number of counts)")),
                 style: GoogleFonts.cairo(),
               ),
             ],
@@ -151,7 +152,7 @@ class _TasbeehHubScreenState extends State<TasbeehHubScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: Text('إلغاء', style: GoogleFonts.cairo()),
+            child: Text(L.pick('إلغاء', "Cancel"), style: GoogleFonts.cairo()),
           ),
           FilledButton(
             onPressed: () {
@@ -170,7 +171,7 @@ class _TasbeehHubScreenState extends State<TasbeehHubScreen> {
                 ),
               );
             },
-            child: Text('حفظ', style: GoogleFonts.cairo()),
+            child: Text(L.pick('حفظ', "Save"), style: GoogleFonts.cairo()),
           ),
         ],
       ),
@@ -191,17 +192,17 @@ class _TasbeehHubScreenState extends State<TasbeehHubScreen> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text('حذف «${c.title}»؟', style: GoogleFonts.cairo()),
-        content: Text('العداد نفسه هيتشال، بس مش هيتمسح أي ذكر من الأقسام.',
+        title: Text(L.pick('حذف «${c.title}»؟', "Delete \"${c.title}\"?"), style: GoogleFonts.cairo()),
+        content: Text(L.pick('العداد نفسه هيتشال، بس مش هيتمسح أي ذكر من الأقسام.', "The counter itself is removed, but no entry is deleted from your sections."),
             style: GoogleFonts.cairo(fontSize: 13)),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: Text('إلغاء', style: GoogleFonts.cairo()),
+            child: Text(L.pick('إلغاء', "Cancel"), style: GoogleFonts.cairo()),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: Text('احذف', style: GoogleFonts.cairo()),
+            child: Text(L.pick('احذف', "Delete"), style: GoogleFonts.cairo()),
           ),
         ],
       ),
@@ -216,25 +217,25 @@ class _TasbeehHubScreenState extends State<TasbeehHubScreen> {
     final scheme = theme.colorScheme;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('التسبيح')),
+      appBar: AppBar(title: Text(L.pick('التسبيح', "Tasbeeh"))),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _addOrEdit(),
         icon: const Icon(Icons.add_rounded),
-        label: Text('ذكر جديد', style: GoogleFonts.cairo()),
+        label: Text(L.pick('ذكر جديد', "New dhikr"), style: GoogleFonts.cairo()),
       ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
         children: [
           _HubCard(
-            title: 'المسبحة الإلكترونية',
-            subtitle: 'عدّاد بلمسة، بهدف ٣٣ أو ٩٩ أو ١٠٠',
+            title: L.pick('المسبحة الإلكترونية', "The digital counter"),
+            subtitle: L.pick('عدّاد بلمسة، بهدف ٣٣ أو ٩٩ أو ١٠٠', "One-tap counting, with a target of 33, 99 or 100"),
             icon: Icons.fingerprint_rounded,
             onTap: () => _push(const TasbeehScreen()),
           ),
           const SizedBox(height: 12),
           _HubCard(
-            title: 'عداد الصلاة على النبي',
-            subtitle: 'عدّاد منفصل للصلاة على النبي ﷺ',
+            title: L.pick('عداد الصلاة على النبي', "Salawat counter"),
+            subtitle: L.pick('عدّاد منفصل للصلاة على النبي ﷺ', "A separate counter for salawat on the Prophet ﷺ"),
             icon: Icons.favorite_rounded,
             onTap: () => _push(const SalawatScreen()),
           ),
@@ -243,7 +244,7 @@ class _TasbeehHubScreenState extends State<TasbeehHubScreen> {
             children: [
               Expanded(
                 child: Text(
-                  'أذكاري الخاصة',
+                  L.pick('أذكاري الخاصة', "My own azkar"),
                   style: GoogleFonts.cairo(
                     fontSize: 16,
                     fontWeight: FontWeight.w700,
@@ -270,8 +271,8 @@ class _TasbeehHubScreenState extends State<TasbeehHubScreen> {
               child: Padding(
                 padding: const EdgeInsets.all(16),
                 child: Text(
-                  'لسه مفيش أذكار خاصة. اضغط «ذكر جديد» واكتب الذكر والهدف، '
-                  'وهيظهر هنا بعدّاد خاص بيه.',
+                  L.pick('لسه مفيش أذكار خاصة. اضغط «ذكر جديد» واكتب الذكر والهدف، ', "No azkar of your own yet. Tap \"New dhikr\", write the dhikr and the target, ") +
+                  L.pick('وهيظهر هنا بعدّاد خاص بيه.', "and it appears here with its own counter."),
                   style: GoogleFonts.cairo(fontSize: 13, height: 1.7),
                 ),
               ),
@@ -292,7 +293,7 @@ class _TasbeehHubScreenState extends State<TasbeehHubScreen> {
                     style: GoogleFonts.cairo(fontWeight: FontWeight.w600),
                   ),
                   subtitle: Text(
-                    '${c.text} · الهدف ${c.target}',
+                    L.pick('${c.text} · الهدف ${c.target}', "${c.text} · target ${c.target}"),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: GoogleFonts.cairo(fontSize: 12),
@@ -302,9 +303,9 @@ class _TasbeehHubScreenState extends State<TasbeehHubScreen> {
                       if (v == 'edit') _addOrEdit(c);
                       if (v == 'delete') _delete(c);
                     },
-                    itemBuilder: (ctx) => const [
-                      PopupMenuItem(value: 'edit', child: Text('تعديل')),
-                      PopupMenuItem(value: 'delete', child: Text('حذف')),
+                    itemBuilder: (ctx) => [
+                      PopupMenuItem(value: 'edit', child: Text(L.pick('تعديل', "Edit"))),
+                      PopupMenuItem(value: 'delete', child: Text(L.pick('حذف', "Delete"))),
                     ],
                   ),
                 ),

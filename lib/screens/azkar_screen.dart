@@ -112,11 +112,11 @@ class _AzkarScreenState extends State<AzkarScreen> {
   Future<void> _editZekr(Zekr zekr) async {
     final result = await showZekrSheet(
       context: context,
-      title: 'تعديل الذكر',
+      title: L.pick('تعديل الذكر', "Edit the entry"),
       initialTitle: zekr.title,
       initialText: zekr.text,
       initialRepeat: zekr.repeat,
-      confirmLabel: 'حفظ',
+      confirmLabel: L.pick('حفظ', "Save"),
       showRepeatField: true,
     );
     if (result == null || _section == null) return;
@@ -136,8 +136,8 @@ class _AzkarScreenState extends State<AzkarScreen> {
   Future<void> _deleteZekr(Zekr zekr) async {
     final confirmed = await showConfirmDialog(
       context: context,
-      title: 'حذف الذكر',
-      message: 'هل أنت متأكد من حذف "${zekr.title}"؟',
+      title: L.pick('حذف الذكر', "Delete the entry"),
+      message: L.pick('هل أنت متأكد من حذف "${zekr.title}"؟', "Delete \"${zekr.title}\"?"),
     );
 
     if (confirmed != true || _section == null) return;
@@ -157,9 +157,9 @@ class _AzkarScreenState extends State<AzkarScreen> {
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text('تم حذف "${zekr.title}"'),
+        content: Text(L.pick('تم حذف "${zekr.title}"', "Deleted \"${zekr.title}\"")),
         action: SnackBarAction(
-          label: 'تراجع',
+          label: L.pick('تراجع', "Undo"),
           onPressed: () => _undoDeleteZekr(trashId),
         ),
       ),
@@ -192,9 +192,9 @@ class _AzkarScreenState extends State<AzkarScreen> {
 
     final confirmed = await showConfirmDialog(
       context: context,
-      title: 'إعادة تعيين العدادات',
-      message: 'هل تريد إعادة جميع العدادات في هذا القسم؟',
-      confirmLabel: 'إعادة التعيين',
+      title: L.pick('إعادة تعيين العدادات', "Reset the counters"),
+      message: L.pick('هل تريد إعادة جميع العدادات في هذا القسم؟', "Reset every counter in this section?"),
+      confirmLabel: L.pick('إعادة التعيين', "Reset"),
       confirmColor: Theme.of(context).colorScheme.primary,
     );
 
@@ -236,7 +236,7 @@ class _AzkarScreenState extends State<AzkarScreen> {
       sections: _allSections,
       currentSectionId: widget.sectionId,
       zekrTitle: zekr.title,
-      action: 'نسخ',
+      action: L.pick('نسخ', "Copy"),
     );
 
     if (targetSectionId == null || !mounted) return;
@@ -253,7 +253,7 @@ class _AzkarScreenState extends State<AzkarScreen> {
         _allSections.firstWhere((s) => s.id == targetSectionId).name;
 
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('تم نسخ "${zekr.title}" إلى $targetName')),
+      SnackBar(content: Text(L.pick('تم نسخ "${zekr.title}" إلى $targetName', "Copied \"${zekr.title}\" to $targetName"))),
     );
 
     await _loadData();
@@ -282,7 +282,7 @@ class _AzkarScreenState extends State<AzkarScreen> {
         .name;
 
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('تم نقل "${zekr.title}" إلى $targetName')),
+      SnackBar(content: Text(L.pick('تم نقل "${zekr.title}" إلى $targetName', "Moved \"${zekr.title}\" to $targetName"))),
     );
 
     await _loadData();
@@ -347,8 +347,8 @@ class _AzkarScreenState extends State<AzkarScreen> {
 
     if (_section == null) {
       return Scaffold(
-        appBar: AppBar(title: const Text('غير موجود')),
-        body: const Center(child: Text('القسم غير موجود')),
+        appBar: AppBar(title: Text(L.pick('غير موجود', "Not found"))),
+        body: Center(child: Text(L.pick('القسم غير موجود', "That section does not exist"))),
       );
     }
 
@@ -420,17 +420,17 @@ class _AzkarScreenState extends State<AzkarScreen> {
             )
           : displayAzkar.isEmpty
               ? (_query.isNotEmpty
-                  ? const EmptyState(
+                  ? EmptyState(
                       icon: Icons.search_off_rounded,
-                      title: 'لا توجد نتائج',
-                      subtitle: 'جرّب كلمة بحث أخرى',
+                      title: L.pick('لا توجد نتائج', "No results"),
+                      subtitle: L.pick('جرّب كلمة بحث أخرى', "Try a different search word"),
                     )
                   : EmptyState(
                       icon: Icons.check_circle_outline,
-                      title: 'أكملت جميع الأذكار',
+                      title: L.pick('أكملت جميع الأذكار', "You have completed every entry"),
                       subtitle:
-                          'يمكنك إعادة العدادات أو إيقاف الإخفاء من الإعدادات',
-                      actionLabel: 'إعادة العدادات',
+                          L.pick('يمكنك إعادة العدادات أو إيقاف الإخفاء من الإعدادات', "You can reset the counters or turn off hiding from the settings"),
+                      actionLabel: L.pick('إعادة العدادات', "Reset the counters"),
                       onAction: _resetAllCounters,
                     ))
               : RefreshIndicator(

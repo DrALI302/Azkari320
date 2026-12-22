@@ -8,6 +8,7 @@ import 'package:path_provider/path_provider.dart';
 
 import '../services/notification_service.dart';
 import '../services/prayer_service.dart';
+import '../l10n/app_strings.dart';
 
 /// Full manual control over the prayer screen: city/coordinates, calculation
 /// method, Hijri date adjustment, and per-prayer manual times.
@@ -38,11 +39,11 @@ class _PrayerSettingsScreenState extends State<PrayerSettingsScreen> {
   /// The four recordings he supplied, in the order he named them, labelled with
   /// the reciter's name. Only the ones compiled into this build are offered, so
   /// a label can never point at a file that is not there.
-  static const Map<String, String> _reciters = {
-    'islam': 'إسلام صبحي',
-    'qatami': 'ناصر القطامي',
-    'jazi': 'محمد جازي',
-    'omar': 'عمر هشام',
+  static Map<String, String> get _reciters => {
+    'islam': L.pick('إسلام صبحي', "Islam Sobhi"),
+    'qatami': L.pick('ناصر القطامي', "Nasser Al-Qatami"),
+    'jazi': L.pick('محمد جازي', "Mohamed Jazi"),
+    'omar': L.pick('عمر هشام', "Omar Hisham"),
   };
 
   Future<void> _loadPersonalAdhan() async {
@@ -53,15 +54,15 @@ class _PrayerSettingsScreenState extends State<PrayerSettingsScreen> {
 
   List<DropdownMenuItem<String>> _soundItems(PrayerSettings s, PrayerKey key) {
     return [
-      const DropdownMenuItem(value: 'cc0', child: Text('أذان (تسجيل ١)')),
-      const DropdownMenuItem(value: 'ccsa', child: Text('أذان (تسجيل ٢)')),
+      DropdownMenuItem(value: 'cc0', child: Text(L.pick('أذان (تسجيل ١)', "Adhan (recording 1)"))),
+      DropdownMenuItem(value: 'ccsa', child: Text(L.pick('أذان (تسجيل ٢)', "Adhan (recording 2)"))),
       for (final k in _personalAdhanKeys)
         if (_reciters.containsKey(k))
-          DropdownMenuItem(value: k, child: Text('أذان — ${_reciters[k]}')),
-      const DropdownMenuItem(value: 'default', child: Text('نغمة النظام')),
-      const DropdownMenuItem(value: 'silent', child: Text('صامت')),
+          DropdownMenuItem(value: k, child: Text(L.pick('أذان — ${_reciters[k]}', "Adhan — ${_reciters[k]}"))),
+      DropdownMenuItem(value: 'default', child: Text(L.pick('نغمة النظام', "System ringtone"))),
+      DropdownMenuItem(value: 'silent', child: Text(L.pick('صامت', "Silent"))),
       if (s.customFileFor(key) != null)
-        const DropdownMenuItem(value: 'custom', child: Text('من موبايلك')),
+        DropdownMenuItem(value: 'custom', child: Text(L.pick('من موبايلك', "From your phone"))),
     ];
   }
 
@@ -130,16 +131,16 @@ class _PrayerSettingsScreenState extends State<PrayerSettingsScreen> {
       await showDialog<void>(
         context: context,
         builder: (ctx) => AlertDialog(
-          title: Text('تعذر فتح الملف', style: GoogleFonts.cairo()),
+          title: Text(L.pick('تعذر فتح الملف', "Could not open the file"), style: GoogleFonts.cairo()),
           content: SelectableText(
-            'مقدرناش نقرا الملف ده ($e). جرّب ملف تاني من مدير الملفات، '
-            'أو انسخه الأول لمجلد التنزيلات.',
+            L.pick('مقدرناش نقرا الملف ده ($e). جرّب ملف تاني من مدير الملفات، ', "Could not read this file ($e). Try another file from the file manager, ") +
+            L.pick('أو انسخه الأول لمجلد التنزيلات.', "or copy it to the Downloads folder first."),
             style: GoogleFonts.cairo(fontSize: 13, height: 1.7),
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx),
-              child: Text('تمام', style: GoogleFonts.cairo()),
+              child: Text(L.pick('تمام', "OK"), style: GoogleFonts.cairo()),
             ),
           ],
         ),
@@ -162,12 +163,12 @@ class _PrayerSettingsScreenState extends State<PrayerSettingsScreen> {
     final lng = double.tryParse(_lngCtrl.text.trim());
     if (lat == null || lng == null || lat.abs() > 90 || lng.abs() > 180) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('إحداثيات غير صحيحة')),
+        SnackBar(content: Text(L.pick('إحداثيات غير صحيحة', "Those coordinates are not valid"))),
       );
       return;
     }
     _update(_s!.copyWith(
-        cityName: 'موقع مخصص',
+        cityName: L.pick('موقع مخصص', "Custom location"),
         cityGovernorate: '',
         latitude: lat,
         longitude: lng));
@@ -184,7 +185,7 @@ class _PrayerSettingsScreenState extends State<PrayerSettingsScreen> {
     try {
       final serviceEnabled = await Geolocator.isLocationServiceEnabled();
       if (!serviceEnabled) {
-        _toast('خدمة الموقع مقفولة من إعدادات الجهاز');
+        _toast(L.pick('خدمة الموقع مقفولة من إعدادات الجهاز', "Location is switched off in the device settings"));
         return;
       }
       var permission = await Geolocator.checkPermission();
@@ -193,7 +194,7 @@ class _PrayerSettingsScreenState extends State<PrayerSettingsScreen> {
       }
       if (permission == LocationPermission.denied ||
           permission == LocationPermission.deniedForever) {
-        _toast('لم يتم السماح بالموقع، تقدر تختار المدينة أو تكتب الإحداثيات يدوياً');
+        _toast(L.pick('لم يتم السماح بالموقع، تقدر تختار المدينة أو تكتب الإحداثيات يدوياً', "Location was not allowed; you can pick the city or type the coordinates yourself"));
         return;
       }
       final pos = await Geolocator.getCurrentPosition(
@@ -209,14 +210,14 @@ class _PrayerSettingsScreenState extends State<PrayerSettingsScreen> {
       _latCtrl.text = pos.latitude.toStringAsFixed(4);
       _lngCtrl.text = pos.longitude.toStringAsFixed(4);
       await _update(_s!.copyWith(
-        cityName: 'موقعي الحالي',
+        cityName: L.pick('موقعي الحالي', "My current location"),
         cityGovernorate: '',
         latitude: pos.latitude,
         longitude: pos.longitude,
       ));
-      _toast('تم ضبط المواقيت على موقعك الحالي');
+      _toast(L.pick('تم ضبط المواقيت على موقعك الحالي', "The times are set to your current location"));
     } catch (e) {
-      _toast('تعذر تحديد الموقع، اختار المدينة أو اكتب الإحداثيات يدوياً');
+      _toast(L.pick('تعذر تحديد الموقع، اختار المدينة أو اكتب الإحداثيات يدوياً', "Could not get the location; pick the city or type the coordinates yourself"));
     } finally {
       if (mounted) setState(() => _locating = false);
     }
@@ -239,12 +240,12 @@ class _PrayerSettingsScreenState extends State<PrayerSettingsScreen> {
           children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 4, 20, 8),
-              child: Text('الإقامة بعد أذان ${kPrayerNames[key]}',
+              child: Text(L.pick('الإقامة بعد أذان ${kPrayerNames[key]}', "Iqama after the ${kPrayerNames[key]} adhan"),
                   style: GoogleFonts.cairo(fontWeight: FontWeight.bold)),
             ),
             for (final m in choices)
               ListTile(
-                title: Text(m == 0 ? 'بنفس وقت الأذان' : '+$m دقيقة',
+                title: Text(m == 0 ? L.pick('بنفس وقت الأذان', "At the adhan itself") : L.pick('+$m دقيقة', "+$m minutes"),
                     style: GoogleFonts.cairo()),
                 trailing: s.iqamaMinutesFor(key) == m
                     ? const Icon(Icons.check, size: 20)
@@ -285,7 +286,7 @@ class _PrayerSettingsScreenState extends State<PrayerSettingsScreen> {
     final s = _s;
     if (s == null) {
       return Scaffold(
-        appBar: AppBar(title: const Text('إعدادات المواقيت')),
+        appBar: AppBar(title: Text(L.pick('إعدادات المواقيت', "Prayer time settings"))),
         body: const Center(child: CircularProgressIndicator()),
       );
     }
@@ -296,7 +297,7 @@ class _PrayerSettingsScreenState extends State<PrayerSettingsScreen> {
     final presetNames = kCityPresets.map((c) => c.name).toSet();
 
     return Scaffold(
-      appBar: AppBar(title: const Text('إعدادات المواقيت')),
+      appBar: AppBar(title: Text(L.pick('إعدادات المواقيت', "Prayer time settings"))),
       body: ListView(
         padding: const EdgeInsets.all(20),
         children: [
@@ -304,7 +305,7 @@ class _PrayerSettingsScreenState extends State<PrayerSettingsScreen> {
             child: SwitchListTile(
               secondary:
                   Icon(Icons.home_outlined, color: theme.colorScheme.primary),
-              title: Text('إظهار شاشة المواقيت بعد الافتتاحية',
+              title: Text(L.pick('إظهار شاشة المواقيت بعد الافتتاحية', "Show the prayer screen after the splash"),
                   style: GoogleFonts.cairo()),
               value: s.showAfterSplash,
               onChanged: (v) => _update(s.copyWith(showAfterSplash: v)),
@@ -317,7 +318,7 @@ class _PrayerSettingsScreenState extends State<PrayerSettingsScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Text('المدينة', style: GoogleFonts.cairo(fontWeight: FontWeight.bold)),
+                  Text(L.pick('المدينة', "City"), style: GoogleFonts.cairo(fontWeight: FontWeight.bold)),
                   const SizedBox(height: 8),
                   DropdownButtonFormField<String>(
                     initialValue: presetNames.contains(s.cityName) ? s.cityName : null,
@@ -346,8 +347,9 @@ class _PrayerSettingsScreenState extends State<PrayerSettingsScreen> {
                           keyboardType: const TextInputType.numberWithOptions(
                               decimal: true, signed: true),
                           textDirection: TextDirection.ltr,
-                          decoration: const InputDecoration(
-                              labelText: 'خط العرض', border: OutlineInputBorder()),
+                          decoration: InputDecoration(
+                              labelText: L.pick('خط العرض', "Latitude"),
+                              border: const OutlineInputBorder()),
                         ),
                       ),
                       const SizedBox(width: 12),
@@ -357,8 +359,9 @@ class _PrayerSettingsScreenState extends State<PrayerSettingsScreen> {
                           keyboardType: const TextInputType.numberWithOptions(
                               decimal: true, signed: true),
                           textDirection: TextDirection.ltr,
-                          decoration: const InputDecoration(
-                              labelText: 'خط الطول', border: OutlineInputBorder()),
+                          decoration: InputDecoration(
+                              labelText: L.pick('خط الطول', "Longitude"),
+                              border: const OutlineInputBorder()),
                         ),
                       ),
                     ],
@@ -369,7 +372,7 @@ class _PrayerSettingsScreenState extends State<PrayerSettingsScreen> {
                     child: TextButton.icon(
                       onPressed: _applyCustomCoords,
                       icon: const Icon(Icons.check),
-                      label: const Text('تطبيق الإحداثيات'),
+                      label: Text(L.pick('تطبيق الإحداثيات', "Apply the coordinates")),
                     ),
                   ),
                   const Divider(height: 20),
@@ -382,8 +385,8 @@ class _PrayerSettingsScreenState extends State<PrayerSettingsScreen> {
                             child: CircularProgressIndicator(strokeWidth: 2))
                         : const Icon(Icons.my_location),
                     label: Text(_locating
-                        ? 'جاري تحديد موقعك...'
-                        : 'استخدم موقعي الحالي (GPS)'),
+                        ? L.pick('جاري تحديد موقعك...', "Getting your location...")
+                        : L.pick('استخدم موقعي الحالي (GPS)', "Use my current location (GPS)")),
                   ),
                 ],
               ),
@@ -396,7 +399,7 @@ class _PrayerSettingsScreenState extends State<PrayerSettingsScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Text('طريقة الحساب',
+                  Text(L.pick('طريقة الحساب', "Calculation method"),
                       style: GoogleFonts.cairo(fontWeight: FontWeight.bold)),
                   const SizedBox(height: 8),
                   DropdownButtonFormField<String>(
@@ -411,7 +414,7 @@ class _PrayerSettingsScreenState extends State<PrayerSettingsScreen> {
                   ),
                   SwitchListTile(
                     contentPadding: EdgeInsets.zero,
-                    title: Text('المذهب الحنفي في العصر', style: GoogleFonts.cairo()),
+                    title: Text(L.pick('المذهب الحنفي في العصر', "Hanafi school for Asr"), style: GoogleFonts.cairo()),
                     value: s.hanafi,
                     onChanged: (v) => _update(s.copyWith(hanafi: v)),
                   ),
@@ -426,12 +429,12 @@ class _PrayerSettingsScreenState extends State<PrayerSettingsScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Text('تنبيه الأذان',
+                  Text(L.pick('تنبيه الأذان', "Adhan alert"),
                       style: GoogleFonts.cairo(fontWeight: FontWeight.bold)),
                   const SizedBox(height: 4),
                   Text(
-                    'إشعار عند دخول وقت كل صلاة، بنفس مسار التنبيهات. '
-                    'الشروق مش أذان.',
+                    L.pick('إشعار عند دخول وقت كل صلاة، بنفس مسار التنبيهات. ', "A notification when each prayer comes in, on the same alert route. ") +
+                    L.pick('الشروق مش أذان.', "Sunrise is not an adhan."),
                     style: GoogleFonts.cairo(
                         fontSize: 12, height: 1.6),
                   ),
@@ -453,7 +456,7 @@ class _PrayerSettingsScreenState extends State<PrayerSettingsScreen> {
                           padding: const EdgeInsets.only(right: 16, bottom: 6),
                           child: Row(
                             children: [
-                              Text('الصوت',
+                              Text(L.pick('الصوت', "Sound"),
                                   style: GoogleFonts.cairo(fontSize: 12.5)),
                               const SizedBox(width: 12),
                               Expanded(
@@ -480,7 +483,7 @@ class _PrayerSettingsScreenState extends State<PrayerSettingsScreen> {
                           child: TextButton.icon(
                             onPressed: () => _pickAdhanFile(key),
                             icon: const Icon(Icons.folder_open_rounded, size: 18),
-                            label: Text('اختار أذان من موبايلك',
+                            label: Text(L.pick('اختار أذان من موبايلك', "Pick an adhan from your phone"),
                                 style: GoogleFonts.cairo(fontSize: 12.5)),
                           ),
                         ),
@@ -489,11 +492,11 @@ class _PrayerSettingsScreenState extends State<PrayerSettingsScreen> {
                   const Divider(height: 24),
                   SwitchListTile(
                     contentPadding: EdgeInsets.zero,
-                    title: Text('شاشة الأذان بملء الشاشة',
+                    title: Text(L.pick('شاشة الأذان بملء الشاشة', "Full-screen adhan"),
                         style: GoogleFonts.cairo()),
                     subtitle: Text(
-                      'بتفتح شاشة الأذان وتشتغل حتى لو التطبيق مقفول. لو النظام '
-                      'منعها، الإشعار بصوته بيوصل برضه.',
+                      L.pick('بتفتح شاشة الأذان وتشتغل حتى لو التطبيق مقفول. لو النظام ', "Opens the adhan screen and runs even when the app is closed. If the system ") +
+                      L.pick('منعها، الإشعار بصوته بيوصل برضه.', "blocks it, the notification still arrives with its sound."),
                       style: GoogleFonts.cairo(fontSize: 11.5, height: 1.5),
                     ),
                     value: s.adhanFullScreen,
@@ -501,15 +504,15 @@ class _PrayerSettingsScreenState extends State<PrayerSettingsScreen> {
                   ),
                   ListTile(
                     contentPadding: EdgeInsets.zero,
-                    title: Text('فتح شاشة الأذان مسموح من النظام',
+                    title: Text(L.pick('فتح شاشة الأذان مسموح من النظام', "The system allows the adhan screen"),
                         style: GoogleFonts.cairo(fontSize: 13)),
                     subtitle: Text(
                       _fullScreenAllowed == null
-                          ? 'بنقرأ الحالة…'
+                          ? L.pick('بنقرأ الحالة…', "Reading the state…")
                           : (_fullScreenAllowed!
-                              ? 'نعم — الشاشة هتفتح مع الأذان'
-                              : 'لا — النظام مانع فتح الشاشة. الإشعار بصوته '
-                                  'هيوصل، بس الشاشة مش هتفتح لحد ما تسمح بها.'),
+                              ? L.pick('نعم — الشاشة هتفتح مع الأذان', "Yes — the screen will open with the adhan")
+                              : L.pick('لا — النظام مانع فتح الشاشة. الإشعار بصوته ', "No — the system blocks it. The notification arrives with its sound ") +
+                                  L.pick('هيوصل، بس الشاشة مش هتفتح لحد ما تسمح بها.', "but the screen will not open until you allow it.")),
                       style: GoogleFonts.cairo(fontSize: 11.5, height: 1.5),
                     ),
                     trailing: _fullScreenAllowed == false
@@ -519,13 +522,13 @@ class _PrayerSettingsScreenState extends State<PrayerSettingsScreen> {
                                   .openFullScreenIntentSettings();
                               await _loadFullScreenState();
                             },
-                            child: Text('اسمح', style: GoogleFonts.cairo()),
+                            child: Text(L.pick('اسمح', "Allow"), style: GoogleFonts.cairo()),
                           )
                         : null,
                   ),
                   ListTile(
                     contentPadding: EdgeInsets.zero,
-                    title: Text('مستوى صوت الأذان',
+                    title: Text(L.pick('مستوى صوت الأذان', "Adhan volume"),
                         style: GoogleFonts.cairo(fontSize: 13)),
                     subtitle: Slider(
                       value: s.adhanVolume,
@@ -546,7 +549,7 @@ class _PrayerSettingsScreenState extends State<PrayerSettingsScreen> {
               padding: const EdgeInsets.all(16),
               child: Column(
                 children: [
-                  Text('تعديل التاريخ الهجري',
+                  Text(L.pick('تعديل التاريخ الهجري', "Adjust the hijri date"),
                       style: GoogleFonts.cairo(fontWeight: FontWeight.bold)),
                   const SizedBox(height: 4),
                   Text(hijri.format(),
@@ -564,10 +567,10 @@ class _PrayerSettingsScreenState extends State<PrayerSettingsScreen> {
                         padding: const EdgeInsets.symmetric(horizontal: 20),
                         child: Text(
                           s.hijriOffset == 0
-                              ? 'بدون تعديل'
+                              ? L.pick('بدون تعديل', "No adjustment")
                               : (s.hijriOffset > 0
-                                  ? '+${s.hijriOffset} يوم'
-                                  : '${s.hijriOffset} يوم'),
+                                  ? L.pick('+${s.hijriOffset} يوم', "+${s.hijriOffset} days")
+                                  : L.pick('${s.hijriOffset} يوم', "${s.hijriOffset} days")),
                           style: GoogleFonts.cairo(),
                         ),
                       ),
@@ -591,7 +594,7 @@ class _PrayerSettingsScreenState extends State<PrayerSettingsScreen> {
                   padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
                   child: Align(
                     alignment: Alignment.centerRight,
-                    child: Text('ضبط مواقيت الإقامة',
+                    child: Text(L.pick('ضبط مواقيت الإقامة', "Set the iqama times"),
                         style: GoogleFonts.cairo(fontWeight: FontWeight.bold)),
                   ),
                 ),
@@ -600,7 +603,7 @@ class _PrayerSettingsScreenState extends State<PrayerSettingsScreen> {
                   child: Align(
                     alignment: Alignment.centerRight,
                     child: Text(
-                      'دقايق بعد الأذان — الافتراضي ${PrayerSettings.defaultIqamaMinutes} دقيقة',
+                      L.pick('دقايق بعد الأذان — الافتراضي ${PrayerSettings.defaultIqamaMinutes} دقيقة', "Minutes after the adhan — the default is ${PrayerSettings.defaultIqamaMinutes}"),
                       style: GoogleFonts.cairo(
                           fontSize: 11,
                           color: theme.colorScheme.onSurface
@@ -617,7 +620,7 @@ class _PrayerSettingsScreenState extends State<PrayerSettingsScreen> {
                       trailing: TextButton(
                         onPressed: () => _pickIqama(s, key),
                         child: Text(
-                          '+${s.iqamaMinutesFor(key)} دقيقة',
+                          L.pick('+${s.iqamaMinutesFor(key)} دقيقة', "+${s.iqamaMinutesFor(key)} minutes"),
                           style: GoogleFonts.cairo(fontWeight: FontWeight.w600),
                         ),
                       ),
@@ -633,14 +636,14 @@ class _PrayerSettingsScreenState extends State<PrayerSettingsScreen> {
                   padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
                   child: Align(
                     alignment: Alignment.centerRight,
-                    child: Text('ضبط الأوقات يدوياً',
+                    child: Text(L.pick('ضبط الأوقات يدوياً', "Set the times by hand"),
                         style: GoogleFonts.cairo(fontWeight: FontWeight.bold)),
                   ),
                 ),
                 for (final e in entries)
                   ListTile(
                     title: Text(e.name, style: GoogleFonts.cairo()),
-                    subtitle: Text(e.isManual ? 'يدوي' : 'تلقائي',
+                    subtitle: Text(e.isManual ? L.pick('يدوي', "Manual") : L.pick('تلقائي', "Automatic"),
                         style: GoogleFonts.cairo(
                             fontSize: 11,
                             color: e.isManual ? theme.colorScheme.primary : null)),
@@ -649,7 +652,7 @@ class _PrayerSettingsScreenState extends State<PrayerSettingsScreen> {
                       children: [
                         if (e.isManual)
                           IconButton(
-                            tooltip: 'رجوع للتلقائي',
+                            tooltip: L.pick('رجوع للتلقائي', "Back to automatic"),
                             onPressed: () => _clearManual(e.key),
                             icon: const Icon(Icons.restart_alt),
                           ),
