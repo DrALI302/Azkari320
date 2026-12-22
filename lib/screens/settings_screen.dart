@@ -20,6 +20,7 @@ import '../theme/app_theme.dart';
 import 'about_screen.dart';
 import 'prayer_dashboard_screen.dart';
 import '../widgets/import_mode_dialog.dart';
+import 'adhan_sound_screen.dart';
 import 'approach_screen.dart';
 import 'more_screen.dart';
 import 'prayer_settings_screen.dart';
@@ -657,6 +658,34 @@ class _SettingsScreenState extends State<SettingsScreen> {
             ),
           ),
           const SizedBox(height: 10),
+          // The three rows he pointed at, right under the notification banner.
+          _ShortcutRow(
+            title: 'اختيار صوت الأذان',
+            onTap: () => Navigator.push<void>(
+              context,
+              MaterialPageRoute(
+                builder: (_) => const AdhanSoundScreen(),
+              ),
+            ),
+          ),
+          _ShortcutRow(
+            title: 'ضبط صوت الأذان',
+            onTap: () => Navigator.push<void>(
+              context,
+              MaterialPageRoute(
+                builder: (_) => const AdhanSoundScreen(section: AdhanSection.volume),
+              ),
+            ),
+          ),
+          _ShortcutRow(
+            title: 'ضبط شاشة الأذان',
+            onTap: () => Navigator.push<void>(
+              context,
+              MaterialPageRoute(
+                builder: (_) => const AdhanSoundScreen(section: AdhanSection.screen),
+              ),
+            ),
+          ),
           _ShortcutRow(
             title: 'ضبط مواقيت الإقامة',
             onTap: () => Navigator.push<void>(
@@ -1623,7 +1652,7 @@ class _BannerRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: const Color(0xFFB45B3E),
+      color: const Color(0xFF1B5E20),
       borderRadius: BorderRadius.circular(14),
       child: InkWell(
         borderRadius: BorderRadius.circular(14),

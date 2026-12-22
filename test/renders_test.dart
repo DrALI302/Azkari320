@@ -7,6 +7,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:azkari5/models/app_settings.dart';
+import 'package:azkari5/screens/adhan_sound_screen.dart';
 import 'package:azkari5/screens/approach_screen.dart';
 import 'package:azkari5/screens/fasting_screen.dart';
 import 'package:azkari5/screens/menu_screen.dart';
@@ -112,6 +113,10 @@ void main() {
       '04-settings',
       SettingsScreen(settings: const AppSettings(), onSettingsChanged: (_) {}),
     );
+  });
+
+  testWidgets('adhan sound', (tester) async {
+    await render(tester, '08-adhan-sound', const AdhanSoundScreen());
   });
 
   testWidgets('more', (tester) async {
