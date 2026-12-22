@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../widgets/azkar_notice.dart';
 import '../services/haptics.dart';
 
 import '../models/app_settings.dart';
@@ -435,6 +436,7 @@ class _AzkarScreenState extends State<AzkarScreen> {
                   onRefresh: _loadData,
                   child: Column(
                     children: [
+                      const AzkarNotice(),
                       if (_isReorderMode)
                         MaterialBanner(
                           content: const Text('اسحب الأذكار لإعادة ترتيبها'),

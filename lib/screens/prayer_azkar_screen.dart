@@ -7,6 +7,7 @@ import '../models/section.dart';
 import '../models/zekr.dart';
 import '../services/storage_service.dart';
 import '../theme/app_theme.dart';
+import '../widgets/azkar_notice.dart';
 import 'azkar_screen.dart';
 
 /// The colours the prayer-azkar section shares with the home grid.
@@ -86,11 +87,12 @@ class PrayerAzkarScreen extends StatelessWidget {
           ),
         ),
         child: ListView.separated(
-          padding: const EdgeInsets.fromLTRB(18, 18, 18, 28),
-          itemCount: kPrayerZekrCategories.length,
+          padding: const EdgeInsets.fromLTRB(18, 8, 18, 28),
+          itemCount: kPrayerZekrCategories.length + 1,
           separatorBuilder: (_, _) => const SizedBox(height: 12),
           itemBuilder: (context, index) {
-            final category = kPrayerZekrCategories[index];
+            if (index == 0) return const AzkarNotice();
+            final category = kPrayerZekrCategories[index - 1];
             return _CategoryPill(
               title: category.title,
               count: category.entries.length,
