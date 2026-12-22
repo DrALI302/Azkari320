@@ -37,6 +37,8 @@ jobs:
       - name: Analyze (reported, never fatal)
         continue-on-error: true
         run: flutter analyze
+      - name: Reminder time round-trip (the acceptance gate)
+        run: flutter test test/reminder_time_test.dart
       - run: flutter build apk --release
       - name: Verify the notification icon really is inside the APK
         run: |

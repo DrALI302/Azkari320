@@ -6,6 +6,7 @@ import 'package:timezone/data/latest_all.dart' as tz_data;
 import 'package:timezone/timezone.dart' as tz;
 
 import 'prayer_service.dart';
+import 'reminder_time.dart';
 
 /// Result of asking for notification permission, so the UI can tell the user
 /// exactly what happened instead of silently doing nothing.
@@ -587,7 +588,16 @@ class NotificationService {
     // was handed to the system, not a recomputation.
     try {
       final prefs = await SharedPreferences.getInstance();
-      await prefs.setString('reminder_next_$id', when.toIso8601String());
+      // Stored as the local wall clock the user picked, with no zone attached,
+      // so reading it back cannot shift it.
+      final local = DateTime(
+        when.year,
+        when.month,
+        when.day,
+        when.hour,
+        when.minute,
+      );
+      await prefs.setString('reminder_next_$id', local.toIso8601String());
     } catch (_) {
       // The line falls back to the computed value.
     }
@@ -656,19 +666,12 @@ class NotificationService {
   /// ("EET", "GMT+02:00"), which package:timezone cannot resolve, so we let
   /// the platform do the conversion instead. The schedule is rebuilt on every
   /// app launch, so a DST change corrects itself the next time the app opens.
+  /// The exact instant to hand the scheduler. The wall clock comes from plain
+  /// Dart on the device's own zone, and TZDateTime.from preserves that instant
+  /// whatever zone package:timezone believes is local - which is how a wrong
+  /// tz.local turned 10:59 into 12:58 on his phone.
   tz.TZDateTime _nextInstanceOf(TimeOfDay time) {
-    final now = tz.TZDateTime.now(tz.local);
-    var next = tz.TZDateTime(
-      tz.local,
-      now.year,
-      now.month,
-      now.day,
-      time.hour,
-      time.minute,
-    );
-    if (!next.isAfter(now)) {
-      next = next.add(const Duration(days: 1));
-    }
-    return next;
+    final armedLocal = scheduleInstant(DateTime.now(), time.hour, time.minute);
+    return tz.TZDateTime.from(armedLocal, tz.local);
   }
 }

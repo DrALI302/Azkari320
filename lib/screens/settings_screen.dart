@@ -12,6 +12,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../models/app_settings.dart';
 import '../services/haptics.dart';
 import '../services/notification_service.dart';
+import '../services/reminder_time.dart';
 import '../services/storage_service.dart';
 import '../theme/app_theme.dart';
 import 'about_screen.dart';
@@ -114,29 +115,18 @@ class _SettingsScreenState extends State<SettingsScreen> {
     return best;
   }
 
-  String _clock(DateTime at) {
-    final hour12 = at.hour % 12 == 0 ? 12 : at.hour % 12;
-    final suffix = at.hour < 12 ? 'ص' : 'م';
-    return '$hour12:${at.minute.toString().padLeft(2, '0')} $suffix';
-  }
+  String _clock(DateTime at) => formatTime12(at.hour, at.minute);
 
   String _nextReminderLine() {
+    final now = DateTime.now();
     final armed = _armedNext;
     if (armed != null) {
-      final now = DateTime.now();
-      final today = DateTime(now.year, now.month, now.day);
-      final day = DateTime(armed.year, armed.month, armed.day);
-      final label = day == today ? 'النهاردة' : 'بكرة';
-      final which = _armedId == 1001 ? 'الصباح' : 'المساء';
-      return 'التذكير الجاي: $label ${_clock(armed)} ($which)';
+      return armedLine(armed, now,
+          which: _armedId == 1001 ? 'الصباح' : 'المساء');
     }
     final next = _nextReminder;
     if (next == null) return 'التذكير الجاي: مفيش، المفاتيح مقفولة';
-    final now = DateTime.now();
-    final today = DateTime(now.year, now.month, now.day);
-    final day = DateTime(next.year, next.month, next.day);
-    final label = day == today ? 'النهاردة' : 'بكرة';
-    return 'التذكير الجاي: $label ${_clock(next)}';
+    return armedLine(next, now);
   }
 
   String _lastCheckLine() {
@@ -384,14 +374,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
     );
     if (picked == null) return;
 
+    if (_settings.morningReminderEnabled) {
+      await NotificationService.instance.scheduleMorningReminder(picked);
+    }
+
     await _updateSettings(_settings.copyWith(
       morningReminderHour: picked.hour,
       morningReminderMinute: picked.minute,
     ));
-
-    if (_settings.morningReminderEnabled) {
-      await NotificationService.instance.scheduleMorningReminder(picked);
-    }
   }
 
   Future<void> _pickEveningTime() async {
@@ -401,22 +391,19 @@ class _SettingsScreenState extends State<SettingsScreen> {
     );
     if (picked == null) return;
 
+    if (_settings.eveningReminderEnabled) {
+      await NotificationService.instance.scheduleEveningReminder(picked);
+    }
+
     await _updateSettings(_settings.copyWith(
       eveningReminderHour: picked.hour,
       eveningReminderMinute: picked.minute,
     ));
-
-    if (_settings.eveningReminderEnabled) {
-      await NotificationService.instance.scheduleEveningReminder(picked);
-    }
   }
 
-  String _formatTime(TimeOfDay time) {
-    final hour = time.hourOfPeriod == 0 ? 12 : time.hourOfPeriod;
-    final minute = time.minute.toString().padLeft(2, '0');
-    final period = time.period == DayPeriod.am ? 'ص' : 'م';
-    return '$hour:$minute $period';
-  }
+  /// The same 12-hour form the picker and the read-back line use, so a time
+  /// cannot be shown two different ways on one screen.
+  String _formatTime(TimeOfDay time) => formatTime12(time.hour, time.minute);
 
   /// Package id used for the Play listing (must match applicationId).
   static const _packageId = 'com.drali302.azkari';
@@ -864,7 +851,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   title: Text('تذكير أذكار الصباح', style: GoogleFonts.cairo()),
                   subtitle: Text(
                     _settings.morningReminderEnabled
-                        ? 'يومياً الساعة ${_formatTime(_settings.morningReminderTime)}'
+                        ? 'يومياً الساعة ${_clock(DateTime(2000, 1, 1, _settings.morningReminderHour, _settings.morningReminderMinute))}'
                         : 'غير مفعّل',
                     style: GoogleFonts.cairo(fontSize: 12),
                   ),
@@ -889,7 +876,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   title: Text('تذكير أذكار المساء', style: GoogleFonts.cairo()),
                   subtitle: Text(
                     _settings.eveningReminderEnabled
-                        ? 'يومياً الساعة ${_formatTime(_settings.eveningReminderTime)}'
+                        ? 'يومياً الساعة ${_clock(DateTime(2000, 1, 1, _settings.eveningReminderHour, _settings.eveningReminderMinute))}'
                         : 'غير مفعّل',
                     style: GoogleFonts.cairo(fontSize: 12),
                   ),
