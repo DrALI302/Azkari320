@@ -67,13 +67,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   Future<void> _toggleMorningReminder(bool enabled) async {
-    if (enabled) {
-      final granted = await NotificationService.instance.requestPermission();
-      if (!granted) {
-        _showSnackBar('يرجى تفعيل إذن الإشعارات من إعدادات الجهاز');
-        return;
-      }
-    }
+    if (enabled && !await _ensureNotificationPermission()) return;
 
     await _updateSettings(_settings.copyWith(morningReminderEnabled: enabled));
 
@@ -86,13 +80,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   Future<void> _toggleEveningReminder(bool enabled) async {
-    if (enabled) {
-      final granted = await NotificationService.instance.requestPermission();
-      if (!granted) {
-        _showSnackBar('يرجى تفعيل إذن الإشعارات من إعدادات الجهاز');
-        return;
-      }
-    }
+    if (enabled && !await _ensureNotificationPermission()) return;
 
     await _updateSettings(_settings.copyWith(eveningReminderEnabled: enabled));
 
@@ -101,6 +89,39 @@ class _SettingsScreenState extends State<SettingsScreen> {
           .scheduleEveningReminder(_settings.eveningReminderTime);
     } else {
       await NotificationService.instance.cancelEveningReminder();
+    }
+  }
+
+  /// Asks for the notification permission and explains any refusal, so a
+  /// reminder switch never flips on while notifications are actually blocked.
+  Future<bool> _ensureNotificationPermission() async {
+    final outcome = await NotificationService.instance.requestPermission();
+    switch (outcome) {
+      case PermissionOutcome.granted:
+      case PermissionOutcome.unavailable:
+        return true;
+      case PermissionOutcome.denied:
+        _showSnackBar('الإشعارات مرفوضة من إعدادات الجهاز — فعّلها للتطبيق الأول');
+        return false;
+      case PermissionOutcome.error:
+        _showSnackBar(
+            'تعذر تهيئة الإشعارات: ${NotificationService.instance.lastError ?? 'خطأ غير معروف'}');
+        return false;
+    }
+  }
+
+  /// Fires one notification ~10 seconds from now and reports the real result.
+  Future<void> _testNotification() async {
+    if (!await _ensureNotificationPermission()) return;
+    if (!await NotificationService.instance.canScheduleExact()) {
+      await NotificationService.instance.requestExactPermission();
+    }
+    final ok = await NotificationService.instance.showTestNotification();
+    if (ok) {
+      _showSnackBar('هيوصل تنبيه تجريبي خلال ١٠ ثواني');
+    } else {
+      _showSnackBar(
+          'تعذر جدولة التنبيه: ${NotificationService.instance.lastError ?? 'خطأ غير معروف'}');
     }
   }
 
@@ -658,6 +679,19 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       child: Text(_formatTime(_settings.eveningReminderTime)),
                     ),
                   ),
+                const Divider(height: 1),
+                ListTile(
+                  leading: Icon(Icons.notifications_active_outlined,
+                      color: theme.colorScheme.primary),
+                  title: Text('جرّب تنبيه دلوقتي',
+                      style: GoogleFonts.cairo()),
+                  subtitle: Text(
+                    'هيوصل تنبيه تجريبي بعد ١٠ ثواني للتأكد إن الإشعارات شغالة',
+                    style: GoogleFonts.cairo(fontSize: 12),
+                  ),
+                  trailing: const Icon(Icons.chevron_left),
+                  onTap: _testNotification,
+                ),
               ],
             ),
           ),

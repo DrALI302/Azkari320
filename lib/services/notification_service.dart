@@ -3,79 +3,149 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/data/latest_all.dart' as tz_data;
 import 'package:timezone/timezone.dart' as tz;
 
-/// Wraps flutter_local_notifications to schedule the two daily azkar
-/// reminders (morning/evening). Notification ids are fixed so re-scheduling
-/// simply replaces the previous one.
+/// Result of asking for notification permission, so the UI can tell the user
+/// exactly what happened instead of silently doing nothing.
+enum PermissionOutcome { granted, denied, unavailable, error }
+
+/// Wraps flutter_local_notifications for the two daily azkar reminders plus a
+/// test notification the user can fire on demand.
 class NotificationService {
   NotificationService._();
   static final NotificationService instance = NotificationService._();
 
   static const int morningNotificationId = 1001;
   static const int eveningNotificationId = 1002;
+  static const int testNotificationId = 1003;
 
-  static const _channelId = 'azkari_reminders';
-  static const _channelName = 'تذكيرات الأذكار';
-  static const _channelDescription = 'تذكيرات أذكار الصباح والمساء اليومية';
+  /// A plain white drawable. Android rejects the adaptive launcher icon as a
+  /// notification small icon, and when that happens nothing is ever shown.
+  static const String _icon = 'ic_stat_azkari';
+  static const String _channelId = 'azkari_reminders';
+  static const String _channelName = 'تذكيرات الأذكار';
+  static const String _channelDescription = 'تذكيرات أذكار الصباح والمساء اليومية';
 
-  final _plugin = FlutterLocalNotificationsPlugin();
+  final FlutterLocalNotificationsPlugin _plugin =
+      FlutterLocalNotificationsPlugin();
+
   bool _initialized = false;
 
-  Future<void> init() async {
-    if (_initialized) return;
+  /// Last technical failure, shown in the settings screen so a broken
+  /// notification path is visible instead of silent.
+  String? lastError;
 
-    tz_data.initializeTimeZones();
-
-    const androidSettings =
-        AndroidInitializationSettings('@mipmap/ic_launcher');
-    const iosSettings = DarwinInitializationSettings(
-      requestAlertPermission: false,
-      requestBadgePermission: false,
-      requestSoundPermission: false,
-    );
-
-    await _plugin.initialize(
-      const InitializationSettings(
-        android: androidSettings,
-        iOS: iosSettings,
-      ),
-    );
-
-    _initialized = true;
+  Future<bool> init() async {
+    if (_initialized) return true;
+    try {
+      tz_data.initializeTimeZones();
+      await _plugin.initialize(
+        const InitializationSettings(
+          android: AndroidInitializationSettings(_icon),
+          iOS: DarwinInitializationSettings(
+            requestAlertPermission: false,
+            requestBadgePermission: false,
+            requestSoundPermission: false,
+          ),
+        ),
+      );
+      _initialized = true;
+      return true;
+    } catch (e) {
+      lastError = 'init: $e';
+      return false;
+    }
   }
 
-  /// Requests notification permission on Android 13+ and iOS. Call this
-  /// right before the user enables a reminder for the first time.
-  Future<bool> requestPermission() async {
-    await init();
+  AndroidFlutterLocalNotificationsPlugin? get _android =>
+      _plugin.resolvePlatformSpecificImplementation<
+          AndroidFlutterLocalNotificationsPlugin>();
 
-    final androidGranted = await _plugin
-        .resolvePlatformSpecificImplementation<
-            AndroidFlutterLocalNotificationsPlugin>()
-        ?.requestNotificationsPermission();
+  IOSFlutterLocalNotificationsPlugin? get _ios =>
+      _plugin.resolvePlatformSpecificImplementation<
+          IOSFlutterLocalNotificationsPlugin>();
 
-    final iosGranted = await _plugin
-        .resolvePlatformSpecificImplementation<
-            IOSFlutterLocalNotificationsPlugin>()
-        ?.requestPermissions(alert: true, badge: true, sound: true);
-
-    return (androidGranted ?? true) && (iosGranted ?? true);
+  /// Asks for the Android 13+ notification permission (or the iOS one).
+  Future<PermissionOutcome> requestPermission() async {
+    if (!await init()) return PermissionOutcome.error;
+    try {
+      final android = _android;
+      if (android != null) {
+        final granted = await android.requestNotificationsPermission();
+        if (granted == false) return PermissionOutcome.denied;
+        return PermissionOutcome.granted;
+      }
+      final ios = _ios;
+      if (ios != null) {
+        final granted =
+            await ios.requestPermissions(alert: true, badge: true, sound: true);
+        return granted == false
+            ? PermissionOutcome.denied
+            : PermissionOutcome.granted;
+      }
+      return PermissionOutcome.unavailable;
+    } catch (e) {
+      lastError = 'permission: $e';
+      return PermissionOutcome.error;
+    }
   }
 
-  Future<void> scheduleMorningReminder(TimeOfDay time) async {
-    await _schedule(
-      id: morningNotificationId,
-      time: time,
-      title: 'أذكار الصباح',
-      body: 'حان وقت أذكار الصباح، بادر بذكر الله 🌅',
+  Future<bool> notificationsEnabled() async {
+    if (!await init()) return false;
+    try {
+      return await _android?.areNotificationsEnabled() ?? true;
+    } catch (e) {
+      lastError = 'enabled: $e';
+      return false;
+    }
+  }
+
+  /// Android 12+ only lets an app use exact alarms if the user allows it.
+  Future<bool> canScheduleExact() async {
+    if (!await init()) return false;
+    try {
+      return await _android?.canScheduleExactNotifications() ?? false;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// Opens the system screen where the user allows exact alarms.
+  Future<void> requestExactPermission() async {
+    if (!await init()) return;
+    try {
+      await _android?.requestExactAlarmsPermission();
+    } catch (e) {
+      lastError = 'exact: $e';
+    }
+  }
+
+  Future<bool> scheduleMorningReminder(TimeOfDay time) => _schedule(
+        id: morningNotificationId,
+        time: time,
+        title: 'أذكار الصباح',
+        body: 'حان وقت أذكار الصباح، بادر بذكر الله 🌅',
+      );
+
+  Future<bool> scheduleEveningReminder(TimeOfDay time) => _schedule(
+        id: eveningNotificationId,
+        time: time,
+        title: 'أذكار المساء',
+        body: 'حان وقت أذكار المساء، اختم يومك بذكر الله 🌙',
+      );
+
+  /// Fires one notification about ten seconds from now so the user can confirm
+  /// the whole path works (permission, channel, alarm) on the spot.
+  Future<bool> showTestNotification() async {
+    if (!await init()) return false;
+    final when = tz.TZDateTime.from(
+      DateTime.now().add(const Duration(seconds: 10)).toUtc(),
+      tz.UTC,
     );
-  }
-
-  Future<void> scheduleEveningReminder(TimeOfDay time) async {
-    await _schedule(
-      id: eveningNotificationId,
-      time: time,
-      title: 'أذكار المساء',
-      body: 'حان وقت أذكار المساء، اختم يومك بذكر الله 🌙',
+    return _zonedSchedule(
+      id: testNotificationId,
+      when: when,
+      title: 'التنبيهات شغالة ✅',
+      body: 'دي تجربة من تطبيق أذكاري، التذكيرات اليومية هتوصل بنفس الشكل.',
+      repeatDaily: false,
     );
   }
 
@@ -89,38 +159,80 @@ class NotificationService {
     await _plugin.cancel(eveningNotificationId);
   }
 
-  Future<void> _schedule({
+  Future<bool> _schedule({
     required int id,
     required TimeOfDay time,
     required String title,
     required String body,
   }) async {
-    await init();
-
-    const androidDetails = AndroidNotificationDetails(
-      _channelId,
-      _channelName,
-      channelDescription: _channelDescription,
-      importance: Importance.high,
-      priority: Priority.high,
+    if (!await init()) return false;
+    return _zonedSchedule(
+      id: id,
+      when: _nextInstanceOf(time),
+      title: title,
+      body: body,
+      repeatDaily: true,
     );
-    const iosDetails = DarwinNotificationDetails();
+  }
+
+  Future<bool> _zonedSchedule({
+    required int id,
+    required tz.TZDateTime when,
+    required String title,
+    required String body,
+    required bool repeatDaily,
+  }) async {
     const details = NotificationDetails(
-      android: androidDetails,
-      iOS: iosDetails,
+      android: AndroidNotificationDetails(
+        _channelId,
+        _channelName,
+        channelDescription: _channelDescription,
+        icon: _icon,
+        importance: Importance.high,
+        priority: Priority.high,
+        enableVibration: true,
+      ),
+      iOS: DarwinNotificationDetails(),
     );
 
-    await _plugin.zonedSchedule(
-      id,
-      title,
-      body,
-      _nextInstanceOf(time),
-      details,
-      uiLocalNotificationDateInterpretation:
-          UILocalNotificationDateInterpretation.absoluteTime,
-      androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
-      matchDateTimeComponents: DateTimeComponents.time,
-    );
+    final exact = await canScheduleExact();
+    final modes = <AndroidScheduleMode>[
+      if (exact) AndroidScheduleMode.exactAllowWhileIdle,
+      AndroidScheduleMode.inexactAllowWhileIdle,
+    ];
+
+    for (final mode in modes) {
+      try {
+        await _plugin.zonedSchedule(
+          id,
+          title,
+          body,
+          when,
+          details,
+          uiLocalNotificationDateInterpretation:
+              UILocalNotificationDateInterpretation.absoluteTime,
+          androidScheduleMode: mode,
+          matchDateTimeComponents:
+              repeatDaily ? DateTimeComponents.time : null,
+        );
+        lastError = null;
+        return true;
+      } catch (e) {
+        lastError = 'schedule($mode): $e';
+      }
+    }
+
+    // Last resort for the test button: show it straight away so the user at
+    // least learns whether the notification itself can appear.
+    if (!repeatDaily) {
+      try {
+        await _plugin.show(id, title, body, details);
+        return true;
+      } catch (e) {
+        lastError = 'show: $e';
+      }
+    }
+    return false;
   }
 
   /// Builds the next occurrence of [time] in the device's own wall clock and

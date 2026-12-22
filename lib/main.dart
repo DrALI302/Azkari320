@@ -80,6 +80,9 @@ class _AzkariAppState extends State<AzkariApp> with WidgetsBindingObserver {
   Future<void> _syncReminders(AppSettings settings) async {
     final notifications = NotificationService.instance;
     await notifications.init();
+    if (settings.morningReminderEnabled || settings.eveningReminderEnabled) {
+      await notifications.requestPermission();
+    }
 
     if (settings.morningReminderEnabled) {
       await notifications.scheduleMorningReminder(settings.morningReminderTime);
