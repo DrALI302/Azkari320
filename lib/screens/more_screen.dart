@@ -7,6 +7,7 @@ import 'ramadan_screen.dart';
 import 'special_reminder_screen.dart';
 import 'takbir_screen.dart';
 import 'home_screen.dart';
+import '../widgets/drawn_icons.dart';
 
 const _terracotta = Color(0xFF1B5E20);
 const _ground = [Color(0xFFF1F8F1), Color(0xFFE3F0E3)];
@@ -41,7 +42,7 @@ class MoreScreen extends StatelessWidget {
         children: [
           _MoreRow(
             title: 'أذكار المسلم اليومية',
-            icon: Icons.wb_sunny_outlined,
+            icon: const Icon(Icons.wb_sunny_outlined, color: _ink),
             onTap: () => Navigator.push<void>(
               context,
               MaterialPageRoute(
@@ -55,7 +56,7 @@ class MoreScreen extends StatelessWidget {
           const SizedBox(height: 12),
           _MoreRow(
             title: 'قيام الليل',
-            icon: Icons.nightlight_round,
+            icon: const Icon(Icons.nightlight_round, color: _ink),
             onTap: () => Navigator.push<void>(
               context,
               MaterialPageRoute(
@@ -75,7 +76,7 @@ class MoreScreen extends StatelessWidget {
           const SizedBox(height: 12),
           _MoreRow(
             title: 'إعدادات يوم الجمعة',
-            icon: Icons.event_available_outlined,
+            icon: const Icon(Icons.event_available_outlined, color: _ink),
             onTap: () => Navigator.push<void>(
               context,
               MaterialPageRoute(
@@ -95,7 +96,7 @@ class MoreScreen extends StatelessWidget {
           const SizedBox(height: 12),
           _MoreRow(
             title: 'إعدادات رمضان',
-            icon: Icons.lightbulb_outline,
+            icon: LanternIcon(color: _ink),
             onTap: () => Navigator.push<void>(
               context,
               MaterialPageRoute(builder: (_) => const RamadanScreen()),
@@ -104,7 +105,7 @@ class MoreScreen extends StatelessWidget {
           const SizedBox(height: 12),
           _MoreRow(
             title: 'تكبيرات العيد والعشر من ذي الحجة',
-            icon: Icons.campaign_outlined,
+            icon: MosqueIcon(color: _ink),
             onTap: () => Navigator.push<void>(
               context,
               MaterialPageRoute(builder: (_) => const TakbirScreen()),
@@ -113,7 +114,7 @@ class MoreScreen extends StatelessWidget {
           const SizedBox(height: 12),
           _MoreRow(
             title: 'صيام التطوع',
-            icon: Icons.no_food,
+            icon: const Icon(Icons.no_food, color: _ink),
             onTap: () => Navigator.push<void>(
               context,
               MaterialPageRoute(builder: (_) => const FastingScreen()),
@@ -127,7 +128,7 @@ class MoreScreen extends StatelessWidget {
 
 class _MoreRow extends StatelessWidget {
   final String title;
-  final IconData icon;
+  final Widget icon;
   final VoidCallback onTap;
 
   const _MoreRow({
@@ -145,7 +146,7 @@ class _MoreRow extends StatelessWidget {
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(18),
         ),
-        leading: Icon(icon, color: _ink),
+        leading: icon,
         title: Text(
           title,
           style: GoogleFonts.cairo(
