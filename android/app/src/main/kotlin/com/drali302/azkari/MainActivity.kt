@@ -182,6 +182,18 @@ class MainActivity : FlutterActivity(), SensorEventListener {
                             }
                         }
                     }
+                    "standbyBucket" -> {
+                        try {
+                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                                val usm = getSystemService(USAGE_STATS_SERVICE) as android.app.usage.UsageStatsManager
+                                result.success(usm.appStandbyBucket)
+                            } else {
+                                result.success(-1)
+                            }
+                        } catch (e: Exception) {
+                            result.success(-1)
+                        }
+                    }
                     "timeZoneName" -> {
                         result.success(java.util.TimeZone.getDefault().id)
                     }

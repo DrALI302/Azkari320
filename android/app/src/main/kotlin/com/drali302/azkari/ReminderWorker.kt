@@ -54,8 +54,11 @@ class ReminderWorker(context: Context, params: WorkerParameters) : Worker(contex
         private const val WORK_NAME = "azkari_reminder_watchdog"
 
         fun enqueue(context: Context) {
+            // No initial delay: the first run must happen within a minute of the
+            // app opening, because that run is the proof that background work is
+            // allowed at all on this phone.
             val request = PeriodicWorkRequestBuilder<ReminderWorker>(15, TimeUnit.MINUTES)
-                .setInitialDelay(1, TimeUnit.MINUTES)
+                .setInitialDelay(0, TimeUnit.MINUTES)
                 .build()
             WorkManager.getInstance(context).enqueueUniquePeriodicWork(
                 WORK_NAME,

@@ -40,12 +40,42 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   @override
   DateTime? _lastWatchdogCheck;
+  bool? _batteryExempt;
+  int _standbyBucket = -1;
 
   void initState() {
     super.initState();
     _settings = widget.settings;
     _loadWatchdogCheck();
     _loadArmedNext();
+    _loadSystemState();
+  }
+
+  /// The two facts that decide whether anything can run in the background on
+  /// this phone, stated plainly instead of left for the user to guess.
+  Future<void> _loadSystemState() async {
+    try {
+      final notifications = NotificationService.instance;
+      final exempt = await notifications.batteryExempt();
+      final bucket = await notifications.standbyBucket();
+      if (!mounted) return;
+      setState(() {
+        _batteryExempt = exempt;
+        _standbyBucket = bucket;
+      });
+    } catch (_) {
+      // Leave the line out rather than show a wrong state.
+    }
+  }
+
+  String _systemStateLine() {
+    final exempt = _batteryExempt;
+    final exemptText = exempt == null
+        ? 'البطارية: غير معروف'
+        : (exempt ? 'البطارية: مستثنى ✓' : 'البطارية: مش مستثنى');
+    final bucketText =
+        'المجموعة: ${NotificationService.bucketLabel(_standbyBucket)}';
+    return 'النظام: $exemptText · $bucketText';
   }
 
   /// When the WorkManager watchdog last ran, read straight from the shared
@@ -915,6 +945,31 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           color: theme.colorScheme.onSurfaceVariant,
                         ),
                       ),
+                      const SizedBox(height: 2),
+                      Text(
+                        _systemStateLine(),
+                        style: GoogleFonts.cairo(
+                          fontSize: 12,
+                          color: _batteryExempt == false
+                              ? theme.colorScheme.error
+                              : theme.colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                      if (_batteryExempt == false)
+                        Align(
+                          alignment: Alignment.centerRight,
+                          child: TextButton.icon(
+                            onPressed: () async {
+                              await NotificationService.instance
+                                  .ensureBatteryExemption();
+                              await _loadSystemState();
+                            },
+                            icon: const Icon(Icons.battery_saver_rounded,
+                                size: 18),
+                            label: Text('اسمح بالتشغيل بدون قيود',
+                                style: GoogleFonts.cairo(fontSize: 12.5)),
+                          ),
+                        ),
                     ],
                   ),
                 ),

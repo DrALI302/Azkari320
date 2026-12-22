@@ -75,6 +75,63 @@ class _AzkariAppState extends State<AzkariApp> with WidgetsBindingObserver {
     unawaited(_syncReminders(settings));
     unawaited(_askOnceForBatteryExemption());
     unawaited(_syncAdhan());
+    unawaited(_catchUpMissedReminder(settings));
+  }
+
+  /// Last-resort path: if a reminder's time passed while the app was not
+  /// running, say so when it next opens instead of letting the day pass
+  /// silently. The notification states plainly that it is late.
+  Future<void> _catchUpMissedReminder(AppSettings settings) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final now = DateTime.now();
+      final today = '${now.year}-${now.month.toString().padLeft(2, '0')}-'
+          '${now.day.toString().padLeft(2, '0')}';
+      final notifications = NotificationService.instance;
+
+      Future<void> check({
+        required bool enabled,
+        required int hour,
+        required int minute,
+        required String postedKey,
+        required int id,
+        required String title,
+        required String label,
+      }) async {
+        if (!enabled) return;
+        final due = DateTime(now.year, now.month, now.day, hour, minute);
+        if (now.isBefore(due.add(const Duration(minutes: 5)))) return;
+        if (prefs.getString(postedKey) == today) return;
+        final ok = await notifications.postLateReminder(
+          id: id,
+          title: title,
+          body: 'فات معاد تذكير $label النهاردة — دي رسالة متأخرة، '
+              'مش تنبيه في وقته.',
+        );
+        if (ok) await prefs.setString(postedKey, today);
+      }
+
+      await check(
+        enabled: settings.morningReminderEnabled,
+        hour: settings.morningReminderHour,
+        minute: settings.morningReminderMinute,
+        postedKey: 'azkari_morning_posted',
+        id: NotificationService.morningNotificationId,
+        title: 'أذكار الصباح',
+        label: 'الصبح',
+      );
+      await check(
+        enabled: settings.eveningReminderEnabled,
+        hour: settings.eveningReminderHour,
+        minute: settings.eveningReminderMinute,
+        postedKey: 'azkari_evening_posted',
+        id: NotificationService.eveningNotificationId,
+        title: 'أذكار المساء',
+        label: 'المساء',
+      );
+    } catch (_) {
+      // Catching up is a courtesy; never block the app on it.
+    }
   }
 
   /// One adhan notification per prayer, at the prayer time, on the same alarm

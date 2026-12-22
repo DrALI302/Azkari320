@@ -217,6 +217,51 @@ class NotificationService {
     }
   }
 
+  /// The Android app-standby bucket, the number the system uses to decide how
+  /// hard to restrict this app. -1 when it cannot be read.
+  Future<int> standbyBucket() async {
+    try {
+      return await _powerChannel.invokeMethod<int>('standbyBucket') ?? -1;
+    } catch (e) {
+      lastError = 'standby: $e';
+      return -1;
+    }
+  }
+
+  static String bucketLabel(int bucket) {
+    switch (bucket) {
+      case 10:
+        return 'ACTIVE';
+      case 20:
+        return 'WORKING_SET';
+      case 30:
+        return 'FREQUENT';
+      case 40:
+        return 'RARE';
+      case 45:
+        return 'RESTRICTED';
+      default:
+        return 'غير معروف';
+    }
+  }
+
+  /// Posts a reminder the app missed while it was not running. Honest about
+  /// being late: it is not an alarm, it is the app catching up when it opens.
+  Future<bool> postLateReminder({
+    required String title,
+    required String body,
+    required int id,
+  }) async {
+    if (!await init()) return false;
+    try {
+      await _plugin.show(id, title, body, _details());
+      return true;
+    } catch (e) {
+      lastError = 'late: $e';
+      return false;
+    }
+  }
+
   /// Which store installed the app. A Chinese ROM can mute a sideloaded app by
   /// default, and the app itself cannot fix that - only the system settings can.
   Future<String?> installerSource() async {
