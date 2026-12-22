@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-const _green = Color(0xFF1B5E20);
-const _ground = [Color(0xFFF1F8F1), Color(0xFFE3F0E3)];
+import '../theme/app_theme.dart';
+
 
 /// تبرع: the tile that took the duplicate prayer-times slot. It only opens
 /// pages in the browser; the app itself never takes money, and nothing here
@@ -62,10 +62,10 @@ class DonateScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: _ground.first,
+      backgroundColor: context.appGround,
       appBar: AppBar(
         title: const Text('تبرع'),
-        backgroundColor: _green,
+        backgroundColor: context.appPrimary,
         foregroundColor: Colors.white,
         elevation: 0,
       ),
@@ -77,14 +77,14 @@ class DonateScreen extends StatelessWidget {
             style: GoogleFonts.cairo(
               fontSize: 16,
               fontWeight: FontWeight.w700,
-              color: _green,
+              color: context.appPrimary,
             ),
           ),
           const SizedBox(height: 4),
           Text(
             'التبرع بيتم على موقع الجمعية نفسها. التطبيق مابياخدش فلوس '
             'ومابيسألش عن أي بيانات دفع.',
-            style: GoogleFonts.cairo(fontSize: 12.5, color: Colors.black54),
+            style: GoogleFonts.cairo(fontSize: 12.5, color: context.appInkSoft),
           ),
           const SizedBox(height: 10),
           for (final c in _charities) ...[
@@ -102,7 +102,7 @@ class DonateScreen extends StatelessWidget {
             style: GoogleFonts.cairo(
               fontSize: 16,
               fontWeight: FontWeight.w700,
-              color: _green,
+              color: context.appPrimary,
             ),
           ),
           const SizedBox(height: 10),
@@ -123,9 +123,9 @@ class DonateScreen extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.8),
+              color: context.appCard.withValues(alpha: 0.9),
               borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: _green.withValues(alpha: 0.18)),
+              border: Border.all(color: context.appPrimary.withValues(alpha: 0.18)),
             ),
             child: Text(
               'التطبيق مجاني وبلا إعلانات، ومش بيطلب منك فلوس في أي شاشة. '
@@ -133,7 +133,7 @@ class DonateScreen extends StatelessWidget {
               style: GoogleFonts.cairo(
                 fontSize: 12.5,
                 height: 1.7,
-                color: Colors.black87,
+                color: context.appInk,
               ),
             ),
           ),
@@ -159,24 +159,24 @@ class _DonateRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: Colors.white.withValues(alpha: 0.85),
+      color: context.appCard.withValues(alpha: 0.9),
       borderRadius: BorderRadius.circular(18),
       child: ListTile(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-        leading: Icon(icon, color: _green),
+        leading: Icon(icon, color: context.appPrimary),
         title: Text(
           title,
           style: GoogleFonts.cairo(
             fontSize: 15,
             fontWeight: FontWeight.w600,
-            color: _green,
+            color: context.appPrimary,
           ),
         ),
         subtitle: Text(
           note,
-          style: GoogleFonts.cairo(fontSize: 12, color: Colors.black54),
+          style: GoogleFonts.cairo(fontSize: 12, color: context.appInkSoft),
         ),
-        trailing: const Icon(Icons.chevron_left_rounded, color: _green),
+        trailing: Icon(Icons.chevron_left_rounded, color: context.appPrimary),
         onTap: onTap,
       ),
     );

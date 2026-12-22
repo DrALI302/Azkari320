@@ -2,10 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../services/prayer_service.dart';
+import '../theme/app_theme.dart';
 
-const _green = Color(0xFF1B5E20);
-const _ground = [Color(0xFFF1F8F1), Color(0xFFE3F0E3)];
-const _terracotta = Color(0xFF1B5E20);
 
 /// أوقات الشهر: the whole month as one table, the way he asked for it, instead
 /// of a card that only says when the next month begins.
@@ -105,10 +103,10 @@ class _PrayerMonthScreenState extends State<PrayerMonthScreen> {
   Widget build(BuildContext context) {
     final s = _settings;
     return Scaffold(
-      backgroundColor: _ground.first,
+      backgroundColor: context.appGround,
       appBar: AppBar(
         title: const Text('أوقات الشهر'),
-        backgroundColor: _terracotta,
+        backgroundColor: context.appPrimary,
         foregroundColor: Colors.white,
         elevation: 0,
       ),
@@ -131,7 +129,7 @@ class _PrayerMonthScreenState extends State<PrayerMonthScreen> {
       margin: const EdgeInsets.fromLTRB(14, 12, 14, 8),
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       decoration: BoxDecoration(
-        color: _green,
+        color: context.appPrimary,
         borderRadius: BorderRadius.circular(18),
       ),
       child: Row(
@@ -183,7 +181,7 @@ class _PrayerMonthScreenState extends State<PrayerMonthScreen> {
               Icon(
                 on ? Icons.radio_button_checked : Icons.radio_button_unchecked,
                 size: 20,
-                color: on ? _green : Colors.black45,
+                color: on ? context.appPrimary : context.appInkSoft,
               ),
               const SizedBox(width: 6),
               Text(
@@ -191,7 +189,7 @@ class _PrayerMonthScreenState extends State<PrayerMonthScreen> {
                 style: GoogleFonts.cairo(
                   fontSize: 13.5,
                   fontWeight: on ? FontWeight.w700 : FontWeight.w400,
-                  color: on ? _green : Colors.black54,
+                  color: on ? context.appPrimary : context.appInkSoft,
                 ),
               ),
             ],
@@ -220,7 +218,7 @@ class _PrayerMonthScreenState extends State<PrayerMonthScreen> {
           IconButton(
             tooltip: 'الشهر السابق',
             onPressed: () => _shift(-1),
-            icon: const Icon(Icons.chevron_right_rounded, color: _green),
+            icon: Icon(Icons.chevron_right_rounded, color: context.appPrimary),
           ),
           Expanded(
             child: Text(
@@ -229,14 +227,14 @@ class _PrayerMonthScreenState extends State<PrayerMonthScreen> {
               style: GoogleFonts.cairo(
                 fontSize: 15,
                 fontWeight: FontWeight.w700,
-                color: _green,
+                color: context.appPrimary,
               ),
             ),
           ),
           IconButton(
             tooltip: 'الشهر التالي',
             onPressed: () => _shift(1),
-            icon: const Icon(Icons.chevron_left_rounded, color: _green),
+            icon: Icon(Icons.chevron_left_rounded, color: context.appPrimary),
           ),
         ],
       ),
@@ -263,7 +261,7 @@ class _PrayerMonthScreenState extends State<PrayerMonthScreen> {
           style: GoogleFonts.cairo(
             fontSize: header ? 11.5 : 11.5,
             fontWeight: header || bold ? FontWeight.w700 : FontWeight.w400,
-            color: color ?? (header ? Colors.white : Colors.black87),
+            color: color ?? (header ? Colors.white : context.appInk),
           ),
         ),
       ),
@@ -275,7 +273,7 @@ class _PrayerMonthScreenState extends State<PrayerMonthScreen> {
       margin: const EdgeInsets.symmetric(horizontal: 10),
       padding: const EdgeInsets.symmetric(vertical: 2),
       decoration: BoxDecoration(
-        color: _green,
+        color: context.appPrimary,
         borderRadius: const BorderRadius.vertical(top: Radius.circular(12)),
       ),
       child: Row(
@@ -306,10 +304,10 @@ class _PrayerMonthScreenState extends State<PrayerMonthScreen> {
       final hijri = HijriDate.fromGregorian(date, offset: s.hijriOffset);
 
       final background = isToday
-          ? _green.withValues(alpha: 0.18)
+          ? context.appPrimary.withValues(alpha: 0.18)
           : isFriday
-              ? _green.withValues(alpha: 0.08)
-              : (day.isEven ? Colors.white : const Color(0xFFF7FBF7));
+              ? context.appPrimary.withValues(alpha: 0.08)
+              : (day.isEven ? context.appCard : context.appSoft);
 
       rows.add(
         Container(
@@ -335,7 +333,7 @@ class _PrayerMonthScreenState extends State<PrayerMonthScreen> {
       margin: const EdgeInsets.fromLTRB(10, 0, 10, 10),
       decoration: BoxDecoration(
         borderRadius: const BorderRadius.vertical(bottom: Radius.circular(12)),
-        border: Border.all(color: _green.withValues(alpha: 0.25)),
+        border: Border.all(color: context.appPrimary.withValues(alpha: 0.25)),
       ),
       clipBehavior: Clip.antiAlias,
       child: ListView(
@@ -344,7 +342,7 @@ class _PrayerMonthScreenState extends State<PrayerMonthScreen> {
           for (var i = 0; i < rows.length; i++) ...[
             rows[i],
             if (i != rows.length - 1)
-              Divider(height: 1, color: _green.withValues(alpha: 0.12)),
+              Divider(height: 1, color: context.appPrimary.withValues(alpha: 0.12)),
           ],
         ],
       ),

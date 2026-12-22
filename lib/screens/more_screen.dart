@@ -9,7 +9,6 @@ import 'takbir_screen.dart';
 import '../widgets/drawn_icons.dart';
 import '../theme/app_theme.dart';
 
-const _terracotta = Color(0xFF1B5E20);
 
 /// المزيد: the extra sections, opened from the second banner in the settings
 /// screen. Only the rows that really open something are listed; a row that
@@ -29,7 +28,7 @@ class MoreScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: context.appGround,
       appBar: AppBar(
-        backgroundColor: _terracotta,
+        backgroundColor: context.appPrimary,
         foregroundColor: Colors.white,
         elevation: 0,
         title: Text('المزيد',

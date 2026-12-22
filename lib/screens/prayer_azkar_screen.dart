@@ -241,7 +241,7 @@ class _CategoryScreenState extends State<_CategoryScreen> {
                   style: GoogleFonts.amiri(
                     fontSize: 20,
                     height: 1.9,
-                    color: const Color(0xFF2F2A20),
+                    color: context.appInk,
                   ),
                 ),
                 const SizedBox(height: 10),
