@@ -15,6 +15,8 @@ import 'package:azkari5/screens/prayer_azkar_screen.dart';
 import 'package:azkari5/screens/settings_screen.dart';
 import 'package:azkari5/theme/app_theme.dart';
 
+import 'preview/adhan_preview.dart';
+
 /// Renders each screen to a PNG at phone size, so the layout can be looked at
 /// without installing the app. Run with:
 ///
@@ -121,5 +123,11 @@ void main() {
 
   testWidgets('fasting', (tester) async {
     await render(tester, '06-fasting', const FastingScreen());
+  });
+
+  // The adhan screen itself is native Android; this is a drawing of its design
+  // from the same values that file uses.
+  testWidgets('adhan screen design', (tester) async {
+    await render(tester, '07-adhan', const AdhanPreview());
   });
 }
