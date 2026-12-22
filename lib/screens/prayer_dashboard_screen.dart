@@ -428,15 +428,18 @@ class _PrayerDashboardScreenState extends State<PrayerDashboardScreen> {
           ),
         );
 
-    return Card(
+    // This one table keeps its own right-to-left order in both languages: he
+    // asked for الأذان on the right and الإقامة on the left, and the app's
+    // left-to-right flow would otherwise put الأذان on the left.
+    return Directionality(
+      textDirection: TextDirection.rtl,
+      child: Card(
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
         child: Column(
           children: [
             Row(
               children: [
-                // الأذان عمود أول في اللغتين، والإقامة بعده: الترتيب واحد
-                // والكلمات وحدها تتغيّر.
                 header(L.t('prayer.adhan')),
                 Expanded(flex: 2, child: Container()),
                 header(L.t('prayer.iqama')),
@@ -452,6 +455,7 @@ class _PrayerDashboardScreenState extends State<PrayerDashboardScreen> {
             ],
           ],
         ),
+      ),
       ),
     );
   }

@@ -372,7 +372,9 @@ class HijriDate {
     final name = (month >= 1 && month <= months.length)
         ? months[month - 1]
         : monthName;
-    final suffix = L.isArabic ? 'هـ' : L.t('prayer.hijri');
+    // English dates carry the era as AH; spelling out "Hijri" there wrapped
+    // the date onto a second line.
+    final suffix = L.isArabic ? 'هـ' : 'AH';
     return '$day $name $year $suffix';
   }
 

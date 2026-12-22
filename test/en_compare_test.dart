@@ -111,6 +111,11 @@ void main() {
         MoreScreen(settings: const AppSettings(), onSettingsChanged: (_) {}));
   });
 
+  testWidgets('prayer ar', (tester) async {
+    L.lang = AppLanguage.ar;
+    await shot(tester, 'cmp-06-prayer-ar', PrayerDashboardScreen(onContinue: () {}));
+  });
+
   testWidgets('prayer en', (tester) async {
     L.lang = AppLanguage.en;
     await shot(tester, 'cmp-05-prayer-en', PrayerDashboardScreen(onContinue: () {}));
