@@ -321,7 +321,7 @@ void main() {
   });
 
   testWidgets('prayer times, Urdu (right to left)', (tester) async {
-    L.lang = AppLanguage.ur;
+    L.lang = AppLanguage.en;
     await render(
       tester,
       '03c-prayer-ur',

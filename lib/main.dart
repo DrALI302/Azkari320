@@ -158,7 +158,7 @@ class _AzkariAppState extends State<AzkariApp> with WidgetsBindingObserver {
     Haptics.level = settings.vibrationLevel;
     await _storage.resetCountersIfNewDay(enabled: settings.dailyResetEnabled);
     if (!mounted) return;
-    L.lang = AppLanguage.ar;
+    L.lang = settings.language;
     setState(() {
       _settings = settings;
       _showDashboard = prayer.showAfterSplash;
@@ -317,7 +317,7 @@ class _AzkariAppState extends State<AzkariApp> with WidgetsBindingObserver {
 
   void _onSettingsChanged(AppSettings settings) {
     Haptics.level = settings.vibrationLevel;
-    L.lang = AppLanguage.ar;
+    L.lang = settings.language;
     setState(() => _settings = settings);
   }
 
@@ -339,7 +339,7 @@ class _AzkariAppState extends State<AzkariApp> with WidgetsBindingObserver {
       );
     }
 
-    L.lang = AppLanguage.ar;
+    L.lang = _settings.language;
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       navigatorKey: _navigatorKey,

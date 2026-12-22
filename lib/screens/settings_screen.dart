@@ -23,6 +23,10 @@ import 'prayer_dashboard_screen.dart';
 import '../widgets/import_mode_dialog.dart';
 import 'more_screen.dart';
 
+/// A message prefix plus the error text, in the chosen language.
+String _failed(String ar, String en, String? err) =>
+    '${L.pick(ar, en)}: ${err ?? L.pick('خطأ غير معروف', 'unknown error')}';
+
 class SettingsScreen extends StatefulWidget {
   final AppSettings settings;
   final ValueChanged<AppSettings> onSettingsChanged;
@@ -75,11 +79,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
   String _systemStateLine() {
     final exempt = _batteryExempt;
     final exemptText = exempt == null
-        ? 'البطارية: غير معروف'
-        : (exempt ? 'البطارية: مستثنى ✓' : 'البطارية: مش مستثنى');
+        ? L.pick('البطارية: غير معروف', "Battery: unknown")
+        : (exempt ? L.pick('البطارية: مستثنى ✓', "Battery: exempt ✓") : L.pick('البطارية: مش مستثنى', "Battery: not exempt"));
     final bucketText =
-        'المجموعة: ${NotificationService.bucketLabel(_standbyBucket)}';
-    return 'النظام: $exemptText · $bucketText';
+        '${L.pick('المجموعة', 'Bucket')}: ${NotificationService.bucketLabel(_standbyBucket)}';
+    return '${L.pick('النظام', 'System')}: $exemptText · $bucketText';
   }
 
   /// When the WorkManager watchdog last ran, read straight from the shared
@@ -156,21 +160,21 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final armed = _armedNext;
     if (armed != null) {
       return armedLine(armed, now,
-          which: _armedId == 1001 ? 'الصباح' : 'المساء');
+          which: _armedId == 1001 ? L.pick('الصباح', "Morning") : L.pick('المساء', "Evening"));
     }
     final next = _nextReminder;
-    if (next == null) return 'التذكير الجاي: مفيش، المفاتيح مقفولة';
+    if (next == null) return L.pick('التذكير الجاي: مفيش، المفاتيح مقفولة', "Next reminder: none, the switches are off");
     return armedLine(next, now);
   }
 
   String _lastCheckLine() {
     final at = _lastWatchdogCheck;
-    if (at == null) return 'آخر فحص: لسه ما حصلش';
+    if (at == null) return L.pick('آخر فحص: لسه ما حصلش', "Last check: not yet");
     final now = DateTime.now();
     final sameDay = at.year == now.year && at.month == now.month && at.day == now.day;
     return sameDay
-        ? 'آخر فحص: ${_clock(at)}'
-        : 'آخر فحص: ${at.day}/${at.month} ${_clock(at)}';
+        ? '${L.pick('آخر فحص', 'Last check')}: ${_clock(at)}'
+        : '${L.pick('آخر فحص', 'Last check')}: ${at.day}/${at.month} ${_clock(at)}';
   }
 
   Future<void> _updateSettings(AppSettings updated) async {
@@ -200,7 +204,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     await showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text('ملاحظة', style: GoogleFonts.cairo()),
+        title: Text(L.pick('ملاحظة', "Note"), style: GoogleFonts.cairo()),
         content: SingleChildScrollView(
           child: SelectableText(
             message,
@@ -210,7 +214,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: Text('تمام', style: GoogleFonts.cairo()),
+            child: Text(L.pick('تمام', "OK"), style: GoogleFonts.cairo()),
           ),
         ],
       ),
@@ -283,11 +287,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
       case PermissionOutcome.unavailable:
         return true;
       case PermissionOutcome.denied:
-        _showSnackBar('الإشعارات مرفوضة من إعدادات الجهاز — فعّلها للتطبيق الأول');
+        _showSnackBar(L.pick('الإشعارات مرفوضة من إعدادات الجهاز — فعّلها للتطبيق الأول', "Notifications are blocked in the device settings — allow them for the app first"));
         return false;
       case PermissionOutcome.error:
         _showSnackBar(
-            'تعذر تهيئة الإشعارات: ${NotificationService.instance.lastError ?? 'خطأ غير معروف'}');
+            _failed('تعذر تهيئة الإشعارات', 'Could not set up notifications', NotificationService.instance.lastError));
         return false;
     }
   }
@@ -313,10 +317,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
     if (!await _ensureNotificationPermission()) return;
     final ok = await NotificationService.instance.showImmediateTest();
     if (ok) {
-      _showSnackBar('بعتناه — لو مش ظاهر، افتح «حالة الإشعارات على الجهاز»');
+      _showSnackBar(L.pick('بعتناه — لو مش ظاهر، افتح «حالة الإشعارات على الجهاز»', "Sent — if it does not show, open \"Notification status on this device\""));
     } else {
       _showSnackBar(
-          'فشل الإشعار الفوري: ${NotificationService.instance.lastError ?? 'خطأ غير معروف'}');
+          _failed('فشل الإشعار الفوري', 'The immediate notification failed', NotificationService.instance.lastError));
     }
     if (mounted) {
       setState(() => _diagFuture = NotificationService.instance.diagnose());
@@ -326,13 +330,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
   String _modeLabel(String mode) {
     switch (mode) {
       case 'alarmClock':
-        return 'منبه النظام (alarmClock)';
+        return L.pick('منبه النظام (alarmClock)', "System alarm (alarmClock)");
       case 'exactAllowWhileIdle':
-        return 'دقيق (exactAllowWhileIdle)';
+        return L.pick('دقيق (exactAllowWhileIdle)', "Exact (exactAllowWhileIdle)");
       case 'inexactAllowWhileIdle':
-        return 'غير دقيق (inexactAllowWhileIdle) — النظام مش هيضمن الوقت';
+        return L.pick('غير دقيق (inexactAllowWhileIdle) — النظام مش هيضمن الوقت', "Inexact (inexactAllowWhileIdle) — the system will not guarantee the time");
       case 'immediateFallback':
-        return 'النظام رفض كل أنماط الجدولة، فبعتناه فورًا بدلها';
+        return L.pick('النظام رفض كل أنماط الجدولة، فبعتناه فورًا بدلها', "The system refused every scheduling mode, so we sent it at once instead");
       default:
         return mode;
     }
@@ -349,15 +353,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
   /// same show() the immediate test uses. If this fires and a scheduled one
   /// does not, the fault is in the alarm delivery, not in the notification.
   Future<void> _timerTest() async {
-    _showSnackBar('المؤقت شغال، هستنى ٣٠ ثانية وأقولك النتيجة.');
+    _showSnackBar(L.pick('المؤقت شغال، هستنى ٣٠ ثانية وأقولك النتيجة.', "The timer is running; I will wait 30 seconds and tell you the result."));
     Timer(const Duration(seconds: 30), () async {
       final ok = await NotificationService.instance.showImmediateTest();
       if (!mounted) return;
       _showSnackBar(ok
-          ? 'المؤقت اشتغل بعد ٣٠ ثانية وبعت الإشعار. لو ده وصل ومفيش تنبيه '
-              'مجدول وصلك، المشكلة في تسليم الألارم من النظام مش في التطبيق.'
-          : 'المؤقت اشتغل بس الإشعار فشل: '
-              '${NotificationService.instance.lastError ?? 'سبب غير معروف'}');
+          ? L.pick(
+              'المؤقت اشتغل بعد ٣٠ ثانية وبعت الإشعار. لو ده وصل ومفيش تنبيه مجدول وصلك، المشكلة في تسليم الألارم من النظام مش في التطبيق.',
+              'The timer fired after 30 seconds and sent the notification. If it arrived but no scheduled alert did, the problem is the system delivering alarms, not the app.')
+          : _failed('المؤقت اشتغل بس الإشعار فشل', 'The timer fired but the notification failed', NotificationService.instance.lastError));
     });
   }
 
@@ -368,7 +372,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     await showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text('نتيجة الاختبار القوي', style: GoogleFonts.cairo()),
+        title: Text(L.pick('نتيجة الاختبار القوي', "Result of the strong test"), style: GoogleFonts.cairo()),
         content: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -381,8 +385,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ),
               const SizedBox(height: 10),
               Text(
-                'لو كل السطور «اتبعت» ومفيش حاجة ظهرت، يبقى النظام نفسه واقف '
-                'الإشعارات للتطبيق — افتح «إعدادات إشعارات أذكاري» من تحت واسمح بها.',
+                L.pick(
+                    'لو كل السطور «اتبعت» ومفيش حاجة ظهرت، يبقى النظام نفسه واقف الإشعارات للتطبيق — افتح «إعدادات إشعارات أذكاري» من تحت واسمح بها.',
+                    'If every line says sent and nothing showed, the system itself is blocking notifications for the app — open "Azkari notification settings" below and allow them.'),
                 style: GoogleFonts.cairo(fontSize: 11.5, height: 1.6),
               ),
             ],
@@ -391,7 +396,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: Text('تمام', style: GoogleFonts.cairo()),
+            child: Text(L.pick('تمام', "OK"), style: GoogleFonts.cairo()),
           ),
         ],
       ),
@@ -404,13 +409,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
   Future<void> _openNotificationSettings() async {
     final ok = await NotificationService.instance.openNotificationSettings();
     if (!ok) {
-      _showSnackBar('مقدرناش نفتح إعدادات الإشعارات، افتحها من إعدادات النظام');
+      _showSnackBar(L.pick('مقدرناش نفتح إعدادات الإشعارات، افتحها من إعدادات النظام', "Could not open the notification settings; open them from the system settings"));
     }
   }
 
   Future<void> _recreateChannel() async {
     await NotificationService.instance.recreateChannel();
-    _showSnackBar('اتعملت قناة جديدة — جرّب «إشعار فوري»');
+    _showSnackBar(L.pick('اتعملت قناة جديدة — جرّب «إشعار فوري»', "A new channel was created — try \"Immediate notification\""));
     if (mounted) {
       setState(() => _diagFuture = NotificationService.instance.diagnose());
     }
@@ -428,11 +433,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
           !_settings.eveningReminderEnabled;
       _showSnackBar([
         mode == null
-            ? 'اتظبط التنبيه، بس من غير ما نعرف النمط'
-            : 'اتظبط بنمط: ${_modeLabel(mode)} — المفروض يوصلك خلال ١٠ ثواني',
+            ? L.pick('اتظبط التنبيه، بس من غير ما نعرف النمط', "The alert was set, but the mode could not be read")
+            : '${L.pick('اتظبط بنمط', 'Set with mode')}: ${_modeLabel(mode)} — ${L.pick('المفروض يوصلك خلال ١٠ ثواني', 'it should arrive within 10 seconds')}',
         if (noReminder)
-          'التنبيه التجريبي شغال، بس مفيش تذكير يومي متسجل — شغّل مفتاح '
-              'الصباح أو المساء.',
+          L.pick(
+              'التنبيه التجريبي شغال، بس مفيش تذكير يومي متسجل — شغّل مفتاح الصباح أو المساء.',
+              'The test alert works, but no daily reminder is registered — turn on the morning or evening switch.'),
       ].join('\n\n'));
       if (mounted) {
         setState(() => _diagFuture = NotificationService.instance.diagnose());
@@ -441,10 +447,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
     }
     final immediate = await NotificationService.instance.showImmediateTest();
     if (immediate) {
-      _showSnackBar('المسار المجدول فشل، بس بعتنا إشعار فوري بدله');
+      _showSnackBar(L.pick('المسار المجدول فشل، بس بعتنا إشعار فوري بدله', "The scheduled route failed, so an immediate notification went instead"));
     } else {
       _showSnackBar(
-          'تعذر جدولة التنبيه: ${NotificationService.instance.lastError ?? 'خطأ غير معروف'}');
+          _failed('تعذر جدولة التنبيه', 'Could not schedule the alert', NotificationService.instance.lastError));
     }
   }
 
@@ -521,11 +527,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
       await SharePlus.instance.share(
         ShareParams(
           files: [XFile(file.path, mimeType: 'application/json')],
-          text: 'نسخة احتياطية من تطبيق أذكاري',
+          text: L.pick('نسخة احتياطية من تطبيق أذكاري', "Azkari backup"),
         ),
       );
     } catch (_) {
-      _showSnackBar('تعذر إنشاء النسخة الاحتياطية');
+      _showSnackBar(L.pick('تعذر إنشاء النسخة الاحتياطية', "Could not create the backup"));
     } finally {
       if (mounted) setState(() => _isBackupBusy = false);
     }
@@ -548,7 +554,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       content = null;
     }
     if (content == null || !mounted) {
-      _showSnackBar('تعذر قراءة الملف');
+      _showSnackBar(L.pick('تعذر قراءة الملف', "Could not read the file"));
       return;
     }
 
@@ -571,14 +577,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
       if (!mounted) return;
       _showSnackBar(
         importResult.replaced
-            ? 'تم استبدال البيانات بـ ${importResult.sectionsAdded} قسم'
-            : 'تمت إضافة ${importResult.sectionsAdded} قسم و'
-                '${importResult.azkarAdded} ذكر جديد',
+            ? '${L.pick('تم استبدال البيانات بـ', 'Data replaced with')} ${importResult.sectionsAdded} ${L.pick('قسم', 'sections')}'
+            : '${L.pick('تمت إضافة', 'Added')} ${importResult.sectionsAdded} ${L.pick('قسم و', 'sections and')} '
+                '${importResult.azkarAdded} ${L.pick('ذكر جديد', 'new entries')}',
       );
     } on BackupFormatException catch (e) {
       _showSnackBar(e.message);
     } catch (_) {
-      _showSnackBar('تعذر استيراد النسخة الاحتياطية');
+      _showSnackBar(L.pick('تعذر استيراد النسخة الاحتياطية', "Could not import the backup"));
     } finally {
       if (mounted) setState(() => _isBackupBusy = false);
     }
@@ -600,6 +606,38 @@ class _SettingsScreenState extends State<SettingsScreen> {
           32 + MediaQuery.of(context).viewPadding.bottom,
         ),
         children: [
+          const SizedBox(height: 18),
+          _SectionHeader(title: L.t('settings.language')),
+          Card(
+            child: Column(
+              children: [
+                for (final lang in AppLanguage.values)
+                  ListTile(
+                    contentPadding:
+                        const EdgeInsets.symmetric(horizontal: 16, vertical: 0),
+                    title: Text(
+                      lang.label,
+                      style: GoogleFonts.cairo(
+                        fontSize: 15,
+                        fontWeight: _settings.language == lang
+                            ? FontWeight.w700
+                            : FontWeight.w400,
+                      ),
+                    ),
+                    trailing: _settings.language == lang
+                        ? Icon(Icons.check_circle_rounded,
+                            color: theme.colorScheme.primary)
+                        : null,
+                    onTap: () async {
+                      L.lang = lang;
+                      await _updateSettings(
+                          _settings.copyWith(language: lang));
+                      if (mounted) setState(() {});
+                    },
+                  ),
+              ],
+            ),
+          ),
           const SizedBox(height: 18),
           _SectionHeader(title: L.t('settings.appearance')),
           Card(
@@ -662,7 +700,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       Icon(Icons.format_bold, color: theme.colorScheme.primary),
                       const SizedBox(width: 12),
                       Text(
-                        'سُمك الخط',
+                        L.pick('سُمك الخط', "Font weight"),
                         style: GoogleFonts.cairo(
                           fontSize: 16,
                           fontWeight: FontWeight.w600,
@@ -672,22 +710,22 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   ),
                   const SizedBox(height: 16),
                   SegmentedButton<FontWeight>(
-                    segments: const [
+                    segments: [
                       ButtonSegment(
                         value: FontWeight.w400,
-                        label: Text('خفيف'),
+                        label: Text(L.pick('خفيف', "Light")),
                       ),
                       ButtonSegment(
                         value: FontWeight.w400,
-                        label: Text('عادي'),
+                        label: Text(L.pick('عادي', "Regular")),
                       ),
                       ButtonSegment(
                         value: FontWeight.w600,
-                        label: Text('متوسط'),
+                        label: Text(L.pick('متوسط', "Medium")),
                       ),
                       ButtonSegment(
                         value: FontWeight.w700,
-                        label: Text('عريض'),
+                        label: Text(L.pick('عريض', "Bold")),
                       ),
                     ],
                     selected: {_settings.fontWeight},
@@ -712,7 +750,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           color: theme.colorScheme.primary),
                       const SizedBox(width: 12),
                       Text(
-                        'لون التطبيق',
+                        L.pick('لون التطبيق', "App colour"),
                         style: GoogleFonts.cairo(
                           fontSize: 16,
                           fontWeight: FontWeight.w600,
@@ -791,21 +829,21 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   ),
                   const SizedBox(height: 16),
                   SegmentedButton<TextAlign>(
-                    segments: const [
+                    segments: [
                       ButtonSegment(
                         value: TextAlign.right,
                         icon: Icon(Icons.format_align_right),
-                        label: Text('يمين'),
+                        label: Text(L.pick('يمين', "Right")),
                       ),
                       ButtonSegment(
                         value: TextAlign.center,
                         icon: Icon(Icons.format_align_center),
-                        label: Text('وسط'),
+                        label: Text(L.pick('وسط', "Centre")),
                       ),
                       ButtonSegment(
                         value: TextAlign.left,
                         icon: Icon(Icons.format_align_left),
-                        label: Text('يسار'),
+                        label: Text(L.pick('يسار', "Left")),
                       ),
                     ],
                     selected: {_settings.textAlign},
@@ -823,7 +861,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               secondary: Icon(Icons.dark_mode, color: theme.colorScheme.primary),
               title: Text(L.t('settings.darkMode2'), style: GoogleFonts.cairo()),
               subtitle: Text(
-                'تبديل بين الوضع الفاتح والداكن',
+                L.pick('تبديل بين الوضع الفاتح والداكن', "Switch between light and dark"),
                 style: GoogleFonts.cairo(fontSize: 12),
               ),
               value: _settings.isDark,
@@ -839,7 +877,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   Icon(Icons.visibility_off, color: theme.colorScheme.primary),
               title: Text(L.t('settings.hideCompleted'), style: GoogleFonts.cairo()),
               subtitle: Text(
-                'إخفاء الذكر تلقائياً عند وصول العداد إلى صفر',
+                L.pick('إخفاء الذكر تلقائياً عند وصول العداد إلى صفر', "Hide an entry automatically when its counter reaches zero"),
                 style: GoogleFonts.cairo(fontSize: 12),
               ),
               value: _settings.hideCompleted,
@@ -854,7 +892,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   Icon(Icons.mosque_outlined, color: theme.colorScheme.primary),
               title: Text(L.t('settings.prayerAndDate'), style: GoogleFonts.cairo()),
               subtitle: Text(
-                'المواقيت والعد التنازلي والتحكم اليدوي',
+                L.pick('المواقيت والعد التنازلي والتحكم اليدوي', "Prayer times, the countdown and manual control"),
                 style: GoogleFonts.cairo(fontSize: 12),
               ),
               trailing: const Icon(Icons.chevron_left),
@@ -862,7 +900,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 context,
                 MaterialPageRoute(
                   builder: (ctx) => PrayerDashboardScreen(
-                    continueLabel: 'رجوع',
+                    continueLabel: L.pick('رجوع', "Back"),
                     onContinue: () => Navigator.pop(ctx),
                   ),
                 ),
@@ -878,7 +916,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       color: theme.colorScheme.primary),
                   title: Text(L.t('settings.dailyReset'), style: GoogleFonts.cairo()),
                   subtitle: Text(
-                    'ترجع كل عدادات الأذكار لأولها مع بداية كل يوم جديد',
+                    L.pick('ترجع كل عدادات الأذكار لأولها مع بداية كل يوم جديد', "Every azkar counter goes back to the start at the beginning of each new day"),
                     style: GoogleFonts.cairo(fontSize: 12),
                   ),
                   value: _settings.dailyResetEnabled,
@@ -897,16 +935,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           Icon(Icons.vibration,
                               color: theme.colorScheme.primary),
                           const SizedBox(width: 12),
-                          Text('اهتزاز الضغطة', style: GoogleFonts.cairo()),
+                          Text(L.pick('اهتزاز الضغطة', "Tap vibration"), style: GoogleFonts.cairo()),
                         ],
                       ),
                       const SizedBox(height: 12),
                       SegmentedButton<int>(
-                        segments: const [
-                          ButtonSegment(value: 0, label: Text('إيقاف')),
-                          ButtonSegment(value: 1, label: Text('خفيف')),
-                          ButtonSegment(value: 2, label: Text('متوسط')),
-                          ButtonSegment(value: 3, label: Text('قوي')),
+                        segments: [
+                          ButtonSegment(value: 0, label: Text(L.pick('إيقاف', "Off"))),
+                          ButtonSegment(value: 1, label: Text(L.pick('خفيف', "Light"))),
+                          ButtonSegment(value: 2, label: Text(L.pick('متوسط', "Medium"))),
+                          ButtonSegment(value: 3, label: Text(L.pick('قوي', "Strong"))),
                         ],
                         selected: {_settings.vibrationLevel},
                         onSelectionChanged: (selection) {
@@ -933,8 +971,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   title: Text(L.t('settings.morningReminder'), style: GoogleFonts.cairo()),
                   subtitle: Text(
                     _settings.morningReminderEnabled
-                        ? 'يومياً الساعة ${_clock(DateTime(2000, 1, 1, _settings.morningReminderHour, _settings.morningReminderMinute))}'
-                        : 'غير مفعّل',
+                        ? '${L.pick('يومياً الساعة', 'Daily at')} ${_clock(DateTime(2000, 1, 1, _settings.morningReminderHour, _settings.morningReminderMinute))}'
+                        : L.pick('غير مفعّل', "Not on"),
                     style: GoogleFonts.cairo(fontSize: 12),
                   ),
                   value: _settings.morningReminderEnabled,
@@ -977,8 +1015,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   title: Text(L.t('settings.eveningReminder'), style: GoogleFonts.cairo()),
                   subtitle: Text(
                     _settings.eveningReminderEnabled
-                        ? 'يومياً الساعة ${_clock(DateTime(2000, 1, 1, _settings.eveningReminderHour, _settings.eveningReminderMinute))}'
-                        : 'غير مفعّل',
+                        ? '${L.pick('يومياً الساعة', 'Daily at')} ${_clock(DateTime(2000, 1, 1, _settings.eveningReminderHour, _settings.eveningReminderMinute))}'
+                        : L.pick('غير مفعّل', "Not on"),
                     style: GoogleFonts.cairo(fontSize: 12),
                   ),
                   value: _settings.eveningReminderEnabled,
@@ -1022,10 +1060,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       style: GoogleFonts.cairo()),
                   subtitle: Text(
                     _settings.salawatReminderEnabled
-                        ? 'كل ${_settings.salawatIntervalMinutes} دقيقة · '
-                            '${_settings.salawatRepeat} مرات · '
-                            '${_settings.salawatTarget} مرة في كل تنبيه'
-                        : 'غير مفعّل',
+                        ? '${L.pick('كل', 'Every')} ${_settings.salawatIntervalMinutes} ${L.pick('دقيقة', 'minutes')} · '
+                            '${_settings.salawatRepeat} ${L.pick('مرات', 'times')} · '
+                            '${_settings.salawatTarget} ${L.pick('مرة في كل تنبيه', 'per alert')}'
+                        : L.pick('غير مفعّل', "Not on"),
                     style: GoogleFonts.cairo(fontSize: 12),
                   ),
                   value: _settings.salawatReminderEnabled,
@@ -1050,7 +1088,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        Text('كل قد إيه؟',
+                        Text(L.pick('كل قد إيه؟', "How often?"),
                             style: GoogleFonts.cairo(fontSize: 13)),
                         const SizedBox(height: 6),
                         Wrap(
@@ -1060,8 +1098,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                               ChoiceChip(
                                 label: Text(
                                   minutes < 60
-                                      ? '$minutes دقيقة'
-                                      : '${minutes ~/ 60} ساعة',
+                                      ? '$minutes ${L.pick('دقيقة', 'minutes')}'
+                                      : '${minutes ~/ 60} ${L.pick('ساعة', 'hours')}',
                                   style: GoogleFonts.cairo(fontSize: 12.5),
                                 ),
                                 selected:
@@ -1078,7 +1116,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         Row(
                           children: [
                             Expanded(
-                              child: Text('عدد التكرارات',
+                              child: Text(L.pick('عدد التكرارات', "Number of repeats"),
                                   style: GoogleFonts.cairo(fontSize: 13)),
                             ),
                             IconButton(
@@ -1158,7 +1196,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             },
                             icon: const Icon(Icons.battery_saver_rounded,
                                 size: 18),
-                            label: Text('اسمح بالتشغيل بدون قيود',
+                            label: Text(L.pick('اسمح بالتشغيل بدون قيود', "Allow unrestricted running"),
                                 style: GoogleFonts.cairo(fontSize: 12.5)),
                           ),
                         ),
@@ -1169,10 +1207,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ListTile(
                   leading: Icon(Icons.schedule_rounded,
                       color: theme.colorScheme.primary),
-                  title: Text('إشعار بعد ١٠ ثواني',
+                  title: Text(L.pick('إشعار بعد ١٠ ثواني', "A notification in 10 seconds"),
                       style: GoogleFonts.cairo()),
                   subtitle: Text(
-                    'بيختبر مسار التنبيه المجدول (الألارم)',
+                    L.pick('بيختبر مسار التنبيه المجدول (الألارم)', "Tests the scheduled alert route (the alarm)"),
                     style: GoogleFonts.cairo(fontSize: 12),
                   ),
                   trailing: const Icon(Icons.chevron_left),
@@ -1182,10 +1220,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ExpansionTile(
                   leading: Icon(Icons.help_outline_rounded,
                       color: theme.colorScheme.primary),
-                  title: Text('المشكلة مستمرة؟',
+                  title: Text(L.pick('المشكلة مستمرة؟', "Still not working?"),
                       style: GoogleFonts.cairo()),
                   subtitle: Text(
-                    'الفحوصات التفصيلية وإعدادات النظام',
+                    L.pick('الفحوصات التفصيلية وإعدادات النظام', "The detailed checks and the system settings"),
                     style: GoogleFonts.cairo(fontSize: 12),
                   ),
                   childrenPadding:
@@ -1201,9 +1239,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ListTile(
                   leading: Icon(Icons.bolt_rounded,
                       color: theme.colorScheme.primary),
-                  title: Text('إشعار فوري', style: GoogleFonts.cairo()),
+                  title: Text(L.pick('إشعار فوري', "Immediate notification"), style: GoogleFonts.cairo()),
                   subtitle: Text(
-                    'بيختبر إذن الإشعارات والقناة على طول',
+                    L.pick('بيختبر إذن الإشعارات والقناة على طول', "Tests the notification permission and the channel straight away"),
                     style: GoogleFonts.cairo(fontSize: 12),
                   ),
                   trailing: const Icon(Icons.chevron_left),
@@ -1213,10 +1251,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ListTile(
                   leading: Icon(Icons.timer_rounded,
                       color: theme.colorScheme.primary),
-                  title: Text('اختبار المؤقت الداخلي (٣٠ ثانية)',
+                  title: Text(L.pick('اختبار المؤقت الداخلي (٣٠ ثانية)', "In-app timer test (30 seconds)"),
                       style: GoogleFonts.cairo()),
                   subtitle: Text(
-                    'مؤقت جوه التطبيق من غير أي ألارم — بيقولك هل إرسال الإشعار نفسه شغال',
+                    L.pick('مؤقت جوه التطبيق من غير أي ألارم — بيقولك هل إرسال الإشعار نفسه شغال', "An in-app timer with no alarm at all — it says whether sending the notification itself works"),
                     style: GoogleFonts.cairo(fontSize: 12),
                   ),
                   trailing: const Icon(Icons.chevron_left),
@@ -1226,10 +1264,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ListTile(
                   leading: Icon(Icons.bolt_rounded,
                       color: theme.colorScheme.primary),
-                  title: Text('اختبار قوي (قنوات جديدة)',
+                  title: Text(L.pick('اختبار قوي (قنوات جديدة)', "Strong test (new channels)"),
                       style: GoogleFonts.cairo()),
                   subtitle: Text(
-                    'بيبعت على قناتين جديدتين لحظيًا + القناة الأساسية، ويقولك كل واحدة اتبعتت ولا لأ',
+                    L.pick('بيبعت على قناتين جديدتين لحظيًا + القناة الأساسية، ويقولك كل واحدة اتبعتت ولا لأ', "Sends on two new channels at once plus the main channel, and says whether each one went out"),
                     style: GoogleFonts.cairo(fontSize: 12),
                   ),
                   trailing: const Icon(Icons.chevron_left),
@@ -1239,10 +1277,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ListTile(
                   leading: Icon(Icons.notifications_active_rounded,
                       color: theme.colorScheme.primary),
-                  title: Text('إعدادات إشعارات أذكاري',
+                  title: Text(L.pick('إعدادات إشعارات أذكاري', "Azkari notification settings"),
                       style: GoogleFonts.cairo()),
                   subtitle: Text(
-                    'تفتح شاشة إشعارات التطبيق في النظام مباشرة',
+                    L.pick('تفتح شاشة إشعارات التطبيق في النظام مباشرة', "Opens the app notification screen in the system directly"),
                     style: GoogleFonts.cairo(fontSize: 12),
                   ),
                   trailing: const Icon(Icons.chevron_left),
@@ -1252,10 +1290,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ListTile(
                   leading: Icon(Icons.cleaning_services_rounded,
                       color: theme.colorScheme.primary),
-                  title: Text('إعادة إنشاء قناة الإشعارات',
+                  title: Text(L.pick('إعادة إنشاء قناة الإشعارات', "Recreate the notification channel"),
                       style: GoogleFonts.cairo()),
                   subtitle: Text(
-                    'لو القناة متقفلة من النظام، بنعمل واحدة جديدة بنفس الاسم',
+                    L.pick('لو القناة متقفلة من النظام، بنعمل واحدة جديدة بنفس الاسم', "If the system has blocked the channel, a new one is made with the same name"),
                     style: GoogleFonts.cairo(fontSize: 12),
                   ),
                   trailing: const Icon(Icons.chevron_left),
@@ -1276,60 +1314,60 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                         strokeWidth: 2))),
                           );
                         }
-                        String yn(bool v) => v ? 'نعم' : 'لا';
+                        String yn(bool v) => v ? L.pick('نعم', "Yes") : L.pick('لا', "No");
                         return Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Padding(
                               padding: const EdgeInsets.only(top: 8, bottom: 4),
-                              child: Text('حالة الإشعارات على الجهاز',
+                              child: Text(L.pick('حالة الإشعارات على الجهاز', "Notification status on this device"),
                                   style: GoogleFonts.cairo(
                                       fontSize: 13,
                                       fontWeight: FontWeight.w700)),
                             ),
-                            _diagRow('تهيئة الإشعارات', yn(d.initialized)),
-                            _diagRow('إذن الإشعارات (POST_NOTIFICATIONS)',
+                            _diagRow(L.pick('تهيئة الإشعارات', "Notifications set up"), yn(d.initialized)),
+                            _diagRow(L.pick('إذن الإشعارات (POST_NOTIFICATIONS)', "Notification permission (POST_NOTIFICATIONS)"),
                                 yn(d.notificationsEnabled)),
                             _diagRow(
-                                'النظام بيقول الإشعارات مفتوحة',
+                                L.pick('النظام بيقول الإشعارات مفتوحة', "The system says notifications are on"),
                                 d.osEnabled == null
-                                    ? 'غير معروف'
-                                    : (d.osEnabled! ? 'نعم' : 'لا')),
+                                    ? L.pick('غير معروف', "Unknown")
+                                    : (d.osEnabled! ? L.pick('نعم', "Yes") : L.pick('لا', "No"))),
                             _diagRow(
-                                'مصدر التثبيت',
+                                L.pick('مصدر التثبيت', "Install source"),
                                 d.installer == null
-                                    ? 'غير معروف'
+                                    ? L.pick('غير معروف', "Unknown")
                                     : (d.installer == 'com.android.vending'
-                                        ? 'جوجل بلاي'
+                                        ? L.pick('جوجل بلاي', "Google Play")
                                         : (d.installer == 'unknown'
-                                            ? 'غير معروف (تثبيت يدوي)'
+                                            ? L.pick('غير معروف (تثبيت يدوي)', "Unknown (manual install)")
                                             : d.installer!))),
-                            _diagRow('قناة الإشعارات موجودة',
+                            _diagRow(L.pick('قناة الإشعارات موجودة', "The notification channel exists"),
                                 yn(d.channelExists)),
-                            _diagRow('القناة متقفلة',
-                                d.channelBlocked ? 'نعم' : 'لا'),
-                            _diagRow('أهمية القناة',
-                                d.channelImportance ?? 'غير معروفة'),
-                            _diagRow('التنبيهات الدقيقة مسموحة',
+                            _diagRow(L.pick('القناة متقفلة', "The channel is blocked"),
+                                d.channelBlocked ? L.pick('نعم', "Yes") : L.pick('لا', "No")),
+                            _diagRow(L.pick('أهمية القناة', "Channel importance"),
+                                d.channelImportance ?? L.pick('غير معروفة', "Unknown")),
+                            _diagRow(L.pick('التنبيهات الدقيقة مسموحة', "Exact alarms allowed"),
                                 yn(d.exactAllowed)),
-                            _diagRow('نمط آخر تنبيه مجدول',
+                            _diagRow(L.pick('نمط آخر تنبيه مجدول', "Mode of the last scheduled alert"),
                                 d.lastScheduleMode == null
-                                    ? 'لسه ما اتجدولش'
+                                    ? L.pick('لسه ما اتجدولش', "Not scheduled yet")
                                     : _modeLabel(d.lastScheduleMode!)),
-                            _diagRow('أيقونة احتياطية',
-                                d.usingFallbackIcon ? 'نعم' : 'لا'),
+                            _diagRow(L.pick('أيقونة احتياطية', "Fallback icon"),
+                                d.usingFallbackIcon ? L.pick('نعم', "Yes") : L.pick('لا', "No")),
                             _diagRow(
-                                'مستثنى من توفير البطارية',
+                                L.pick('مستثنى من توفير البطارية', "Exempt from battery saving"),
                                 d.batteryExempt == null
-                                    ? 'غير معروف'
-                                    : (d.batteryExempt! ? 'نعم' : 'لا')),
+                                    ? L.pick('غير معروف', "Unknown")
+                                    : (d.batteryExempt! ? L.pick('نعم', "Yes") : L.pick('لا', "No"))),
                             Align(
                               alignment: Alignment.centerRight,
                               child: TextButton.icon(
                                 onPressed: _openExactAlarmSettings,
                                 icon: const Icon(Icons.alarm_rounded,
                                     size: 18),
-                                label: Text('اسمح بالمنبهات والتذكيرات',
+                                label: Text(L.pick('اسمح بالمنبهات والتذكيرات', "Allow alarms and reminders"),
                                     style: GoogleFonts.cairo(fontSize: 12.5)),
                               ),
                             ),
@@ -1339,7 +1377,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                 onPressed: _openNotificationSettings,
                                 icon: const Icon(Icons.notifications_rounded,
                                     size: 18),
-                                label: Text('افتح إعدادات إشعارات أذكاري',
+                                label: Text(L.pick('افتح إعدادات إشعارات أذكاري', "Open Azkari notification settings"),
                                     style: GoogleFonts.cairo(fontSize: 12.5)),
                               ),
                             ),
@@ -1350,19 +1388,25 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                     .openBatterySettings(),
                                 icon: const Icon(Icons.battery_saver_rounded,
                                     size: 18),
-                                label: Text('اسمح بالتشغيل بدون قيود',
+                                label: Text(L.pick('اسمح بالتشغيل بدون قيود', "Allow unrestricted running"),
                                     style: GoogleFonts.cairo(fontSize: 12.5)),
                               ),
                             ),
                             if (d.lastError != null)
-                              _diagRow('آخر خطأ', d.lastError!),
+                              _diagRow(L.pick('آخر خطأ', "Last error"), d.lastError!),
                             const SizedBox(height: 8),
                             Text(
-                              'على أوبو (ColorOS) لازم كمان:\n'
-                              '١) الإعدادات ← التطبيقات ← أذكاري ← الإشعارات (اسمح بها)\n'
-                              '٢) الإعدادات ← التطبيقات ← أذكاري ← المنبهات والتذكيرات (اسمح) — من غيرها النظام بيأجل التنبيه\n'
-                              '٣) الإعدادات ← التطبيقات ← أذكاري ← التشغيل التلقائي (اسمح)\n'
-                              '٤) الإعدادات ← البطارية ← أذكاري ← السماح بالنشاط في الخلفية بدون قيود',
+                              L.pick(
+                                  'على أوبو (ColorOS) لازم كمان:\n'
+                                  '١) الإعدادات ← التطبيقات ← أذكاري ← الإشعارات (اسمح بها)\n'
+                                  '٢) الإعدادات ← التطبيقات ← أذكاري ← المنبهات والتذكيرات (اسمح) — من غيرها النظام بيأجل التنبيه\n'
+                                  '٣) الإعدادات ← التطبيقات ← أذكاري ← التشغيل التلقائي (اسمح)\n'
+                                  '٤) الإعدادات ← البطارية ← أذكاري ← السماح بالنشاط في الخلفية بدون قيود',
+                                  'On Oppo (ColorOS) you also need:\n'
+                                  '1) Settings → Apps → Azkari → Notifications (allow)\n'
+                                  '2) Settings → Apps → Azkari → Alarms and reminders (allow) — without it the system delays the alert\n'
+                                  '3) Settings → Apps → Azkari → Auto-start (allow)\n'
+                                  '4) Settings → Battery → Azkari → Allow background activity without limits'),
                               style: GoogleFonts.cairo(
                                   fontSize: 11.5, height: 1.6),
                             ),
@@ -1377,7 +1421,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ),
           const SizedBox(height: 24),
           _BannerRow(
-            title: 'المزيد',
+            title: L.pick('المزيد', "More"),
             icon: Icons.grid_view_rounded,
             onTap: () => Navigator.push<void>(
               context,
@@ -1397,9 +1441,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ListTile(
                   leading: Icon(Icons.upload_rounded,
                       color: theme.colorScheme.primary),
-                  title: Text('تصدير نسخة احتياطية', style: GoogleFonts.cairo()),
+                  title: Text(L.pick('تصدير نسخة احتياطية', "Export a backup"), style: GoogleFonts.cairo()),
                   subtitle: Text(
-                    'حفظ جميع الأقسام والأذكار والإعدادات في ملف JSON',
+                    L.pick('حفظ جميع الأقسام والأذكار والإعدادات في ملف JSON', "Save every section, azkar entry and setting to a JSON file"),
                     style: GoogleFonts.cairo(fontSize: 12),
                   ),
                   trailing: _isBackupBusy
@@ -1415,9 +1459,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ListTile(
                   leading: Icon(Icons.download_rounded,
                       color: theme.colorScheme.primary),
-                  title: Text('استيراد نسخة احتياطية', style: GoogleFonts.cairo()),
+                  title: Text(L.pick('استيراد نسخة احتياطية', "Import a backup"), style: GoogleFonts.cairo()),
                   subtitle: Text(
-                    'استعادة البيانات من ملف نسخة احتياطية (دمج أو استبدال)',
+                    L.pick('استعادة البيانات من ملف نسخة احتياطية (دمج أو استبدال)', "Restore the data from a backup file (merge or replace)"),
                     style: GoogleFonts.cairo(fontSize: 12),
                   ),
                   trailing: _isBackupBusy
@@ -1444,7 +1488,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   const SizedBox(width: 12),
                   Expanded(
                     child: Text(
-                      'يتم حفظ جميع الإعدادات تلقائياً على جهازك.',
+                      L.pick('يتم حفظ جميع الإعدادات تلقائياً على جهازك.', "Every setting is saved on your device automatically."),
                       style: GoogleFonts.cairo(
                         fontSize: 13,
                         color: theme.colorScheme.onPrimaryContainer,
@@ -1460,7 +1504,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             child: ListTile(
               leading: Icon(Icons.info_outline_rounded,
                   color: theme.colorScheme.primary),
-              title: Text('عن التطبيق وسياسة الخصوصية',
+              title: Text(L.pick('عن التطبيق وسياسة الخصوصية', "About the app and the privacy policy"),
                   style: GoogleFonts.cairo()),
               trailing: const Icon(Icons.chevron_left),
               onTap: () => Navigator.push<void>(
@@ -1474,9 +1518,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
             child: ListTile(
               leading: Icon(Icons.star_rate_rounded,
                   color: theme.colorScheme.primary),
-              title: Text('قيّم التطبيق', style: GoogleFonts.cairo()),
+              title: Text(L.pick('قيّم التطبيق', "Rate the app"), style: GoogleFonts.cairo()),
               subtitle: Text(
-                'لو عجبك التطبيق، قيّمه على جوجل بلاي',
+                L.pick('لو عجبك التطبيق، قيّمه على جوجل بلاي', "If you like the app, rate it on Google Play"),
                 style: GoogleFonts.cairo(fontSize: 12),
               ),
               trailing: const Icon(Icons.chevron_left),
