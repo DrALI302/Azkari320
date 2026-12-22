@@ -64,6 +64,39 @@ class _AzkariAppState extends State<AzkariApp> with WidgetsBindingObserver {
     final navigator = _navigatorKey.currentState;
     if (navigator == null) return;
 
+    // An adhan tap must open the adhan screen for that prayer, not an azkar
+    // section: the payload says which prayer, and the screen is the same one
+    // the full-screen intent opens.
+    if (payload.startsWith('adhan:')) {
+      final prayer = payload.substring('adhan:'.length);
+      final settings = await PrayerService.instance.load();
+      PrayerKey? key;
+      for (final k in PrayerKey.values) {
+        if (kPrayerNames[k] == prayer) key = k;
+      }
+      await NotificationService.instance.showAdhanScreen(
+        prayer: prayer,
+        sound: key == null ? 'cc0' : settings.soundFor(key),
+        volume: settings.adhanVolume,
+        path: key == null ? '' : (settings.customFileFor(key) ?? ''),
+      );
+      return;
+    }
+
+    // An approach-time tap lands on the prayer times, where the time he was
+    // warned about is on screen.
+    if (payload.startsWith('approach:')) {
+      navigator.push<void>(
+        MaterialPageRoute(
+          builder: (_) => PrayerDashboardScreen(
+            continueLabel: 'رجوع',
+            onContinue: () => navigator.pop(),
+          ),
+        ),
+      );
+      return;
+    }
+
     if (payload == DeepLinks.salawatCounter) {
       navigator.push<void>(
         MaterialPageRoute(builder: (_) => const SalawatScreen()),
