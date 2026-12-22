@@ -4,6 +4,8 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/data/latest_all.dart' as tz_data;
 import 'package:timezone/timezone.dart' as tz;
 
+import 'prayer_service.dart';
+
 /// Result of asking for notification permission, so the UI can tell the user
 /// exactly what happened instead of silently doing nothing.
 enum PermissionOutcome { granted, denied, unavailable, error }
@@ -51,6 +53,9 @@ class NotificationService {
   static const int eveningNotificationId = 1002;
   static const int testNotificationId = 1003;
   static const int backupTestNotificationId = 1004;
+
+  /// One id per prayer: 3000 + the index in PrayerKey.
+  static const int adhanIdBase = 3000;
 
   /// A plain white drawable. Android rejects the adaptive launcher icon as a
   /// notification small icon, and when that happens nothing is ever shown.
@@ -303,6 +308,60 @@ class NotificationService {
       await _powerChannel.invokeMethod<bool>('openExactAlarmSettings');
     } catch (e) {
       lastError = 'exact settings: $e';
+    }
+  }
+
+  /// Schedules one adhan notification at the exact prayer time, on the same
+  /// alarm path as the reminders so it inherits whatever works on the device.
+  Future<bool> scheduleAdhan({
+    required int id,
+    required DateTime at,
+    required String prayerName,
+  }) {
+    return _zonedSchedule(
+      id: id,
+      when: tz.TZDateTime.from(at.toUtc(), tz.UTC),
+      title: 'حان وقت صلاة $prayerName',
+      body: 'الله أكبر — قم إلى الصلاة، تقبل الله.',
+      repeatDaily: false,
+    );
+  }
+
+  /// Arms one adhan alarm per prayer for the next occurrence of each, on the
+  /// same path the reminders use. Called on launch and whenever the switches
+  /// change, so the schedule always matches the settings.
+  Future<void> syncAdhan(PrayerSettings settings) async {
+    if (!await init()) return;
+    await cancelAdhan();
+    final prayer = PrayerService.instance;
+    final now = DateTime.now();
+    final entries = <PrayerEntry>[
+      ...prayer.timesFor(now, settings),
+      ...prayer.timesFor(now.add(const Duration(days: 1)), settings),
+    ];
+    for (final key in PrayerKey.values) {
+      if (!settings.adhanFor(key)) continue;
+      PrayerEntry? next;
+      for (final entry in entries) {
+        if (entry.key == key && entry.time.isAfter(now)) {
+          next = entry;
+          break;
+        }
+      }
+      if (next == null) continue;
+      await scheduleAdhan(
+        id: adhanIdBase + key.index,
+        at: next.time,
+        prayerName: next.name,
+      );
+    }
+  }
+
+  Future<void> cancelAdhan() async {
+    await init();
+    for (var i = 0; i < 6; i++) {
+      await _plugin.cancel(adhanIdBase + i);
+      await _plugin.cancel(adhanIdBase + i + 100);
     }
   }
 

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import '../services/notification_service.dart';
 import '../services/prayer_service.dart';
 
 /// Full manual control over the prayer screen: city/coordinates, calculation
@@ -45,6 +46,8 @@ class _PrayerSettingsScreenState extends State<PrayerSettingsScreen> {
   Future<void> _update(PrayerSettings s) async {
     setState(() => _s = s);
     await _service.save(s);
+    // Keep the armed alarms in step with the switches.
+    await NotificationService.instance.syncAdhan(s);
   }
 
   void _applyPreset(CityPreset c) {
@@ -297,6 +300,39 @@ class _PrayerSettingsScreenState extends State<PrayerSettingsScreen> {
                     value: s.hanafi,
                     onChanged: (v) => _update(s.copyWith(hanafi: v)),
                   ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 16),
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text('تنبيه الأذان',
+                      style: GoogleFonts.cairo(fontWeight: FontWeight.bold)),
+                  const SizedBox(height: 4),
+                  Text(
+                    'إشعار عند دخول وقت كل صلاة، بنفس مسار التنبيهات. '
+                    'الشروق مش أذان.',
+                    style: GoogleFonts.cairo(
+                        fontSize: 12, height: 1.6),
+                  ),
+                  for (final key in PrayerKey.values)
+                    if (key != PrayerKey.sunrise)
+                      SwitchListTile(
+                        contentPadding: EdgeInsets.zero,
+                        title: Text(kPrayerNames[key]!,
+                            style: GoogleFonts.cairo()),
+                        value: s.adhanFor(key),
+                        onChanged: (v) {
+                          final map = Map<String, bool>.from(s.adhanEnabled);
+                          map[key.name] = v;
+                          _update(s.copyWith(adhanEnabled: map));
+                        },
+                      ),
                 ],
               ),
             ),

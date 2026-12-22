@@ -74,6 +74,19 @@ class _AzkariAppState extends State<AzkariApp> with WidgetsBindingObserver {
     });
     unawaited(_syncReminders(settings));
     unawaited(_askOnceForBatteryExemption());
+    unawaited(_syncAdhan());
+  }
+
+  /// One adhan notification per prayer, at the prayer time, on the same alarm
+  /// path the reminders use. Only the next occurrence of each prayer is armed,
+  /// so tomorrow never overwrites a prayer that is still to come today.
+  Future<void> _syncAdhan() async {
+    try {
+      final settings = await PrayerService.instance.load();
+      await NotificationService.instance.syncAdhan(settings);
+    } catch (_) {
+      // Never let the adhan schedule take the app down on launch.
+    }
   }
 
   /// One ask, on the first launch after install, for the switch ColorOS keeps

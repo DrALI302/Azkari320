@@ -73,6 +73,13 @@ class PrayerSettings {
   /// 15 minutes is the usual Egyptian mosque practice and his choice.
   static const int defaultIqamaMinutes = 15;
 
+  /// Per-prayer adhan notifications. Missing keys mean on; sunrise is never an
+  /// adhan.
+  final Map<String, bool> adhanEnabled;
+
+  bool adhanFor(PrayerKey key) =>
+      key != PrayerKey.sunrise && (adhanEnabled[key.name] ?? true);
+
   const PrayerSettings({
     this.cityName = 'القاهرة',
     this.latitude = 30.0444,
@@ -83,6 +90,7 @@ class PrayerSettings {
     this.showAfterSplash = true,
     this.manualTimes = const {},
     this.iqamaMinutes = const {},
+    this.adhanEnabled = const {},
   });
 
   /// Iqama delay for [key] in minutes (sunrise has none).
@@ -99,6 +107,7 @@ class PrayerSettings {
     bool? showAfterSplash,
     Map<String, String>? manualTimes,
     Map<String, int>? iqamaMinutes,
+    Map<String, bool>? adhanEnabled,
   }) {
     return PrayerSettings(
       cityName: cityName ?? this.cityName,
@@ -110,6 +119,7 @@ class PrayerSettings {
       showAfterSplash: showAfterSplash ?? this.showAfterSplash,
       manualTimes: manualTimes ?? this.manualTimes,
       iqamaMinutes: iqamaMinutes ?? this.iqamaMinutes,
+      adhanEnabled: adhanEnabled ?? this.adhanEnabled,
     );
   }
 
@@ -123,6 +133,7 @@ class PrayerSettings {
         'showAfterSplash': showAfterSplash,
         'manualTimes': manualTimes,
         'iqamaMinutes': iqamaMinutes,
+        'adhanEnabled': adhanEnabled,
       };
 
   factory PrayerSettings.fromJson(Map<String, dynamic> j) {
@@ -137,6 +148,10 @@ class PrayerSettings {
       showAfterSplash: j['showAfterSplash'] as bool? ?? true,
       manualTimes: (j['manualTimes'] as Map?)
               ?.map((k, v) => MapEntry(k.toString(), v.toString())) ??
+          const {},
+      adhanEnabled: (j['adhanEnabled'] as Map?)?.map(
+            (k, v) => MapEntry(k.toString(), v as bool? ?? true),
+          ) ??
           const {},
       iqamaMinutes: (j['iqamaMinutes'] as Map?)?.map(
             (k, v) => MapEntry(

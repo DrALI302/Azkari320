@@ -6,6 +6,10 @@
     <!-- Lets a reminder fire at the exact minute once the user allows it in system settings. -->
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS"/>
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"/>
+    <!-- Granted at install on Android 13+ for alarm-clock style apps: prayer
+         times are the core function here, and it removes the «المنبهات
+         والتذكيرات» dependency entirely. -->
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM"/>
     <uses-permission android:name="android.permission.VIBRATE"/>
     <!-- google_fonts downloads Cairo on first run. -->
     <uses-permission android:name="android.permission.INTERNET"/>
