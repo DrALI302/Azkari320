@@ -24,64 +24,64 @@ class CityPreset {
 /// Coordinates are the town centres from OpenStreetMap (Nominatim), read one
 /// town at a time rather than typed from memory, because a wrong coordinate is
 /// a wrong prayer time.
-const List<CityPreset> kCityPresets = [
+final List<CityPreset> kCityPresets = [
   // المنيا
-  CityPreset('ملوي', 'المنيا', 27.7319, 30.8411),
-  CityPreset('المنيا', 'المنيا', 28.1099, 30.7503),
-  CityPreset('بني مزار', 'المنيا', 28.4962, 30.8029),
-  CityPreset('سمالوط', 'المنيا', 28.3110, 30.7104),
-  CityPreset('مغاغة', 'المنيا', 28.6462, 30.8408),
-  CityPreset('مطاي', 'المنيا', 28.4177, 30.7862),
-  CityPreset('أبو قرقاص', 'المنيا', 27.9306, 30.8377),
-  CityPreset('دير مواس', 'المنيا', 27.6418, 30.8518),
+  CityPreset(L.pick('ملوي', "Mallawi"), L.pick('المنيا', "Minya"), 27.7319, 30.8411),
+  CityPreset(L.pick('المنيا', "Minya"), L.pick('المنيا', "Minya"), 28.1099, 30.7503),
+  CityPreset(L.pick('بني مزار', "Bani Mazar"), L.pick('المنيا', "Minya"), 28.4962, 30.8029),
+  CityPreset(L.pick('سمالوط', "Samalut"), L.pick('المنيا', "Minya"), 28.3110, 30.7104),
+  CityPreset(L.pick('مغاغة', "Maghagha"), L.pick('المنيا', "Minya"), 28.6462, 30.8408),
+  CityPreset(L.pick('مطاي', "Matai"), L.pick('المنيا', "Minya"), 28.4177, 30.7862),
+  CityPreset(L.pick('أبو قرقاص', "Abu Qurqas"), L.pick('المنيا', "Minya"), 27.9306, 30.8377),
+  CityPreset(L.pick('دير مواس', "Deir Mawas"), L.pick('المنيا', "Minya"), 27.6418, 30.8518),
   // باقي المحافظات
-  CityPreset('القاهرة', 'القاهرة', 30.0444, 31.2357),
-  CityPreset('الجيزة', 'الجيزة', 30.0131, 31.2089),
-  CityPreset('الإسكندرية', 'الإسكندرية', 31.2001, 29.9187),
-  CityPreset('بورسعيد', 'بورسعيد', 31.2632, 32.3055),
-  CityPreset('السويس', 'السويس', 29.9745, 32.5371),
-  CityPreset('الإسماعيلية', 'الإسماعيلية', 30.6044, 32.2771),
-  CityPreset('المنصورة', 'الدقهلية', 31.0376, 31.3865),
-  CityPreset('طنطا', 'الغربية', 30.7834, 30.9983),
-  CityPreset('الزقازيق', 'الشرقية', 30.5853, 31.5035),
-  CityPreset('دمنهور', 'البحيرة', 31.0375, 30.4711),
-  CityPreset('كفر الشيخ', 'كفر الشيخ', 31.3815, 30.8514),
-  CityPreset('بنها', 'القليوبية', 30.4625, 31.1841),
-  CityPreset('شبين الكوم', 'المنوفية', 30.5545, 31.0098),
-  CityPreset('دمياط', 'دمياط', 31.4167, 31.8214),
-  CityPreset('بني سويف', 'بني سويف', 29.0661, 31.0994),
-  CityPreset('الفيوم', 'الفيوم', 29.3084, 30.8428),
-  CityPreset('أسيوط', 'أسيوط', 27.1809, 31.1837),
-  CityPreset('سوهاج', 'سوهاج', 26.5591, 31.6948),
-  CityPreset('قنا', 'قنا', 26.2408, 32.9084),
-  CityPreset('الأقصر', 'الأقصر', 25.6872, 32.6396),
-  CityPreset('أسوان', 'أسوان', 24.0889, 32.8998),
-  CityPreset('الغردقة', 'البحر الأحمر', 27.2226, 33.8307),
-  CityPreset('شرم الشيخ', 'جنوب سيناء', 27.8644, 34.2954),
-  CityPreset('الطور', 'جنوب سيناء', 28.2417, 33.6236),
-  CityPreset('العريش', 'شمال سيناء', 31.1236, 33.7984),
-  CityPreset('مرسى مطروح', 'مطروح', 31.3529, 27.2395),
-  CityPreset('الخارجة', 'الوادي الجديد', 25.4523, 30.5416),
-  CityPreset('مكة المكرمة', 'السعودية', 21.3891, 39.8579),
-  CityPreset('المدينة المنورة', 'السعودية', 24.5247, 39.5692),
+  CityPreset(L.pick('القاهرة', "Cairo"), L.pick('القاهرة', "Cairo"), 30.0444, 31.2357),
+  CityPreset(L.pick('الجيزة', "Giza"), L.pick('الجيزة', "Giza"), 30.0131, 31.2089),
+  CityPreset(L.pick('الإسكندرية', "Alexandria"), L.pick('الإسكندرية', "Alexandria"), 31.2001, 29.9187),
+  CityPreset(L.pick('بورسعيد', "Port Said"), L.pick('بورسعيد', "Port Said"), 31.2632, 32.3055),
+  CityPreset(L.pick('السويس', "Suez"), L.pick('السويس', "Suez"), 29.9745, 32.5371),
+  CityPreset(L.pick('الإسماعيلية', "Ismailia"), L.pick('الإسماعيلية', "Ismailia"), 30.6044, 32.2771),
+  CityPreset(L.pick('المنصورة', "Mansoura"), L.pick('الدقهلية', "Dakahlia"), 31.0376, 31.3865),
+  CityPreset(L.pick('طنطا', "Tanta"), L.pick('الغربية', "Gharbia"), 30.7834, 30.9983),
+  CityPreset(L.pick('الزقازيق', "Zagazig"), L.pick('الشرقية', "Sharqia"), 30.5853, 31.5035),
+  CityPreset(L.pick('دمنهور', "Damanhur"), L.pick('البحيرة', "Beheira"), 31.0375, 30.4711),
+  CityPreset(L.pick('كفر الشيخ', "Kafr El Sheikh"), L.pick('كفر الشيخ', "Kafr El Sheikh"), 31.3815, 30.8514),
+  CityPreset(L.pick('بنها', "Banha"), L.pick('القليوبية', "Qalyubia"), 30.4625, 31.1841),
+  CityPreset(L.pick('شبين الكوم', "Shibin El Kom"), L.pick('المنوفية', "Menoufia"), 30.5545, 31.0098),
+  CityPreset(L.pick('دمياط', "Damietta"), L.pick('دمياط', "Damietta"), 31.4167, 31.8214),
+  CityPreset(L.pick('بني سويف', "Beni Suef"), L.pick('بني سويف', "Beni Suef"), 29.0661, 31.0994),
+  CityPreset(L.pick('الفيوم', "Fayoum"), L.pick('الفيوم', "Fayoum"), 29.3084, 30.8428),
+  CityPreset(L.pick('أسيوط', "Assiut"), L.pick('أسيوط', "Assiut"), 27.1809, 31.1837),
+  CityPreset(L.pick('سوهاج', "Sohag"), L.pick('سوهاج', "Sohag"), 26.5591, 31.6948),
+  CityPreset(L.pick('قنا', "Qena"), L.pick('قنا', "Qena"), 26.2408, 32.9084),
+  CityPreset(L.pick('الأقصر', "Luxor"), L.pick('الأقصر', "Luxor"), 25.6872, 32.6396),
+  CityPreset(L.pick('أسوان', "Aswan"), L.pick('أسوان', "Aswan"), 24.0889, 32.8998),
+  CityPreset(L.pick('الغردقة', "Hurghada"), L.pick('البحر الأحمر', "Red Sea"), 27.2226, 33.8307),
+  CityPreset(L.pick('شرم الشيخ', "Sharm El Sheikh"), L.pick('جنوب سيناء', "South Sinai"), 27.8644, 34.2954),
+  CityPreset(L.pick('الطور', "El Tor"), L.pick('جنوب سيناء', "South Sinai"), 28.2417, 33.6236),
+  CityPreset(L.pick('العريش', "Arish"), L.pick('شمال سيناء', "North Sinai"), 31.1236, 33.7984),
+  CityPreset(L.pick('مرسى مطروح', "Marsa Matrouh"), L.pick('مطروح', "Matrouh"), 31.3529, 27.2395),
+  CityPreset(L.pick('الخارجة', "Kharga"), L.pick('الوادي الجديد', "New Valley"), 25.4523, 30.5416),
+  CityPreset(L.pick('مكة المكرمة', "Makkah"), L.pick('السعودية', "Saudi Arabia"), 21.3891, 39.8579),
+  CityPreset(L.pick('المدينة المنورة', "Madinah"), L.pick('السعودية', "Saudi Arabia"), 24.5247, 39.5692),
 ];
 
-const Map<String, String> kCalcMethods = {
-  'egyptian': 'الهيئة المصرية العامة للمساحة',
-  'umm_al_qura': 'أم القرى (مكة)',
-  'muslim_world_league': 'رابطة العالم الإسلامي',
-  'karachi': 'جامعة العلوم الإسلامية - كراتشي',
+Map<String, String> get kCalcMethods => {
+  'egyptian': L.pick('الهيئة المصرية العامة للمساحة', "Egyptian General Authority of Survey"),
+  'umm_al_qura': L.pick('أم القرى (مكة)', "Umm al-Qura (Makkah)"),
+  'muslim_world_league': L.pick('رابطة العالم الإسلامي', "Muslim World League"),
+  'karachi': L.pick('جامعة العلوم الإسلامية - كراتشي', "University of Islamic Sciences, Karachi"),
 };
 
 enum PrayerKey { fajr, sunrise, dhuhr, asr, maghrib, isha }
 
-const Map<PrayerKey, String> kPrayerNames = {
-  PrayerKey.fajr: 'الفجر',
-  PrayerKey.sunrise: 'الشروق',
-  PrayerKey.dhuhr: 'الظهر',
-  PrayerKey.asr: 'العصر',
-  PrayerKey.maghrib: 'المغرب',
-  PrayerKey.isha: 'العشاء',
+Map<PrayerKey, String> get kPrayerNames => {
+  PrayerKey.fajr: L.pick('الفجر', "Fajr"),
+  PrayerKey.sunrise: L.pick('الشروق', "Sunrise"),
+  PrayerKey.dhuhr: L.pick('الظهر', "Dhuhr"),
+  PrayerKey.asr: L.pick('العصر', "Asr"),
+  PrayerKey.maghrib: L.pick('المغرب', "Maghrib"),
+  PrayerKey.isha: L.pick('العشاء', "Isha"),
 };
 
 class PrayerEntry {
@@ -348,19 +348,19 @@ class HijriDate {
   final int day;
   const HijriDate(this.year, this.month, this.day);
 
-  static const _months = [
-    'محرم',
-    'صفر',
-    'ربيع الأول',
-    'ربيع الآخر',
-    'جمادى الأولى',
-    'جمادى الآخرة',
-    'رجب',
-    'شعبان',
-    'رمضان',
-    'شوال',
-    'ذو القعدة',
-    'ذو الحجة',
+  static final _months = [
+    L.pick('محرم', "Muharram"),
+    L.pick('صفر', "Safar"),
+    L.pick('ربيع الأول', "Rabi al-Awwal"),
+    L.pick('ربيع الآخر', "Rabi al-Thani"),
+    L.pick('جمادى الأولى', "Jumada al-Ula"),
+    L.pick('جمادى الآخرة', "Jumada al-Akhira"),
+    L.pick('رجب', "Rajab"),
+    L.pick('شعبان', "Shaban"),
+    L.pick('رمضان', "Ramadan"),
+    L.pick('شوال', "Shawwal"),
+    L.pick('ذو القعدة', "Dhul-Qada"),
+    L.pick('ذو الحجة', "Dhul-Hijjah"),
   ];
 
   String get monthName => _months[month - 1];

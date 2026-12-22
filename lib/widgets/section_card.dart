@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../models/section.dart';
+import '../l10n/app_strings.dart';
 
 class SectionCard extends StatelessWidget {
   final Section section;
@@ -155,8 +156,8 @@ class SectionCard extends StatelessWidget {
                         const SizedBox(height: 6),
                         Text(
                           hideCompleted
-                              ? '${section.azkar.where((z) => z.remaining > 0).length} متبقي • ${section.completedCount} مكتمل'
-                              : '${section.azkar.length} أذكار • ${section.completedCount} مكتمل',
+                              ? L.pick('${section.azkar.where((z) => z.remaining > 0).length} متبقي • ${section.completedCount} مكتمل', "${section.azkar.where((z) => z.remaining > 0).length} left • ${section.completedCount} done")
+                              : L.pick('${section.azkar.length} أذكار • ${section.completedCount} مكتمل', "${section.azkar.length} entries • ${section.completedCount} done"),
                           style: GoogleFonts.cairo(
                             fontSize: 13,
                             color: theme.colorScheme.onSurface
@@ -198,7 +199,7 @@ class SectionCard extends StatelessWidget {
                             Icon(Icons.edit_outlined,
                                 size: 20, color: theme.colorScheme.primary),
                             const SizedBox(width: 12),
-                            Text('تعديل', style: GoogleFonts.cairo()),
+                            Text(L.pick('تعديل', "Edit"), style: GoogleFonts.cairo()),
                           ],
                         ),
                       ),
@@ -209,7 +210,7 @@ class SectionCard extends StatelessWidget {
                             Icon(Icons.delete_outline,
                                 size: 20, color: theme.colorScheme.error),
                             const SizedBox(width: 12),
-                            Text('حذف', style: GoogleFonts.cairo()),
+                            Text(L.pick('حذف', "Delete"), style: GoogleFonts.cairo()),
                           ],
                         ),
                       ),

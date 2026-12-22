@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../l10n/app_strings.dart';
 
 class ZekrFormResult {
   final String title;
@@ -15,13 +16,15 @@ class ZekrFormResult {
 
 Future<ZekrFormResult?> showZekrSheet({
   required BuildContext context,
-  String title = 'إضافة ذكر',
+  String? title,
   String? initialTitle,
   String? initialText,
   int? initialRepeat,
-  String confirmLabel = 'إضافة',
+  String? confirmLabel,
   bool showRepeatField = true,
 }) {
+  final heading = title ?? L.pick('إضافة ذكر', "Add an entry");
+  final confirm = confirmLabel ?? L.pick('إضافة', "Add");
   final titleController = TextEditingController(text: initialTitle ?? '');
   final textController = TextEditingController(text: initialText ?? '');
   final repeatController = TextEditingController(
@@ -42,7 +45,7 @@ Future<ZekrFormResult?> showZekrSheet({
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(
-                title,
+                heading,
                 textAlign: TextAlign.center,
                 style: GoogleFonts.cairo(
                   fontSize: 20,
@@ -55,7 +58,7 @@ Future<ZekrFormResult?> showZekrSheet({
                 autofocus: true,
                 textAlign: TextAlign.right,
                 decoration: InputDecoration(
-                  labelText: 'عنوان الذكر',
+                  labelText: L.pick('عنوان الذكر', "Entry title"),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(16),
                   ),
@@ -68,7 +71,7 @@ Future<ZekrFormResult?> showZekrSheet({
                 textAlign: TextAlign.right,
                 maxLines: 4,
                 decoration: InputDecoration(
-                  labelText: 'نص الذكر',
+                  labelText: L.pick('نص الذكر', "The text"),
                   alignLabelWithHint: true,
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(16),
@@ -83,7 +86,7 @@ Future<ZekrFormResult?> showZekrSheet({
                   keyboardType: TextInputType.number,
                   textAlign: TextAlign.right,
                   decoration: InputDecoration(
-                    labelText: 'عدد التكرار',
+                    labelText: L.pick('عدد التكرار', "Repeat count"),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(16),
                     ),
@@ -97,7 +100,7 @@ Future<ZekrFormResult?> showZekrSheet({
                   Expanded(
                     child: OutlinedButton(
                       onPressed: () => Navigator.pop(context),
-                      child: const Text('إلغاء'),
+                      child: Text(L.pick('إلغاء', "Cancel")),
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -115,14 +118,14 @@ Future<ZekrFormResult?> showZekrSheet({
                           context,
                           ZekrFormResult(
                             title: titleController.text.trim().isEmpty
-                                ? 'ذكر'
+                                ? L.pick('ذكر', "entry")
                                 : titleController.text.trim(),
                             text: text,
                             repeat: repeat.clamp(1, 9999),
                           ),
                         );
                       },
-                      child: Text(confirmLabel),
+                      child: Text(confirm),
                     ),
                   ),
                 ],

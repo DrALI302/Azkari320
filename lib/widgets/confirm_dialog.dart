@@ -1,14 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../l10n/app_strings.dart';
 
 Future<bool?> showConfirmDialog({
   required BuildContext context,
   required String title,
   required String message,
-  String confirmLabel = 'حذف',
-  String cancelLabel = 'إلغاء',
+  String? confirmLabel,
+  String? cancelLabel,
   Color? confirmColor,
 }) {
+  final confirm = confirmLabel ?? L.pick('حذف', "Delete");
+  final cancel = cancelLabel ?? L.pick('إلغاء', "Cancel");
   return showDialog<bool>(
     context: context,
     builder: (context) {
@@ -29,14 +32,14 @@ Future<bool?> showConfirmDialog({
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: Text(cancelLabel),
+            child: Text(cancel),
           ),
           FilledButton(
             style: FilledButton.styleFrom(
               backgroundColor: confirmColor ?? theme.colorScheme.error,
             ),
             onPressed: () => Navigator.pop(context, true),
-            child: Text(confirmLabel),
+            child: Text(confirm),
           ),
         ],
       );

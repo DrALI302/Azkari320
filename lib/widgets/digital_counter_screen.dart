@@ -3,6 +3,7 @@ import '../services/haptics.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../services/digital_counter_service.dart';
+import '../l10n/app_strings.dart';
 import '../services/stats_service.dart' show DailyStat;
 
 class DigitalCounterScreen extends StatefulWidget {
@@ -76,7 +77,7 @@ class _DigitalCounterScreenState extends State<DigitalCounterScreen>
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             duration: const Duration(seconds: 1, milliseconds: 200),
-            content: Text('أكملت دورة كاملة (${_state.target}) 🎉'),
+            content: Text(L.pick('أكملت دورة كاملة (${_state.target}) 🎉', "You finished a full round (${_state.target}) 🎉")),
           ),
         );
       }
@@ -105,7 +106,7 @@ class _DigitalCounterScreenState extends State<DigitalCounterScreen>
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Text(
-                  'اختر العدد المستهدف',
+                  L.pick('اختر العدد المستهدف', "Choose the target count"),
                   textAlign: TextAlign.center,
                   style: GoogleFonts.cairo(
                       fontSize: 16, fontWeight: FontWeight.bold),
@@ -147,21 +148,21 @@ class _DigitalCounterScreenState extends State<DigitalCounterScreen>
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('مسح الإحصائيات'),
-        content: const Text(
-          'سيتم مسح إجمالي العدّاد وسجل الأيام السابقة نهائياً. هل تريد المتابعة؟',
+        title: Text(L.pick('مسح الإحصائيات', "Clear the statistics")),
+        content: Text(
+          L.pick('سيتم مسح إجمالي العدّاد وسجل الأيام السابقة نهائياً. هل تريد المتابعة؟', "The counter total and the day history will be cleared for good. Continue?"),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('إلغاء'),
+            child: Text(L.pick('إلغاء', "Cancel")),
           ),
           FilledButton(
             style: FilledButton.styleFrom(
               backgroundColor: Theme.of(context).colorScheme.error,
             ),
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('مسح'),
+            child: Text(L.pick('مسح', "Clear")),
           ),
         ],
       ),
@@ -194,7 +195,7 @@ class _DigitalCounterScreenState extends State<DigitalCounterScreen>
         title: Text(widget.title),
         actions: [
           IconButton(
-            tooltip: 'مسح الإحصائيات',
+            tooltip: L.pick('مسح الإحصائيات', "Clear the statistics"),
             onPressed: _confirmClearStats,
             icon: const Icon(Icons.delete_sweep_outlined),
           ),
@@ -260,7 +261,7 @@ class _DigitalCounterScreenState extends State<DigitalCounterScreen>
                               ),
                             ),
                             Text(
-                              'من ${_state.target}',
+                              L.pick('من ${_state.target}', "of ${_state.target}"),
                               style: GoogleFonts.cairo(
                                 fontSize: 14,
                                 color: theme.colorScheme.onSurface
@@ -277,7 +278,7 @@ class _DigitalCounterScreenState extends State<DigitalCounterScreen>
             ),
             const SizedBox(height: 12),
             Text(
-              'اضغط في أي مكان على الدائرة للعد',
+              L.pick('اضغط في أي مكان على الدائرة للعد', "Tap anywhere on the circle to count"),
               textAlign: TextAlign.center,
               style: GoogleFonts.cairo(
                 fontSize: 12,
@@ -291,7 +292,7 @@ class _DigitalCounterScreenState extends State<DigitalCounterScreen>
                   child: OutlinedButton.icon(
                     onPressed: _reset,
                     icon: const Icon(Icons.refresh_rounded),
-                    label: const Text('إعادة التعيين'),
+                    label: Text(L.pick('إعادة التعيين', "Reset")),
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -299,7 +300,7 @@ class _DigitalCounterScreenState extends State<DigitalCounterScreen>
                   child: FilledButton.icon(
                     onPressed: _pickTarget,
                     icon: const Icon(Icons.flag_outlined),
-                    label: Text('الهدف: ${_state.target}'),
+                    label: Text(L.pick('الهدف: ${_state.target}', "Target: ${_state.target}")),
                   ),
                 ),
               ],
@@ -309,7 +310,7 @@ class _DigitalCounterScreenState extends State<DigitalCounterScreen>
               children: [
                 Expanded(
                   child: _MiniStat(
-                    label: 'اليوم',
+                    label: L.pick('اليوم', "Today"),
                     value: '${_state.todayCount}',
                     color: accent,
                   ),
@@ -317,7 +318,7 @@ class _DigitalCounterScreenState extends State<DigitalCounterScreen>
                 const SizedBox(width: 12),
                 Expanded(
                   child: _MiniStat(
-                    label: 'الدورات المكتملة',
+                    label: L.pick('الدورات المكتملة', "Rounds finished"),
                     value: '${_state.cyclesCompleted}',
                     color: accent,
                   ),
@@ -325,7 +326,7 @@ class _DigitalCounterScreenState extends State<DigitalCounterScreen>
                 const SizedBox(width: 12),
                 Expanded(
                   child: _MiniStat(
-                    label: 'الإجمالي',
+                    label: L.pick('الإجمالي', "Total"),
                     value: '${_state.totalCount}',
                     color: Colors.amber.shade700,
                   ),

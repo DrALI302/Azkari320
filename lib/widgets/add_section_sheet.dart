@@ -1,12 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../l10n/app_strings.dart';
 
 Future<String?> showSectionSheet({
   required BuildContext context,
-  String title = 'إضافة قسم',
+  String? title,
   String? initialName,
-  String confirmLabel = 'إضافة',
+  String? confirmLabel,
 }) {
+  final heading = title ?? L.pick('إضافة قسم', "Add a section");
+  final confirm = confirmLabel ?? L.pick('إضافة', "Add");
   final nameController = TextEditingController(text: initialName ?? '');
 
   return showModalBottomSheet<String>(
@@ -22,7 +25,7 @@ Future<String?> showSectionSheet({
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              title,
+              heading,
               textAlign: TextAlign.center,
               style: GoogleFonts.cairo(
                 fontSize: 20,
@@ -35,8 +38,8 @@ Future<String?> showSectionSheet({
               autofocus: true,
               textAlign: TextAlign.right,
               decoration: InputDecoration(
-                labelText: 'اسم القسم',
-                hintText: 'مثال: 📿 أذكار السفر',
+                labelText: L.pick('اسم القسم', "Section name"),
+                hintText: L.pick('مثال: 📿 أذكار السفر', "For example: 📿 Travel azkar"),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(16),
                 ),
@@ -49,7 +52,7 @@ Future<String?> showSectionSheet({
                 Expanded(
                   child: OutlinedButton(
                     onPressed: () => Navigator.pop(context),
-                    child: const Text('إلغاء'),
+                    child: Text(L.pick('إلغاء', "Cancel")),
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -60,7 +63,7 @@ Future<String?> showSectionSheet({
                       if (name.isEmpty) return;
                       Navigator.pop(context, name);
                     },
-                    child: Text(confirmLabel),
+                    child: Text(confirm),
                   ),
                 ),
               ],

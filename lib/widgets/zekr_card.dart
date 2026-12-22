@@ -5,6 +5,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../models/zekr.dart';
+import '../l10n/app_strings.dart';
 
 class ZekrCard extends StatefulWidget {
   final Zekr zekr;
@@ -80,7 +81,7 @@ class _ZekrCardState extends State<ZekrCard>
   void _copy(BuildContext context) {
     Clipboard.setData(ClipboardData(text: widget.zekr.shareText));
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('تم نسخ الذكر')),
+      SnackBar(content: Text(L.pick('تم نسخ الذكر', "Copied"))),
     );
   }
 
@@ -201,8 +202,8 @@ class _ZekrCardState extends State<ZekrCard>
                       if (widget.onToggleFavorite != null)
                         IconButton(
                           tooltip: zekr.isFavorite
-                              ? 'إزالة من المفضلة'
-                              : 'إضافة للمفضلة',
+                              ? L.pick('إزالة من المفضلة', "Remove from favourites")
+                              : L.pick('إضافة للمفضلة', "Add to favourites"),
                           onPressed: widget.onToggleFavorite,
                           icon: AnimatedSwitcher(
                             duration: const Duration(milliseconds: 250),
@@ -250,19 +251,19 @@ class _ZekrCardState extends State<ZekrCard>
                         itemBuilder: (context) => [
                           if (widget.allowEditMoveDelete) ...[
                             _menuItem(
-                                Icons.edit_outlined, 'تعديل', 'edit', theme),
-                            _menuItem(Icons.drive_file_move_outline, 'نقل',
+                                Icons.edit_outlined, L.pick('تعديل', "Edit"), 'edit', theme),
+                            _menuItem(Icons.drive_file_move_outline, L.pick('نقل', "Move"),
                                 'move', theme),
                             if (widget.onCopyTo != null)
                               _menuItem(Icons.file_copy_outlined,
-                                  'نسخ إلى قسم آخر', 'copyto', theme),
+                                  L.pick('نسخ إلى قسم آخر', "Copy to another section"), 'copyto', theme),
                           ],
                           _menuItem(
-                              Icons.refresh, 'إعادة العداد', 'reset', theme),
-                          _menuItem(Icons.copy_rounded, 'نسخ', 'copy', theme),
-                          _menuItem(Icons.share_rounded, 'مشاركة', 'share', theme),
+                              Icons.refresh, L.pick('إعادة العداد', "Reset the counter"), 'reset', theme),
+                          _menuItem(Icons.copy_rounded, L.pick('نسخ', "Copy"), 'copy', theme),
+                          _menuItem(Icons.share_rounded, L.pick('مشاركة', "Share"), 'share', theme),
                           if (widget.allowEditMoveDelete)
-                            _menuItem(Icons.delete_outline, 'حذف', 'delete',
+                            _menuItem(Icons.delete_outline, L.pick('حذف', "Delete"), 'delete',
                                 theme, isDestructive: true),
                         ],
                       ),
@@ -323,7 +324,7 @@ class _ZekrCardState extends State<ZekrCard>
                               ),
                             Text(
                               isCompleted
-                                  ? 'تم'
+                                  ? L.pick('تم', "Done")
                                   : '${zekr.remaining} / ${zekr.repeat}',
                               style: GoogleFonts.cairo(
                                 fontWeight: FontWeight.bold,
