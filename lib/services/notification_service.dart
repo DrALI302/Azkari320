@@ -723,6 +723,64 @@ class NotificationService {
     }
   }
 
+  /// A daily reminder for one of the extra sections (قيام الليل، يوم الجمعة،
+  /// رمضان، تكبيرات العيد). Each carries its own id range and its own channel,
+  /// so switching one on never changes the sound of another.
+  Future<bool> scheduleSpecial({
+    required int id,
+    required String channelId,
+    required String channelName,
+    required TimeOfDay time,
+    required String title,
+    required String body,
+    String? payload,
+  }) async {
+    if (!await init()) return false;
+    final when = _nextInstanceOf(time);
+    const modes = <AndroidScheduleMode>[
+      AndroidScheduleMode.alarmClock,
+      AndroidScheduleMode.exactAllowWhileIdle,
+    ];
+    final details = NotificationDetails(
+      android: AndroidNotificationDetails(
+        channelId,
+        channelName,
+        channelDescription: channelName,
+        importance: Importance.high,
+        priority: Priority.high,
+        playSound: true,
+        enableVibration: true,
+        category: AndroidNotificationCategory.reminder,
+      ),
+    );
+    for (final mode in modes) {
+      try {
+        await _plugin.zonedSchedule(
+          id,
+          title,
+          body,
+          when,
+          details,
+          uiLocalNotificationDateInterpretation:
+              UILocalNotificationDateInterpretation.absoluteTime,
+          androidScheduleMode: mode,
+          matchDateTimeComponents: DateTimeComponents.time,
+          payload: payload,
+        );
+        lastScheduleMode = mode.name;
+        return true;
+      } catch (e) {
+        lastError = 'special($mode): $e';
+      }
+    }
+    return false;
+  }
+
+  Future<void> cancelSpecial(int id) async {
+    await init();
+    await _plugin.cancel(id);
+  }
+
   Future<void> cancelApproach() async {
     await init();
     for (var i = 0; i < 6; i++) {

@@ -3,11 +3,13 @@ import 'package:google_fonts/google_fonts.dart';
 
 import '../models/app_settings.dart';
 import 'fasting_screen.dart';
+import 'ramadan_screen.dart';
+import 'special_reminder_screen.dart';
 import 'home_screen.dart';
 
-const _terracotta = Color(0xFFB45B3E);
-const _ground = [Color(0xFFF6EEDC), Color(0xFFEFE1C4)];
-const _ink = Color(0xFF7A4132);
+const _terracotta = Color(0xFF1B5E20);
+const _ground = [Color(0xFFF1F8F1), Color(0xFFE3F0E3)];
+const _ink = Color(0xFF1B5E20);
 
 /// المزيد: the extra sections, opened from the second banner in the settings
 /// screen. Only the rows that really open something are listed; a row that
@@ -47,6 +49,55 @@ class MoreScreen extends StatelessWidget {
                   onSettingsChanged: onSettingsChanged,
                 ),
               ),
+            ),
+          ),
+          const SizedBox(height: 12),
+          _MoreRow(
+            title: 'قيام الليل',
+            icon: Icons.dark_mode_outlined,
+            onTap: () => Navigator.push<void>(
+              context,
+              MaterialPageRoute(
+                builder: (_) => const SpecialReminderScreen(
+                  title: 'قيام الليل',
+                  subtitle: 'تذكير بالوتر وقيام الليل، مع أذكار الوتر بنصها ومصدرها',
+                  body: 'قم إلى الوتر — لا تنسَ وترك الليلة',
+                  notificationId: 1201,
+                  channelId: 'azkari_qiyam_v1',
+                  channelName: 'قيام الليل',
+                  defaultTime: TimeOfDay(hour: 22, minute: 0),
+                  azkarCategoryIds: ['qunut', 'witr_after'],
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+          _MoreRow(
+            title: 'إعدادات يوم الجمعة',
+            icon: Icons.event_available_outlined,
+            onTap: () => Navigator.push<void>(
+              context,
+              MaterialPageRoute(
+                builder: (_) => const SpecialReminderScreen(
+                  title: 'إعدادات يوم الجمعة',
+                  subtitle: 'تذكير بقراءة سورة الكهف والصلاة على النبي ﷺ',
+                  body: 'يوم الجمعة — اقرأ سورة الكهف وصلّ على النبي ﷺ',
+                  notificationId: 1202,
+                  channelId: 'azkari_friday_v1',
+                  channelName: 'تذكير يوم الجمعة',
+                  defaultTime: TimeOfDay(hour: 9, minute: 0),
+                  azkarCategoryIds: ['salawat_after'],
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+          _MoreRow(
+            title: 'إعدادات رمضان',
+            icon: Icons.nightlight_round,
+            onTap: () => Navigator.push<void>(
+              context,
+              MaterialPageRoute(builder: (_) => const RamadanScreen()),
             ),
           ),
           const SizedBox(height: 12),
