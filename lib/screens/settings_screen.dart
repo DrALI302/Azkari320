@@ -2,6 +2,8 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:file_selector/file_selector.dart' hide XFile;
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -308,6 +310,22 @@ class _SettingsScreenState extends State<SettingsScreen> {
     if (mounted) {
       setState(() => _diagFuture = NotificationService.instance.diagnose());
     }
+  }
+
+  /// A test that involves no alarm at all: a plain in-app timer that calls the
+  /// same show() the immediate test uses. If this fires and a scheduled one
+  /// does not, the fault is in the alarm delivery, not in the notification.
+  Future<void> _timerTest() async {
+    _showSnackBar('المؤقت شغال، هستنى ٣٠ ثانية وأقولك النتيجة.');
+    Timer(const Duration(seconds: 30), () async {
+      final ok = await NotificationService.instance.showImmediateTest();
+      if (!mounted) return;
+      _showSnackBar(ok
+          ? 'المؤقت اشتغل بعد ٣٠ ثانية وبعت الإشعار. لو ده وصل ومفيش تنبيه '
+              'مجدول وصلك، المشكلة في تسليم الألارم من النظام مش في التطبيق.'
+          : 'المؤقت اشتغل بس الإشعار فشل: '
+              '${NotificationService.instance.lastError ?? 'سبب غير معروف'}');
+    });
   }
 
   Future<void> _hardTest() async {
@@ -1016,6 +1034,19 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   ),
                   trailing: const Icon(Icons.chevron_left),
                   onTap: _testImmediate,
+                ),
+                const Divider(height: 1),
+                ListTile(
+                  leading: Icon(Icons.timer_rounded,
+                      color: theme.colorScheme.primary),
+                  title: Text('اختبار المؤقت الداخلي (٣٠ ثانية)',
+                      style: GoogleFonts.cairo()),
+                  subtitle: Text(
+                    'مؤقت جوه التطبيق من غير أي ألارم — بيقولك هل إرسال الإشعار نفسه شغال',
+                    style: GoogleFonts.cairo(fontSize: 12),
+                  ),
+                  trailing: const Icon(Icons.chevron_left),
+                  onTap: _timerTest,
                 ),
                 const Divider(height: 1),
                 ListTile(
