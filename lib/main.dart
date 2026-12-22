@@ -1,0 +1,147 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+
+import 'models/app_settings.dart';
+import 'screens/home_screen.dart';
+import 'screens/prayer_dashboard_screen.dart';
+import 'screens/splash_screen.dart';
+import 'services/haptics.dart';
+import 'services/notification_service.dart';
+import 'services/prayer_service.dart';
+import 'services/storage_service.dart';
+import 'theme/app_theme.dart';
+
+void main() {
+  WidgetsFlutterBinding.ensureInitialized();
+  runApp(const AzkariApp());
+}
+
+class AzkariApp extends StatefulWidget {
+  const AzkariApp({super.key});
+
+  @override
+  State<AzkariApp> createState() => _AzkariAppState();
+}
+
+class _AzkariAppState extends State<AzkariApp> with WidgetsBindingObserver {
+  final _storage = StorageService.instance;
+  AppSettings _settings = const AppSettings();
+  bool _settingsLoaded = false;
+  bool _showSplash = true;
+  bool _showDashboard = false;
+  int _epoch = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _loadSettings();
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed && _settingsLoaded) {
+      _dailyReset();
+    }
+  }
+
+  Future<void> _dailyReset() async {
+    final didReset = await _storage.resetCountersIfNewDay(
+      enabled: _settings.dailyResetEnabled,
+    );
+    if (didReset && mounted) setState(() => _epoch++);
+  }
+
+  Future<void> _loadSettings() async {
+    final settings = await _storage.loadSettings();
+    if (!mounted) return;
+    final prayer = await PrayerService.instance.load();
+    Haptics.level = settings.vibrationLevel;
+    await _storage.resetCountersIfNewDay(enabled: settings.dailyResetEnabled);
+    if (!mounted) return;
+    setState(() {
+      _settings = settings;
+      _showDashboard = prayer.showAfterSplash;
+      _settingsLoaded = true;
+    });
+    unawaited(_syncReminders(settings));
+  }
+
+  /// Re-applies the saved reminder schedule on every app launch. This is a
+  /// pragmatic workaround for Android alarms not always surviving a device
+  /// reboot without a dedicated boot-receiver.
+  Future<void> _syncReminders(AppSettings settings) async {
+    final notifications = NotificationService.instance;
+    await notifications.init();
+
+    if (settings.morningReminderEnabled) {
+      await notifications.scheduleMorningReminder(settings.morningReminderTime);
+    } else {
+      await notifications.cancelMorningReminder();
+    }
+
+    if (settings.eveningReminderEnabled) {
+      await notifications.scheduleEveningReminder(settings.eveningReminderTime);
+    } else {
+      await notifications.cancelEveningReminder();
+    }
+  }
+
+  void _onSettingsChanged(AppSettings settings) {
+    Haptics.level = settings.vibrationLevel;
+    setState(() => _settings = settings);
+  }
+
+  void _onSplashFinished() {
+    if (!mounted) return;
+    setState(() => _showSplash = false);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (!_settingsLoaded) {
+      return MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: AppTheme.light(),
+        darkTheme: AppTheme.dark(),
+        home: const Scaffold(
+          body: Center(child: CircularProgressIndicator()),
+        ),
+      );
+    }
+
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      title: 'أذكاري',
+      theme: AppTheme.light(
+        fontSize: _settings.fontSize,
+        fontWeight: _settings.fontWeight,
+        themeColor: _settings.themeColor,
+      ),
+      darkTheme: AppTheme.dark(
+        fontSize: _settings.fontSize,
+        fontWeight: _settings.fontWeight,
+        themeColor: _settings.themeColor,
+      ),
+      themeMode: _settings.isDark ? ThemeMode.dark : ThemeMode.light,
+      home: _showSplash
+          ? SplashScreen(onFinished: _onSplashFinished)
+          : _showDashboard
+              ? PrayerDashboardScreen(
+                  onContinue: () => setState(() => _showDashboard = false),
+                )
+              : HomeScreen(
+              key: ValueKey(_epoch),
+              settings: _settings,
+              onSettingsChanged: _onSettingsChanged,
+            ),
+    );
+  }
+}

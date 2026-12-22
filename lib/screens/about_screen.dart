@@ -1,0 +1,107 @@
+import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
+
+class AboutScreen extends StatelessWidget {
+  const AboutScreen({super.key});
+
+  static const _privacy = [
+    'يحفظ تطبيق أذكاري جميع بياناتك (الأقسام والأذكار والعدادات والإعدادات) على جهازك فقط.',
+    'لا يتطلب التطبيق إنشاء حساب، ولا يجمع أي بيانات شخصية، ولا يستخدم الإعلانات أو أدوات التتبع.',
+    'مواقيت الصلاة تُحسب داخل الجهاز اعتماداً على المدينة أو الإحداثيات التي تختارها أنت يدوياً، ولا يتم إرسال موقعك لأي جهة.',
+    'الإشعارات (تذكير الصباح والمساء) محلية بالكامل ويمكن إيقافها في أي وقت من الإعدادات.',
+    'النسخة الاحتياطية ملف JSON تنشئه أنت وتحتفظ به أو تشاركه بنفسك، ولا يتم رفعه تلقائياً إلى أي خادم.',
+    'يمكنك حذف جميع بياناتك في أي وقت بحذف التطبيق من جهازك.',
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+
+    return Scaffold(
+      appBar: AppBar(title: const Text('عن التطبيق')),
+      body: ListView(
+        padding: const EdgeInsets.all(20),
+        children: [
+          Center(
+            child: Container(
+              width: 96,
+              height: 96,
+              decoration: BoxDecoration(
+                color: scheme.primary,
+                borderRadius: BorderRadius.circular(28),
+              ),
+              child: Icon(Icons.mosque_rounded,
+                  size: 56, color: scheme.onPrimary),
+            ),
+          ),
+          const SizedBox(height: 16),
+          Center(
+            child: Text('أذكاري',
+                style: GoogleFonts.amiri(
+                    fontSize: 32, fontWeight: FontWeight.bold)),
+          ),
+          Center(
+            child: Text('الإصدار 1.0.0',
+                style: GoogleFonts.cairo(
+                    fontSize: 13,
+                    color: scheme.onSurface.withValues(alpha: 0.6))),
+          ),
+          const SizedBox(height: 20),
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(20),
+              child: Text(
+                'تطبيق لأذكار الصباح والمساء وغيرها، مع عدادات للتكرار، '
+                'ومفضلة، وإحصائيات، وتسبيح وصلاة على النبي، ومواقيت الصلاة '
+                'والتاريخ الهجري، ونسخ احتياطي واستعادة. كل الأقسام والأذكار '
+                'قابلة للتعديل والترتيب كما تحب.',
+                style: GoogleFonts.cairo(fontSize: 14, height: 1.8),
+              ),
+            ),
+          ),
+          const SizedBox(height: 16),
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(20),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
+                    children: [
+                      Icon(Icons.privacy_tip_outlined, color: scheme.primary),
+                      const SizedBox(width: 10),
+                      Text('سياسة الخصوصية',
+                          style: GoogleFonts.cairo(
+                              fontSize: 17, fontWeight: FontWeight.bold)),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  for (final line in _privacy)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 10),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.only(top: 8, left: 10),
+                            child: Icon(Icons.circle,
+                                size: 6, color: scheme.primary),
+                          ),
+                          Expanded(
+                            child: Text(line,
+                                style: GoogleFonts.cairo(
+                                    fontSize: 13.5, height: 1.7)),
+                          ),
+                        ],
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

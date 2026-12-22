@@ -1,0 +1,302 @@
+import 'dart:convert';
+
+import 'package:adhan/adhan.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+class CityPreset {
+  final String name;
+  final double lat;
+  final double lng;
+  const CityPreset(this.name, this.lat, this.lng);
+}
+
+const List<CityPreset> kCityPresets = [
+  CityPreset('القاهرة', 30.0444, 31.2357),
+  CityPreset('الإسكندرية', 31.2001, 29.9187),
+  CityPreset('الجيزة', 30.0131, 31.2089),
+  CityPreset('بني سويف', 29.0661, 31.0994),
+  CityPreset('الفيوم', 29.3084, 30.8428),
+  CityPreset('المنيا', 28.1099, 30.7503),
+  CityPreset('أسيوط', 27.1809, 31.1837),
+  CityPreset('سوهاج', 26.5591, 31.6948),
+  CityPreset('الأقصر', 25.6872, 32.6396),
+  CityPreset('أسوان', 24.0889, 32.8998),
+  CityPreset('مكة المكرمة', 21.3891, 39.8579),
+  CityPreset('المدينة المنورة', 24.5247, 39.5692),
+];
+
+const Map<String, String> kCalcMethods = {
+  'egyptian': 'الهيئة المصرية العامة للمساحة',
+  'umm_al_qura': 'أم القرى (مكة)',
+  'muslim_world_league': 'رابطة العالم الإسلامي',
+  'karachi': 'جامعة العلوم الإسلامية - كراتشي',
+};
+
+enum PrayerKey { fajr, sunrise, dhuhr, asr, maghrib, isha }
+
+const Map<PrayerKey, String> kPrayerNames = {
+  PrayerKey.fajr: 'الفجر',
+  PrayerKey.sunrise: 'الشروق',
+  PrayerKey.dhuhr: 'الظهر',
+  PrayerKey.asr: 'العصر',
+  PrayerKey.maghrib: 'المغرب',
+  PrayerKey.isha: 'العشاء',
+};
+
+class PrayerEntry {
+  final PrayerKey key;
+  final DateTime time;
+  final bool isManual;
+  const PrayerEntry(this.key, this.time, this.isManual);
+
+  /// Sunrise is shown in the list but is not a prayer to count down to.
+  bool get isPrayer => key != PrayerKey.sunrise;
+  String get name => kPrayerNames[key]!;
+}
+
+class PrayerSettings {
+  final String cityName;
+  final double latitude;
+  final double longitude;
+  final String method;
+  final bool hanafi;
+  final int hijriOffset;
+  final bool showAfterSplash;
+
+  /// Manual overrides, keyed by [PrayerKey.name], value "HH:mm".
+  final Map<String, String> manualTimes;
+
+  const PrayerSettings({
+    this.cityName = 'القاهرة',
+    this.latitude = 30.0444,
+    this.longitude = 31.2357,
+    this.method = 'egyptian',
+    this.hanafi = false,
+    this.hijriOffset = 0,
+    this.showAfterSplash = true,
+    this.manualTimes = const {},
+  });
+
+  PrayerSettings copyWith({
+    String? cityName,
+    double? latitude,
+    double? longitude,
+    String? method,
+    bool? hanafi,
+    int? hijriOffset,
+    bool? showAfterSplash,
+    Map<String, String>? manualTimes,
+  }) {
+    return PrayerSettings(
+      cityName: cityName ?? this.cityName,
+      latitude: latitude ?? this.latitude,
+      longitude: longitude ?? this.longitude,
+      method: method ?? this.method,
+      hanafi: hanafi ?? this.hanafi,
+      hijriOffset: hijriOffset ?? this.hijriOffset,
+      showAfterSplash: showAfterSplash ?? this.showAfterSplash,
+      manualTimes: manualTimes ?? this.manualTimes,
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+        'cityName': cityName,
+        'latitude': latitude,
+        'longitude': longitude,
+        'method': method,
+        'hanafi': hanafi,
+        'hijriOffset': hijriOffset,
+        'showAfterSplash': showAfterSplash,
+        'manualTimes': manualTimes,
+      };
+
+  factory PrayerSettings.fromJson(Map<String, dynamic> j) {
+    const d = PrayerSettings();
+    return PrayerSettings(
+      cityName: j['cityName'] as String? ?? d.cityName,
+      latitude: (j['latitude'] as num?)?.toDouble() ?? d.latitude,
+      longitude: (j['longitude'] as num?)?.toDouble() ?? d.longitude,
+      method: j['method'] as String? ?? d.method,
+      hanafi: j['hanafi'] as bool? ?? false,
+      hijriOffset: (j['hijriOffset'] as num?)?.toInt() ?? 0,
+      showAfterSplash: j['showAfterSplash'] as bool? ?? true,
+      manualTimes: (j['manualTimes'] as Map?)
+              ?.map((k, v) => MapEntry(k.toString(), v.toString())) ??
+          const {},
+    );
+  }
+}
+
+class HijriDate {
+  final int year;
+  final int month;
+  final int day;
+  const HijriDate(this.year, this.month, this.day);
+
+  static const _months = [
+    'محرم',
+    'صفر',
+    'ربيع الأول',
+    'ربيع الآخر',
+    'جمادى الأولى',
+    'جمادى الآخرة',
+    'رجب',
+    'شعبان',
+    'رمضان',
+    'شوال',
+    'ذو القعدة',
+    'ذو الحجة',
+  ];
+
+  String get monthName => _months[month - 1];
+  String format() => '$day $monthName $year هـ';
+
+  /// Tabular (civil) Islamic calendar. [offset] shifts the Gregorian day
+  /// first, so the user can correct for moon-sighting differences.
+  factory HijriDate.fromGregorian(DateTime g, {int offset = 0}) {
+    final date = DateTime(g.year, g.month, g.day).add(Duration(days: offset));
+    final a = (14 - date.month) ~/ 12;
+    final y = date.year + 4800 - a;
+    final m = date.month + 12 * a - 3;
+    final jd = date.day +
+        (153 * m + 2) ~/ 5 +
+        365 * y +
+        y ~/ 4 -
+        y ~/ 100 +
+        y ~/ 400 -
+        32045;
+
+    var l = jd - 1948440 + 10632;
+    final n = (l - 1) ~/ 10631;
+    l = l - 10631 * n + 354;
+    final j = ((10985 - l) ~/ 5316) * ((50 * l) ~/ 17719) +
+        (l ~/ 5670) * ((43 * l) ~/ 15238);
+    l = l -
+        ((30 - j) ~/ 15) * ((17719 * j) ~/ 50) -
+        (j ~/ 16) * ((15238 * j) ~/ 43) +
+        29;
+    final hm = (24 * l) ~/ 709;
+    final hd = l - (709 * hm) ~/ 24;
+    final hy = 30 * n + j - 30;
+    return HijriDate(hy, hm, hd);
+  }
+}
+
+const _weekdays = [
+  'الاثنين',
+  'الثلاثاء',
+  'الأربعاء',
+  'الخميس',
+  'الجمعة',
+  'السبت',
+  'الأحد',
+];
+const _gregMonths = [
+  'يناير',
+  'فبراير',
+  'مارس',
+  'أبريل',
+  'مايو',
+  'يونيو',
+  'يوليو',
+  'أغسطس',
+  'سبتمبر',
+  'أكتوبر',
+  'نوفمبر',
+  'ديسمبر',
+];
+
+String formatGregorian(DateTime d) =>
+    '${d.day} ${_gregMonths[d.month - 1]} ${d.year} م';
+String weekdayName(DateTime d) => _weekdays[d.weekday - 1];
+
+String formatClock(DateTime t) {
+  final h = t.hour % 12 == 0 ? 12 : t.hour % 12;
+  final m = t.minute.toString().padLeft(2, '0');
+  return '$h:$m ${t.hour < 12 ? 'ص' : 'م'}';
+}
+
+String formatCountdown(Duration d) {
+  final total = d.isNegative ? 0 : d.inSeconds;
+  final h = (total ~/ 3600).toString().padLeft(2, '0');
+  final m = ((total % 3600) ~/ 60).toString().padLeft(2, '0');
+  final s = (total % 60).toString().padLeft(2, '0');
+  return '$h:$m:$s';
+}
+
+class PrayerService {
+  PrayerService._();
+  static final PrayerService instance = PrayerService._();
+  static const _key = 'prayer_settings_v1';
+
+  Future<PrayerSettings> load() async {
+    final p = await SharedPreferences.getInstance();
+    final raw = p.getString(_key);
+    if (raw == null) return const PrayerSettings();
+    try {
+      return PrayerSettings.fromJson(jsonDecode(raw) as Map<String, dynamic>);
+    } catch (_) {
+      return const PrayerSettings();
+    }
+  }
+
+  Future<void> save(PrayerSettings s) async {
+    final p = await SharedPreferences.getInstance();
+    await p.setString(_key, jsonEncode(s.toJson()));
+  }
+
+  CalculationParameters _params(PrayerSettings s) {
+    final CalculationParameters p = switch (s.method) {
+      'umm_al_qura' => CalculationMethod.umm_al_qura.getParameters(),
+      'muslim_world_league' =>
+        CalculationMethod.muslim_world_league.getParameters(),
+      'karachi' => CalculationMethod.karachi.getParameters(),
+      _ => CalculationMethod.egyptian.getParameters(),
+    };
+    p.madhab = s.hanafi ? Madhab.hanafi : Madhab.shafi;
+    return p;
+  }
+
+  /// Automatic (calculated) times for [day], with any manual overrides applied.
+  List<PrayerEntry> timesFor(DateTime day, PrayerSettings s) {
+    final times = PrayerTimes(
+      Coordinates(s.latitude, s.longitude),
+      DateComponents(day.year, day.month, day.day),
+      _params(s),
+    );
+
+    DateTime auto(PrayerKey k) {
+      final t = switch (k) {
+        PrayerKey.fajr => times.fajr,
+        PrayerKey.sunrise => times.sunrise,
+        PrayerKey.dhuhr => times.dhuhr,
+        PrayerKey.asr => times.asr,
+        PrayerKey.maghrib => times.maghrib,
+        PrayerKey.isha => times.isha,
+      };
+      return t.toLocal();
+    }
+
+    return PrayerKey.values.map((k) {
+      final manual = s.manualTimes[k.name];
+      if (manual != null) {
+        final parts = manual.split(':');
+        final h = int.tryParse(parts.first);
+        final m = parts.length > 1 ? int.tryParse(parts[1]) : null;
+        if (h != null && m != null) {
+          return PrayerEntry(k, DateTime(day.year, day.month, day.day, h, m), true);
+        }
+      }
+      return PrayerEntry(k, auto(k), false);
+    }).toList();
+  }
+
+  /// The next prayer after [now] (rolls over to tomorrow's Fajr).
+  PrayerEntry nextPrayer(DateTime now, PrayerSettings s) {
+    for (final e in timesFor(now, s)) {
+      if (e.isPrayer && e.time.isAfter(now)) return e;
+    }
+    final tomorrow = now.add(const Duration(days: 1));
+    return timesFor(tomorrow, s).firstWhere((e) => e.key == PrayerKey.fajr);
+  }
+}

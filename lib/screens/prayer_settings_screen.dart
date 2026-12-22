@@ -1,0 +1,293 @@
+import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
+
+import '../services/prayer_service.dart';
+
+/// Full manual control over the prayer screen: city/coordinates, calculation
+/// method, Hijri date adjustment, and per-prayer manual times.
+class PrayerSettingsScreen extends StatefulWidget {
+  const PrayerSettingsScreen({super.key});
+
+  @override
+  State<PrayerSettingsScreen> createState() => _PrayerSettingsScreenState();
+}
+
+class _PrayerSettingsScreenState extends State<PrayerSettingsScreen> {
+  final _service = PrayerService.instance;
+  PrayerSettings? _s;
+  final _latCtrl = TextEditingController();
+  final _lngCtrl = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  @override
+  void dispose() {
+    _latCtrl.dispose();
+    _lngCtrl.dispose();
+    super.dispose();
+  }
+
+  Future<void> _load() async {
+    final s = await _service.load();
+    if (!mounted) return;
+    setState(() {
+      _s = s;
+      _latCtrl.text = s.latitude.toString();
+      _lngCtrl.text = s.longitude.toString();
+    });
+  }
+
+  Future<void> _update(PrayerSettings s) async {
+    setState(() => _s = s);
+    await _service.save(s);
+  }
+
+  void _applyPreset(CityPreset c) {
+    _latCtrl.text = c.lat.toString();
+    _lngCtrl.text = c.lng.toString();
+    _update(_s!.copyWith(
+        cityName: c.name, latitude: c.lat, longitude: c.lng));
+  }
+
+  void _applyCustomCoords() {
+    final lat = double.tryParse(_latCtrl.text.trim());
+    final lng = double.tryParse(_lngCtrl.text.trim());
+    if (lat == null || lng == null || lat.abs() > 90 || lng.abs() > 180) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('إحداثيات غير صحيحة')),
+      );
+      return;
+    }
+    _update(_s!.copyWith(cityName: 'موقع مخصص', latitude: lat, longitude: lng));
+    FocusScope.of(context).unfocus();
+  }
+
+  Future<void> _pickManual(PrayerKey key, PrayerEntry current) async {
+    final picked = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay.fromDateTime(current.time),
+    );
+    if (picked == null || !mounted) return;
+    final hh = picked.hour.toString().padLeft(2, '0');
+    final mm = picked.minute.toString().padLeft(2, '0');
+    _update(_s!.copyWith(
+      manualTimes: {..._s!.manualTimes, key.name: '$hh:$mm'},
+    ));
+  }
+
+  void _clearManual(PrayerKey key) {
+    final m = Map<String, String>.from(_s!.manualTimes)..remove(key.name);
+    _update(_s!.copyWith(manualTimes: m));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final s = _s;
+    if (s == null) {
+      return Scaffold(
+        appBar: AppBar(title: const Text('إعدادات المواقيت')),
+        body: const Center(child: CircularProgressIndicator()),
+      );
+    }
+
+    final entries = _service.timesFor(DateTime.now(), s);
+    final hijri =
+        HijriDate.fromGregorian(DateTime.now(), offset: s.hijriOffset);
+    final presetNames = kCityPresets.map((c) => c.name).toSet();
+
+    return Scaffold(
+      appBar: AppBar(title: const Text('إعدادات المواقيت')),
+      body: ListView(
+        padding: const EdgeInsets.all(20),
+        children: [
+          Card(
+            child: SwitchListTile(
+              secondary:
+                  Icon(Icons.home_outlined, color: theme.colorScheme.primary),
+              title: Text('إظهار شاشة المواقيت بعد الافتتاحية',
+                  style: GoogleFonts.cairo()),
+              value: s.showAfterSplash,
+              onChanged: (v) => _update(s.copyWith(showAfterSplash: v)),
+            ),
+          ),
+          const SizedBox(height: 16),
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text('المدينة', style: GoogleFonts.cairo(fontWeight: FontWeight.bold)),
+                  const SizedBox(height: 8),
+                  DropdownButtonFormField<String>(
+                    initialValue: presetNames.contains(s.cityName) ? s.cityName : null,
+                    hint: Text(s.cityName),
+                    items: [
+                      for (final c in kCityPresets)
+                        DropdownMenuItem(value: c.name, child: Text(c.name)),
+                    ],
+                    onChanged: (name) {
+                      if (name == null) return;
+                      _applyPreset(kCityPresets.firstWhere((c) => c.name == name));
+                    },
+                  ),
+                  const SizedBox(height: 12),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: TextField(
+                          controller: _latCtrl,
+                          keyboardType: const TextInputType.numberWithOptions(
+                              decimal: true, signed: true),
+                          textDirection: TextDirection.ltr,
+                          decoration: const InputDecoration(
+                              labelText: 'خط العرض', border: OutlineInputBorder()),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: TextField(
+                          controller: _lngCtrl,
+                          keyboardType: const TextInputType.numberWithOptions(
+                              decimal: true, signed: true),
+                          textDirection: TextDirection.ltr,
+                          decoration: const InputDecoration(
+                              labelText: 'خط الطول', border: OutlineInputBorder()),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: TextButton.icon(
+                      onPressed: _applyCustomCoords,
+                      icon: const Icon(Icons.check),
+                      label: const Text('تطبيق الإحداثيات'),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 16),
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text('طريقة الحساب',
+                      style: GoogleFonts.cairo(fontWeight: FontWeight.bold)),
+                  const SizedBox(height: 8),
+                  DropdownButtonFormField<String>(
+                    initialValue: kCalcMethods.containsKey(s.method) ? s.method : 'egyptian',
+                    items: [
+                      for (final e in kCalcMethods.entries)
+                        DropdownMenuItem(value: e.key, child: Text(e.value)),
+                    ],
+                    onChanged: (v) {
+                      if (v != null) _update(s.copyWith(method: v));
+                    },
+                  ),
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: Text('المذهب الحنفي في العصر', style: GoogleFonts.cairo()),
+                    value: s.hanafi,
+                    onChanged: (v) => _update(s.copyWith(hanafi: v)),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 16),
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                children: [
+                  Text('تعديل التاريخ الهجري',
+                      style: GoogleFonts.cairo(fontWeight: FontWeight.bold)),
+                  const SizedBox(height: 4),
+                  Text(hijri.format(),
+                      style: GoogleFonts.amiri(fontSize: 22)),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      IconButton.filledTonal(
+                        onPressed: s.hijriOffset > -3
+                            ? () => _update(s.copyWith(hijriOffset: s.hijriOffset - 1))
+                            : null,
+                        icon: const Icon(Icons.remove),
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 20),
+                        child: Text(
+                          s.hijriOffset == 0
+                              ? 'بدون تعديل'
+                              : (s.hijriOffset > 0
+                                  ? '+${s.hijriOffset} يوم'
+                                  : '${s.hijriOffset} يوم'),
+                          style: GoogleFonts.cairo(),
+                        ),
+                      ),
+                      IconButton.filledTonal(
+                        onPressed: s.hijriOffset < 3
+                            ? () => _update(s.copyWith(hijriOffset: s.hijriOffset + 1))
+                            : null,
+                        icon: const Icon(Icons.add),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 16),
+          Card(
+            child: Column(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
+                  child: Align(
+                    alignment: Alignment.centerRight,
+                    child: Text('ضبط الأوقات يدوياً',
+                        style: GoogleFonts.cairo(fontWeight: FontWeight.bold)),
+                  ),
+                ),
+                for (final e in entries)
+                  ListTile(
+                    title: Text(e.name, style: GoogleFonts.cairo()),
+                    subtitle: Text(e.isManual ? 'يدوي' : 'تلقائي',
+                        style: GoogleFonts.cairo(
+                            fontSize: 11,
+                            color: e.isManual ? theme.colorScheme.primary : null)),
+                    trailing: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (e.isManual)
+                          IconButton(
+                            tooltip: 'رجوع للتلقائي',
+                            onPressed: () => _clearManual(e.key),
+                            icon: const Icon(Icons.restart_alt),
+                          ),
+                        TextButton(
+                          onPressed: () => _pickManual(e.key, e),
+                          child: Text(formatClock(e.time)),
+                        ),
+                      ],
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
