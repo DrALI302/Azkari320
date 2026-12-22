@@ -66,6 +66,13 @@ class PrayerSettings {
   /// Manual overrides, keyed by [PrayerKey.name], value "HH:mm".
   final Map<String, String> manualTimes;
 
+  /// Minutes added to the adhan for the iqama, keyed by [PrayerKey.name].
+  /// Missing keys fall back to [defaultIqamaMinutes].
+  final Map<String, int> iqamaMinutes;
+
+  /// 15 minutes is the usual Egyptian mosque practice and his choice.
+  static const int defaultIqamaMinutes = 15;
+
   const PrayerSettings({
     this.cityName = 'القاهرة',
     this.latitude = 30.0444,
@@ -75,7 +82,12 @@ class PrayerSettings {
     this.hijriOffset = 0,
     this.showAfterSplash = true,
     this.manualTimes = const {},
+    this.iqamaMinutes = const {},
   });
+
+  /// Iqama delay for [key] in minutes (sunrise has none).
+  int iqamaMinutesFor(PrayerKey key) =>
+      iqamaMinutes[key.name] ?? defaultIqamaMinutes;
 
   PrayerSettings copyWith({
     String? cityName,
@@ -86,6 +98,7 @@ class PrayerSettings {
     int? hijriOffset,
     bool? showAfterSplash,
     Map<String, String>? manualTimes,
+    Map<String, int>? iqamaMinutes,
   }) {
     return PrayerSettings(
       cityName: cityName ?? this.cityName,
@@ -96,6 +109,7 @@ class PrayerSettings {
       hijriOffset: hijriOffset ?? this.hijriOffset,
       showAfterSplash: showAfterSplash ?? this.showAfterSplash,
       manualTimes: manualTimes ?? this.manualTimes,
+      iqamaMinutes: iqamaMinutes ?? this.iqamaMinutes,
     );
   }
 
@@ -108,6 +122,7 @@ class PrayerSettings {
         'hijriOffset': hijriOffset,
         'showAfterSplash': showAfterSplash,
         'manualTimes': manualTimes,
+        'iqamaMinutes': iqamaMinutes,
       };
 
   factory PrayerSettings.fromJson(Map<String, dynamic> j) {
@@ -122,6 +137,11 @@ class PrayerSettings {
       showAfterSplash: j['showAfterSplash'] as bool? ?? true,
       manualTimes: (j['manualTimes'] as Map?)
               ?.map((k, v) => MapEntry(k.toString(), v.toString())) ??
+          const {},
+      iqamaMinutes: (j['iqamaMinutes'] as Map?)?.map(
+            (k, v) => MapEntry(
+                k.toString(), (v as num?)?.toInt() ?? defaultIqamaMinutes),
+          ) ??
           const {},
     );
   }

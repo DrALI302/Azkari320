@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import 'models/app_settings.dart';
-import 'screens/home_screen.dart';
+import 'screens/menu_screen.dart';
 import 'screens/prayer_dashboard_screen.dart';
 import 'screens/splash_screen.dart';
 import 'services/haptics.dart';
@@ -140,11 +140,11 @@ class _AzkariAppState extends State<AzkariApp> with WidgetsBindingObserver {
               ? PrayerDashboardScreen(
                   onContinue: () => setState(() => _showDashboard = false),
                 )
-              : HomeScreen(
-              key: ValueKey(_epoch),
-              settings: _settings,
-              onSettingsChanged: _onSettingsChanged,
-            ),
+              : MenuScreen(
+                  key: ValueKey(_epoch),
+                  settings: _settings,
+                  onSettingsChanged: _onSettingsChanged,
+                ),
     );
   }
 }

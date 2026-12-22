@@ -116,6 +116,39 @@ class _PrayerSettingsScreenState extends State<PrayerSettingsScreen> {
         .showSnackBar(SnackBar(content: Text(message)));
   }
 
+  Future<void> _pickIqama(PrayerSettings s, PrayerKey key) async {
+    const choices = [0, 5, 10, 15, 20, 25, 30, 35, 40, 45];
+    final picked = await showModalBottomSheet<int>(
+      context: context,
+      showDragHandle: true,
+      builder: (ctx) => SafeArea(
+        child: ListView(
+          shrinkWrap: true,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 4, 20, 8),
+              child: Text('الإقامة بعد أذان ${kPrayerNames[key]}',
+                  style: GoogleFonts.cairo(fontWeight: FontWeight.bold)),
+            ),
+            for (final m in choices)
+              ListTile(
+                title: Text(m == 0 ? 'بنفس وقت الأذان' : '+$m دقيقة',
+                    style: GoogleFonts.cairo()),
+                trailing: s.iqamaMinutesFor(key) == m
+                    ? const Icon(Icons.check, size: 20)
+                    : null,
+                onTap: () => Navigator.pop(ctx, m),
+              ),
+          ],
+        ),
+      ),
+    );
+    if (picked == null || !mounted) return;
+    await _update(s.copyWith(
+      iqamaMinutes: {...s.iqamaMinutes, key.name: picked},
+    ));
+  }
+
   Future<void> _pickManual(PrayerKey key, PrayerEntry current) async {
     final picked = await showTimePicker(
       context: context,
@@ -309,6 +342,48 @@ class _PrayerSettingsScreenState extends State<PrayerSettingsScreen> {
                   ),
                 ],
               ),
+            ),
+          ),
+          const SizedBox(height: 16),
+          Card(
+            child: Column(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
+                  child: Align(
+                    alignment: Alignment.centerRight,
+                    child: Text('ضبط مواقيت الإقامة',
+                        style: GoogleFonts.cairo(fontWeight: FontWeight.bold)),
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                  child: Align(
+                    alignment: Alignment.centerRight,
+                    child: Text(
+                      'دقايق بعد الأذان — الافتراضي ${PrayerSettings.defaultIqamaMinutes} دقيقة',
+                      style: GoogleFonts.cairo(
+                          fontSize: 11,
+                          color: theme.colorScheme.onSurface
+                              .withValues(alpha: 0.6)),
+                    ),
+                  ),
+                ),
+                for (final key in PrayerKey.values)
+                  if (key != PrayerKey.sunrise)
+                    ListTile(
+                      dense: true,
+                      title: Text(kPrayerNames[key]!,
+                          style: GoogleFonts.cairo()),
+                      trailing: TextButton(
+                        onPressed: () => _pickIqama(s, key),
+                        child: Text(
+                          '+${s.iqamaMinutesFor(key)} دقيقة',
+                          style: GoogleFonts.cairo(fontWeight: FontWeight.w600),
+                        ),
+                      ),
+                    ),
+              ],
             ),
           ),
           const SizedBox(height: 16),

@@ -7,8 +7,9 @@ import 'package:google_fonts/google_fonts.dart';
 import '../services/prayer_service.dart';
 import 'prayer_settings_screen.dart';
 
-/// Shown right after the splash: Hijri + Gregorian dates, today's prayer
-/// times and a live countdown to the next prayer.
+/// Shown right after the splash: a digital mosque-clock style display with the
+/// live clock, the countdown to the next prayer, today's adhan and iqama
+/// times, and the Hijri and Gregorian dates.
 class PrayerDashboardScreen extends StatefulWidget {
   final VoidCallback onContinue;
   final String continueLabel;
@@ -16,7 +17,7 @@ class PrayerDashboardScreen extends StatefulWidget {
   const PrayerDashboardScreen({
     super.key,
     required this.onContinue,
-    this.continueLabel = 'الدخول إلى الأذكار',
+    this.continueLabel = 'القائمة',
   });
 
   @override
@@ -80,111 +81,34 @@ class _PrayerDashboardScreenState extends State<PrayerDashboardScreen> {
   }
 
   Widget _buildBody(BuildContext context, ThemeData theme, PrayerSettings s) {
+    final scheme = theme.colorScheme;
     final hijri = HijriDate.fromGregorian(_now, offset: s.hijriOffset);
     final today = _service.timesFor(_now, s);
     final next = _service.nextPrayer(_now, s);
     final remaining = next.time.difference(_now);
-    final scheme = theme.colorScheme;
 
     return Column(
       children: [
         Expanded(
           child: ListView(
-            padding: const EdgeInsets.all(20),
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
             children: [
-              // Dates
-              Container(
-                padding: const EdgeInsets.all(20),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(24),
-                  gradient: LinearGradient(
-                    colors: [scheme.primary, scheme.primary.withValues(alpha: 0.75)],
-                    begin: Alignment.topRight,
-                    end: Alignment.bottomLeft,
-                  ),
-                ),
-                child: Column(
-                  children: [
-                    Text(
-                      weekdayName(_now),
-                      style: GoogleFonts.cairo(
-                          color: scheme.onPrimary.withValues(alpha: 0.85),
-                          fontSize: 14),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      hijri.format(),
-                      style: GoogleFonts.amiri(
-                          color: scheme.onPrimary,
-                          fontSize: 28,
-                          fontWeight: FontWeight.bold),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      formatGregorian(_now),
-                      style: GoogleFonts.cairo(
-                          color: scheme.onPrimary.withValues(alpha: 0.9),
-                          fontSize: 16),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 16),
-              // Next prayer
-              Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(20),
-                  child: Column(
-                    children: [
-                      Text('الصلاة القادمة',
-                          style: GoogleFonts.cairo(
-                              fontSize: 13,
-                              color: scheme.onSurface.withValues(alpha: 0.6))),
-                      const SizedBox(height: 4),
-                      Text(
-                        '${next.name} • ${formatClock(next.time)}',
-                        style: GoogleFonts.cairo(
-                            fontSize: 22, fontWeight: FontWeight.bold),
-                      ),
-                      const SizedBox(height: 10),
-                      Text(
-                        formatCountdown(remaining),
-                        textDirection: TextDirection.ltr,
-                        style: GoogleFonts.cairo(
-                          fontSize: 40,
-                          fontWeight: FontWeight.w800,
-                          color: scheme.primary,
-                          fontFeatures: const [FontFeature.tabularFigures()],
-                        ),
-                      ),
-                      Text('متبقي على الأذان',
-                          style: GoogleFonts.cairo(
-                              fontSize: 12,
-                              color: scheme.onSurface.withValues(alpha: 0.6))),
-                    ],
-                  ),
-                ),
-              ),
-              const SizedBox(height: 16),
-              // Times list
-              Card(
-                child: Column(
-                  children: [
-                    for (var i = 0; i < today.length; i++) ...[
-                      if (i > 0) const Divider(height: 1),
-                      _timeRow(theme, today[i], today[i].key == next.key &&
-                          next.time.day == _now.day),
-                    ],
-                  ],
-                ),
-              ),
-              const SizedBox(height: 8),
+              _clockPanel(theme, s),
+              const SizedBox(height: 12),
+              _countdownPanel(theme, next, remaining),
+              const SizedBox(height: 12),
+              _weekdayRow(theme),
+              const SizedBox(height: 12),
+              _datesPanel(theme, hijri),
+              const SizedBox(height: 12),
+              _timesPanel(theme, s, today, next),
+              const SizedBox(height: 10),
               Center(
                 child: Text(
                   s.cityName,
                   style: GoogleFonts.cairo(
-                      fontSize: 12,
-                      color: scheme.onSurface.withValues(alpha: 0.55)),
+                      fontSize: 13,
+                      color: scheme.onSurface.withValues(alpha: 0.6)),
                 ),
               ),
             ],
@@ -193,12 +117,12 @@ class _PrayerDashboardScreenState extends State<PrayerDashboardScreen> {
         SafeArea(
           top: false,
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
             child: SizedBox(
               width: double.infinity,
               child: FilledButton.icon(
                 onPressed: widget.onContinue,
-                icon: const Icon(Icons.menu_book_rounded),
+                icon: const Icon(Icons.grid_view_rounded),
                 label: Text(widget.continueLabel),
                 style: FilledButton.styleFrom(
                     padding: const EdgeInsets.symmetric(vertical: 16)),
@@ -210,34 +134,343 @@ class _PrayerDashboardScreenState extends State<PrayerDashboardScreen> {
     );
   }
 
-  Widget _timeRow(ThemeData theme, PrayerEntry e, bool isNext) {
+  /// Big 12-hour clock with seconds and an AM/PM marker.
+  Widget _clockPanel(ThemeData theme, PrayerSettings s) {
     final scheme = theme.colorScheme;
+    final isPm = _now.hour >= 12;
+    final hour12 = _now.hour % 12 == 0 ? 12 : _now.hour % 12;
+    final hh = hour12.toString().padLeft(2, '0');
+    final mm = _now.minute.toString().padLeft(2, '0');
+    final ss = _now.second.toString().padLeft(2, '0');
+
     return Container(
-      color: isNext ? scheme.primary.withValues(alpha: 0.1) : null,
-      child: ListTile(
-        leading: Icon(
-          e.key == PrayerKey.sunrise
-              ? Icons.wb_twilight_rounded
-              : Icons.access_time_rounded,
-          color: isNext ? scheme.primary : scheme.onSurface.withValues(alpha: 0.5),
+      padding: const EdgeInsets.symmetric(vertical: 18, horizontal: 16),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(24),
+        gradient: LinearGradient(
+          colors: [scheme.primary, scheme.primary.withValues(alpha: 0.78)],
+          begin: Alignment.topRight,
+          end: Alignment.bottomLeft,
         ),
-        title: Text(
-          e.name,
-          style: GoogleFonts.cairo(
-              fontWeight: isNext ? FontWeight.bold : FontWeight.w500),
-        ),
-        subtitle: e.isManual
-            ? Text('وقت يدوي',
-                style: GoogleFonts.cairo(fontSize: 11, color: scheme.primary))
-            : null,
-        trailing: Text(
-          formatClock(e.time),
-          style: GoogleFonts.cairo(
-              fontSize: 16,
-              fontWeight: isNext ? FontWeight.bold : FontWeight.w600,
-              color: isNext ? scheme.primary : null),
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text('AM',
+                  style: GoogleFonts.cairo(
+                      fontSize: 12,
+                      fontWeight: !isPm ? FontWeight.bold : FontWeight.w400,
+                      color: scheme.onPrimary
+                          .withValues(alpha: !isPm ? 1 : 0.5))),
+              const SizedBox(height: 4),
+              Text('PM',
+                  style: GoogleFonts.cairo(
+                      fontSize: 12,
+                      fontWeight: isPm ? FontWeight.bold : FontWeight.w400,
+                      color: scheme.onPrimary
+                          .withValues(alpha: isPm ? 1 : 0.5))),
+            ],
+          ),
+          const SizedBox(width: 14),
+          Text(
+            '$hh:$mm',
+            textDirection: TextDirection.ltr,
+            style: GoogleFonts.cairo(
+              fontSize: 62,
+              height: 1,
+              fontWeight: FontWeight.w800,
+              color: scheme.onPrimary,
+              fontFeatures: const [FontFeature.tabularFigures()],
+            ),
+          ),
+          const SizedBox(width: 6),
+          Padding(
+            padding: const EdgeInsets.only(top: 22),
+            child: Text(
+              ss,
+              textDirection: TextDirection.ltr,
+              style: GoogleFonts.cairo(
+                fontSize: 24,
+                fontWeight: FontWeight.w700,
+                color: scheme.onPrimary.withValues(alpha: 0.75),
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _countdownPanel(
+      ThemeData theme, PrayerEntry next, Duration remaining) {
+    final scheme = theme.colorScheme;
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 18),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('باقي لل${next.name}',
+                    style: GoogleFonts.cairo(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                        color: scheme.onSurface.withValues(alpha: 0.75))),
+                const SizedBox(height: 2),
+                Text(formatClock(next.time),
+                    style: GoogleFonts.cairo(
+                        fontSize: 12,
+                        color: scheme.onSurface.withValues(alpha: 0.55))),
+              ],
+            ),
+            Text(
+              formatCountdown(remaining),
+              textDirection: TextDirection.ltr,
+              style: GoogleFonts.cairo(
+                fontSize: 30,
+                fontWeight: FontWeight.w800,
+                color: scheme.primary,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
+            ),
+          ],
         ),
       ),
     );
+  }
+
+  Widget _weekdayRow(ThemeData theme) {
+    final scheme = theme.colorScheme;
+    const names = ['السبت', 'الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة'];
+    // DateTime.weekday: Monday = 1 ... Sunday = 7.
+    final todayIndex = _now.weekday % 7; // Saturday = 0
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        for (var i = 0; i < names.length; i++)
+          Expanded(
+            child: Column(
+              children: [
+                Container(
+                  width: 8,
+                  height: 8,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: i == todayIndex
+                        ? scheme.primary
+                        : scheme.onSurface.withValues(alpha: 0.25),
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  names[i],
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: GoogleFonts.cairo(
+                    fontSize: 10.5,
+                    fontWeight:
+                        i == todayIndex ? FontWeight.bold : FontWeight.w400,
+                    color: i == todayIndex
+                        ? scheme.primary
+                        : scheme.onSurface.withValues(alpha: 0.6),
+                  ),
+                ),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+
+  Widget _datesPanel(ThemeData theme, HijriDate hijri) {
+    final scheme = theme.colorScheme;
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 16),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                children: [
+                  Text('هجري',
+                      style: GoogleFonts.cairo(
+                          fontSize: 11,
+                          color: scheme.onSurface.withValues(alpha: 0.55))),
+                  const SizedBox(height: 2),
+                  Text(hijri.format(),
+                      textAlign: TextAlign.center,
+                      style: GoogleFonts.amiri(
+                          fontSize: 20, fontWeight: FontWeight.bold)),
+                ],
+              ),
+            ),
+            Container(
+              width: 1,
+              height: 34,
+              color: scheme.onSurface.withValues(alpha: 0.12),
+            ),
+            Expanded(
+              child: Column(
+                children: [
+                  Text('ميلادي',
+                      style: GoogleFonts.cairo(
+                          fontSize: 11,
+                          color: scheme.onSurface.withValues(alpha: 0.55))),
+                  const SizedBox(height: 2),
+                  Text(formatGregorian(_now),
+                      textAlign: TextAlign.center,
+                      style: GoogleFonts.cairo(
+                          fontSize: 14, fontWeight: FontWeight.w600)),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _timesPanel(ThemeData theme, PrayerSettings s,
+      List<PrayerEntry> today, PrayerEntry next) {
+    final scheme = theme.colorScheme;
+
+    Widget header(String text) => Expanded(
+          child: Center(
+            child: Text(
+              text,
+              style: GoogleFonts.cairo(
+                  fontSize: 12,
+                  fontWeight: FontWeight.bold,
+                  color: scheme.onSurface.withValues(alpha: 0.6)),
+            ),
+          ),
+        );
+
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
+        child: Column(
+          children: [
+            Row(
+              children: [
+                header('الأذان'),
+                Expanded(flex: 2, child: Container()),
+                header('الإقامة'),
+              ],
+            ),
+            const SizedBox(height: 4),
+            for (final e in today) ...[
+              _prayerRow(theme, s, e, e.key == next.key),
+              if (e != today.last)
+                Divider(
+                    height: 1,
+                    color: scheme.onSurface.withValues(alpha: 0.07)),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _prayerRow(
+      ThemeData theme, PrayerSettings s, PrayerEntry e, bool isNext) {
+    final scheme = theme.colorScheme;
+    final isSunrise = e.key == PrayerKey.sunrise;
+    final iqama = isSunrise
+        ? null
+        : e.time.add(Duration(minutes: s.iqamaMinutesFor(e.key)));
+
+    return Container(
+      decoration: BoxDecoration(
+        color: isNext ? scheme.primary.withValues(alpha: 0.09) : null,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
+      child: Row(
+        children: [
+          Expanded(
+            child: Center(
+              child: Text(
+                formatClock(e.time),
+                textDirection: TextDirection.ltr,
+                style: GoogleFonts.cairo(
+                  fontSize: 15,
+                  fontWeight: isNext ? FontWeight.bold : FontWeight.w600,
+                  color: isNext ? scheme.primary : null,
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
+              ),
+            ),
+          ),
+          Expanded(
+            flex: 2,
+            child: Column(
+              children: [
+                Text(
+                  e.name,
+                  style: GoogleFonts.amiri(
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                    color: isNext ? scheme.primary : null,
+                  ),
+                ),
+                Text(
+                  _englishName(e.key),
+                  textDirection: TextDirection.ltr,
+                  style: GoogleFonts.cairo(
+                    fontSize: 8.5,
+                    letterSpacing: 0.6,
+                    color: scheme.onSurface.withValues(alpha: 0.5),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Expanded(
+            child: Center(
+              child: iqama == null
+                  ? Text('—',
+                      style: GoogleFonts.cairo(
+                          fontSize: 14,
+                          color: scheme.onSurface.withValues(alpha: 0.35)))
+                  : Text(
+                      formatClock(iqama),
+                      textDirection: TextDirection.ltr,
+                      style: GoogleFonts.cairo(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w500,
+                        color: scheme.onSurface.withValues(alpha: 0.8),
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
+                    ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  static String _englishName(PrayerKey key) {
+    switch (key) {
+      case PrayerKey.fajr:
+        return 'AL FAJR';
+      case PrayerKey.sunrise:
+        return "AI DHUH'A";
+      case PrayerKey.dhuhr:
+        return 'AL ZUHR';
+      case PrayerKey.asr:
+        return 'AL ASR';
+      case PrayerKey.maghrib:
+        return 'AL MAGRIB';
+      case PrayerKey.isha:
+        return 'AL ISHA';
+    }
   }
 }
