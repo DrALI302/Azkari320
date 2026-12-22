@@ -95,6 +95,23 @@ class PrayerSettings {
     return (path == null || path.isEmpty) ? null : path;
   }
 
+  /// Approach-time reminders: a notice a few minutes before the adhan, with
+  /// its own switch and its own number of minutes for each prayer.
+  final bool approachEnabled;
+  final Map<String, bool> approachOn;
+  final Map<String, int> approachMinutes;
+
+  static const int defaultApproachMinutes = 15;
+
+  /// Sunrise is included on purpose: «قبل شروق الشمس» is one of the rows he
+  /// pointed at, and a notice before sunrise is useful even though sunrise
+  /// itself is not a prayer.
+  bool approachFor(PrayerKey key) =>
+      approachEnabled && (approachOn[key.name] ?? true);
+
+  int approachMinutesFor(PrayerKey key) =>
+      approachMinutes[key.name] ?? defaultApproachMinutes;
+
   /// The full-screen adhan screen with its own volume.
   final bool adhanFullScreen;
   final double adhanVolume;
@@ -116,6 +133,9 @@ class PrayerSettings {
     this.adhanCustomFile = const {},
     this.adhanFullScreen = true,
     this.adhanVolume = 0.9,
+    this.approachEnabled = false,
+    this.approachOn = const {},
+    this.approachMinutes = const {},
   });
 
   /// Iqama delay for [key] in minutes (sunrise has none).
@@ -137,6 +157,9 @@ class PrayerSettings {
     Map<String, String>? adhanCustomFile,
     bool? adhanFullScreen,
     double? adhanVolume,
+    bool? approachEnabled,
+    Map<String, bool>? approachOn,
+    Map<String, int>? approachMinutes,
   }) {
     return PrayerSettings(
       cityName: cityName ?? this.cityName,
@@ -153,6 +176,9 @@ class PrayerSettings {
       adhanCustomFile: adhanCustomFile ?? this.adhanCustomFile,
       adhanFullScreen: adhanFullScreen ?? this.adhanFullScreen,
       adhanVolume: adhanVolume ?? this.adhanVolume,
+      approachEnabled: approachEnabled ?? this.approachEnabled,
+      approachOn: approachOn ?? this.approachOn,
+      approachMinutes: approachMinutes ?? this.approachMinutes,
     );
   }
 
@@ -171,6 +197,9 @@ class PrayerSettings {
         'adhanCustomFile': adhanCustomFile,
         'adhanFullScreen': adhanFullScreen,
         'adhanVolume': adhanVolume,
+        'approachEnabled': approachEnabled,
+        'approachOn': approachOn,
+        'approachMinutes': approachMinutes,
       };
 
   factory PrayerSettings.fromJson(Map<String, dynamic> j) {
@@ -194,6 +223,16 @@ class PrayerSettings {
           const {},
       adhanFullScreen: j['adhanFullScreen'] as bool? ?? true,
       adhanVolume: (j['adhanVolume'] as num?)?.toDouble() ?? 0.9,
+      approachEnabled: j['approachEnabled'] as bool? ?? false,
+      approachOn: (j['approachOn'] as Map?)?.map(
+            (k, v) => MapEntry(k.toString(), v as bool? ?? true),
+          ) ??
+          const {},
+      approachMinutes: (j['approachMinutes'] as Map?)?.map(
+            (k, v) => MapEntry(
+                k.toString(), (v as num?)?.toInt() ?? defaultApproachMinutes),
+          ) ??
+          const {},
       adhanEnabled: (j['adhanEnabled'] as Map?)?.map(
             (k, v) => MapEntry(k.toString(), v as bool? ?? true),
           ) ??

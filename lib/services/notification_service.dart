@@ -60,6 +60,7 @@ class NotificationService {
 
   /// One id per prayer: 3000 + the index in PrayerKey.
   static const int adhanIdBase = 3000;
+  static const int approachIdBase = 3100;
 
   /// A plain white drawable. Android rejects the adaptive launcher icon as a
   /// notification small icon, and when that happens nothing is ever shown.
@@ -634,6 +635,98 @@ class NotificationService {
     for (var i = 0; i < 6; i++) {
       await _plugin.cancel(adhanIdBase + i);
       await _plugin.cancel(adhanIdBase + i + 100);
+    }
+  }
+
+  /// A notice a few minutes before the adhan, per prayer, on the same exact
+  /// alarm path as the adhan itself so it inherits whatever works on the
+  /// device. Its own channel, so turning it on never changes the adhan's sound.
+  Future<bool> scheduleApproach({
+    required int id,
+    required DateTime at,
+    required String prayerName,
+    required int minutes,
+  }) async {
+    if (!await init()) return false;
+    const modes = <AndroidScheduleMode>[
+      AndroidScheduleMode.alarmClock,
+      AndroidScheduleMode.exactAllowWhileIdle,
+    ];
+    final details = NotificationDetails(
+      android: AndroidNotificationDetails(
+        'azkari_approach',
+        'اقتراب الصلاة',
+        channelDescription: 'تنبيه قبل الأذان بدقائق',
+        importance: Importance.high,
+        priority: Priority.high,
+        playSound: true,
+        enableVibration: true,
+        category: AndroidNotificationCategory.reminder,
+      ),
+    );
+    for (final mode in modes) {
+      try {
+        await _plugin.zonedSchedule(
+          id,
+          'قربت صلاة $prayerName',
+          minutes == 0
+              ? 'حان وقت صلاة $prayerName'
+              : 'باقي $minutes دقيقة على أذان $prayerName',
+          tz.TZDateTime.from(at, tz.local),
+          details,
+          uiLocalNotificationDateInterpretation:
+              UILocalNotificationDateInterpretation.absoluteTime,
+          androidScheduleMode: mode,
+          payload: 'approach:$prayerName',
+        );
+        lastScheduleMode = mode.name;
+        return true;
+      } catch (e) {
+        lastError = 'approach($mode): $e';
+      }
+    }
+    return false;
+  }
+
+  /// Arms the approach notices for the next occurrence of every prayer he
+  /// switched on. Same shape as [syncAdhan]: called on launch and whenever the
+  /// switches change, so the schedule always matches the settings.
+  Future<void> syncApproach(PrayerSettings settings) async {
+    if (!await init()) return;
+    await cancelApproach();
+    if (!settings.approachEnabled) return;
+    final prayer = PrayerService.instance;
+    final now = DateTime.now();
+    final entries = <PrayerEntry>[
+      ...prayer.timesFor(now, settings),
+      ...prayer.timesFor(now.add(const Duration(days: 1)), settings),
+    ];
+    for (final key in PrayerKey.values) {
+      if (!settings.approachFor(key)) continue;
+      PrayerEntry? next;
+      for (final entry in entries) {
+        if (entry.key == key && entry.time.isAfter(now)) {
+          next = entry;
+          break;
+        }
+      }
+      if (next == null) continue;
+      final minutes = settings.approachMinutesFor(key);
+      final at = next.time.subtract(Duration(minutes: minutes));
+      if (!at.isAfter(now)) continue;
+      await scheduleApproach(
+        id: approachIdBase + key.index,
+        at: at,
+        prayerName: next.name,
+        minutes: minutes,
+      );
+    }
+  }
+
+  Future<void> cancelApproach() async {
+    await init();
+    for (var i = 0; i < 6; i++) {
+      await _plugin.cancel(approachIdBase + i);
     }
   }
 

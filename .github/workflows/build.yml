@@ -38,7 +38,7 @@ jobs:
         continue-on-error: true
         run: flutter analyze
       - name: Reminder time round-trip and settings copyWith (the acceptance gates)
-        run: flutter test test/reminder_time_test.dart test/settings_copy_test.dart
+        run: flutter test test/reminder_time_test.dart test/settings_copy_test.dart test/prayer_settings_test.dart
       - name: Build the personal APK (his own adhan recordings included)
         env:
           PERSONAL_ADHAN: "true"

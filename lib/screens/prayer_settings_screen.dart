@@ -8,6 +8,7 @@ import 'package:path_provider/path_provider.dart';
 
 import '../services/notification_service.dart';
 import '../services/prayer_service.dart';
+import 'approach_screen.dart';
 
 /// Full manual control over the prayer screen: city/coordinates, calculation
 /// method, Hijri date adjustment, and per-prayer manual times.
@@ -102,6 +103,7 @@ class _PrayerSettingsScreenState extends State<PrayerSettingsScreen> {
     await _service.save(s);
     // Keep the armed alarms in step with the switches.
     await NotificationService.instance.syncAdhan(s);
+    await NotificationService.instance.syncApproach(s);
   }
 
   /// Copies a recording the user picked into the app's own storage, so the

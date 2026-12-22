@@ -205,6 +205,7 @@ class _AzkariAppState extends State<AzkariApp> with WidgetsBindingObserver {
     try {
       final settings = await PrayerService.instance.load();
       await NotificationService.instance.syncAdhan(settings);
+      await NotificationService.instance.syncApproach(settings);
     } catch (_) {
       // Never let the adhan schedule take the app down on launch.
     }
