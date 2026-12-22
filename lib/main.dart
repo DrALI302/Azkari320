@@ -142,11 +142,13 @@ class _AzkariAppState extends State<AzkariApp> with WidgetsBindingObserver {
           : _showDashboard
               ? PrayerDashboardScreen(
                   onContinue: () => setState(() => _showDashboard = false),
+                  exitOnBack: true,
                 )
               : MenuScreen(
                   key: ValueKey(_epoch),
                   settings: _settings,
                   onSettingsChanged: _onSettingsChanged,
+                  onBack: () => setState(() => _showDashboard = true),
                 ),
     );
   }

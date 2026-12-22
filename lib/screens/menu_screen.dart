@@ -16,10 +16,15 @@ class MenuScreen extends StatelessWidget {
   final AppSettings settings;
   final ValueChanged<AppSettings> onSettingsChanged;
 
+  /// Back from the grid goes to the prayer-times screen rather than closing
+  /// the app, so the grid behaves like any other screen in the stack.
+  final VoidCallback? onBack;
+
   const MenuScreen({
     super.key,
     required this.settings,
     required this.onSettingsChanged,
+    this.onBack,
   });
 
   static const _packageId = 'com.drali302.azkari';
@@ -120,7 +125,13 @@ class MenuScreen extends StatelessWidget {
       ),
     ];
 
-    return Scaffold(
+    return PopScope(
+      canPop: onBack == null,
+      onPopInvokedWithResult: (didPop, _) {
+        if (didPop) return;
+        onBack?.call();
+      },
+      child: Scaffold(
       appBar: AppBar(title: const Text('أذكاري')),
       body: SafeArea(
         child: LayoutBuilder(
@@ -139,6 +150,7 @@ class MenuScreen extends StatelessWidget {
             );
           },
         ),
+      ),
       ),
     );
   }

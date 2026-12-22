@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:ui' show FontFeature;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../services/prayer_service.dart';
@@ -14,10 +15,15 @@ class PrayerDashboardScreen extends StatefulWidget {
   final VoidCallback onContinue;
   final String continueLabel;
 
+  /// True when this screen is the app's own root: back then asks for a second
+  /// press instead of dropping the user out of the app on the first one.
+  final bool exitOnBack;
+
   const PrayerDashboardScreen({
     super.key,
     required this.onContinue,
     this.continueLabel = 'القائمة',
+    this.exitOnBack = false,
   });
 
   @override
@@ -29,6 +35,26 @@ class _PrayerDashboardScreenState extends State<PrayerDashboardScreen> {
   PrayerSettings? _settings;
   DateTime _now = DateTime.now();
   Timer? _timer;
+  DateTime? _lastBackPress;
+
+  /// Second press within two seconds leaves the app, the first one only warns.
+  void _handleBack() {
+    final now = DateTime.now();
+    final last = _lastBackPress;
+    if (last != null && now.difference(last) < const Duration(seconds: 2)) {
+      SystemNavigator.pop();
+      return;
+    }
+    _lastBackPress = now;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        const SnackBar(
+          content: Text('اضغط رجوع تاني للخروج'),
+          duration: Duration(seconds: 2),
+        ),
+      );
+  }
 
   @override
   void initState() {
@@ -63,7 +89,13 @@ class _PrayerDashboardScreenState extends State<PrayerDashboardScreen> {
     final theme = Theme.of(context);
     final settings = _settings;
 
-    return Scaffold(
+    return PopScope(
+      canPop: !widget.exitOnBack,
+      onPopInvokedWithResult: (didPop, _) {
+        if (didPop || !widget.exitOnBack) return;
+        _handleBack();
+      },
+      child: Scaffold(
       appBar: AppBar(
         title: const Text('مواقيت الصلاة'),
         actions: [
@@ -77,6 +109,7 @@ class _PrayerDashboardScreenState extends State<PrayerDashboardScreen> {
       body: settings == null
           ? const Center(child: CircularProgressIndicator())
           : _buildBody(context, theme, settings),
+      ),
     );
   }
 
