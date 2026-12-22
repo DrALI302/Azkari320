@@ -11,10 +11,7 @@ import '../widgets/section_card.dart';
 import 'azkar_screen.dart';
 import 'favorites_screen.dart';
 import 'recycle_bin_screen.dart';
-import 'salawat_screen.dart';
-import 'settings_screen.dart';
 import 'stats_screen.dart';
-import 'tasbeeh_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   final AppSettings settings;
@@ -76,18 +73,6 @@ class _HomeScreenState extends State<HomeScreen> {
     }).toList();
   }
 
-  Future<void> _openSettings() async {
-    await Navigator.push<void>(
-      context,
-      MaterialPageRoute(
-        builder: (context) => SettingsScreen(
-          settings: widget.settings,
-          onSettingsChanged: widget.onSettingsChanged,
-        ),
-      ),
-    );
-  }
-
   Future<void> _openFavorites() async {
     await Navigator.push<void>(
       context,
@@ -102,20 +87,6 @@ class _HomeScreenState extends State<HomeScreen> {
     await Navigator.push<void>(
       context,
       MaterialPageRoute(builder: (context) => const StatsScreen()),
-    );
-  }
-
-  Future<void> _openTasbeeh() async {
-    await Navigator.push<void>(
-      context,
-      MaterialPageRoute(builder: (context) => const TasbeehScreen()),
-    );
-  }
-
-  Future<void> _openSalawat() async {
-    await Navigator.push<void>(
-      context,
-      MaterialPageRoute(builder: (context) => const SalawatScreen()),
     );
   }
 
@@ -293,14 +264,8 @@ class _HomeScreenState extends State<HomeScreen> {
                     _openFavorites();
                   case 'stats':
                     _openStats();
-                  case 'tasbeeh':
-                    _openTasbeeh();
-                  case 'salawat':
-                    _openSalawat();
                   case 'trash':
                     _openRecycleBin();
-                  case 'settings':
-                    _openSettings();
                 }
               },
               itemBuilder: (context) => const [
@@ -319,32 +284,10 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                 ),
                 PopupMenuItem(
-                  value: 'tasbeeh',
-                  child: ListTile(
-                    leading: Icon(Icons.fingerprint_rounded),
-                    title: Text('المسبحة الإلكترونية'),
-                  ),
-                ),
-                PopupMenuItem(
-                  value: 'salawat',
-                  child: ListTile(
-                    leading: Icon(Icons.favorite_border_rounded),
-                    title: Text('عداد الصلاة على النبي'),
-                  ),
-                ),
-                PopupMenuItem(
                   value: 'trash',
                   child: ListTile(
                     leading: Icon(Icons.delete_outline),
                     title: Text('سلة المحذوفات'),
-                  ),
-                ),
-                PopupMenuDivider(),
-                PopupMenuItem(
-                  value: 'settings',
-                  child: ListTile(
-                    leading: Icon(Icons.settings_outlined),
-                    title: Text('الإعدادات'),
                   ),
                 ),
               ],
