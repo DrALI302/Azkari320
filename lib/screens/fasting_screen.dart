@@ -3,10 +3,8 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../services/prayer_service.dart';
+import '../theme/app_theme.dart';
 
-const _terracotta = Color(0xFFB45B3E);
-const _ground = [Color(0xFFF6EEDC), Color(0xFFEFE1C4)];
-const _ink = Color(0xFF7A4132);
 
 class _Fast {
   final String id;
@@ -83,9 +81,9 @@ class _FastingScreenState extends State<FastingScreen> {
     final hijri = HijriDate.fromGregorian(DateTime.now(), offset: _hijriOffset);
     final anyOn = _on.values.any((v) => v);
     return Scaffold(
-      backgroundColor: _ground.first,
+      backgroundColor: context.appGround,
       appBar: AppBar(
-        backgroundColor: _terracotta,
+        backgroundColor: context.appPrimary,
         foregroundColor: Colors.white,
         elevation: 0,
         title: Text('صيام التطوع',
@@ -109,7 +107,7 @@ class _FastingScreenState extends State<FastingScreen> {
                     style: GoogleFonts.cairo(
                       fontSize: 14,
                       fontWeight: FontWeight.w600,
-                      color: _ink,
+                      color: context.appPrimary,
                     ),
                   ),
                 ),
@@ -124,14 +122,14 @@ class _FastingScreenState extends State<FastingScreen> {
                     leading: Radio<bool>(
                       value: true,
                       groupValue: anyOn,
-                      activeColor: _terracotta,
+                      activeColor: context.appPrimary,
                       onChanged: (_) => _clearAll(),
                     ),
                     title: Text(
                       'إلغاء',
                       style: GoogleFonts.cairo(
                         fontSize: 14.5,
-                        color: _ink,
+                        color: context.appPrimary,
                       ),
                     ),
                     subtitle: Text(
@@ -152,12 +150,12 @@ class _FastingScreenState extends State<FastingScreen> {
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(16),
                         ),
-                        activeThumbColor: _terracotta,
+                        activeThumbColor: context.appPrimary,
                         title: Text(
                           f.title,
                           style: GoogleFonts.cairo(
                             fontSize: 14.5,
-                            color: _ink,
+                            color: context.appPrimary,
                           ),
                         ),
                         value: _on[f.id] ?? false,

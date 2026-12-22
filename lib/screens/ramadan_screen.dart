@@ -3,9 +3,9 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../services/notification_service.dart';
+import '../theme/app_theme.dart';
 import '../services/prayer_service.dart';
 
-const _ink = Color(0xFF1B5E20);
 
 /// إعدادات رمضان: a suhoor reminder before Fajr and an iftar reminder at
 /// Maghrib. The times come from the prayer times themselves, so they move with
@@ -187,7 +187,7 @@ class _RamadanScreenState extends State<RamadanScreen> {
                       'الوقتان بيتحسبوا من مواقيت الصلاة بتاعتك، مش ساعة ثابتة، '
                       'فمع تغيّر المواقيت خلال الشهر التذكير بيفضل مظبوط.',
                       style: GoogleFonts.cairo(
-                          fontSize: 11.5, height: 1.6, color: _ink),
+                          fontSize: 11.5, height: 1.6, color: context.appPrimary),
                     ),
                   ),
                 ),

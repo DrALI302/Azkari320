@@ -647,61 +647,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
           32 + MediaQuery.of(context).viewPadding.bottom,
         ),
         children: [
-          _BannerRow(
-            title: 'مركز التنبيهات',
-            icon: Icons.notifications_active_rounded,
-            onTap: () => Navigator.push<void>(
-              context,
-              MaterialPageRoute(
-                builder: (_) => const PrayerSettingsScreen(),
-              ),
-            ),
-          ),
-          const SizedBox(height: 10),
-          // The three rows he pointed at, right under the notification banner.
-          _ShortcutRow(
-            title: 'اختيار صوت الأذان',
-            onTap: () => Navigator.push<void>(
-              context,
-              MaterialPageRoute(
-                builder: (_) => const AdhanSoundScreen(),
-              ),
-            ),
-          ),
-          _ShortcutRow(
-            title: 'ضبط صوت الأذان',
-            onTap: () => Navigator.push<void>(
-              context,
-              MaterialPageRoute(
-                builder: (_) => const AdhanSoundScreen(section: AdhanSection.volume),
-              ),
-            ),
-          ),
-          _ShortcutRow(
-            title: 'ضبط شاشة الأذان',
-            onTap: () => Navigator.push<void>(
-              context,
-              MaterialPageRoute(
-                builder: (_) => const AdhanSoundScreen(section: AdhanSection.screen),
-              ),
-            ),
-          ),
-          _ShortcutRow(
-            title: 'ضبط مواقيت الإقامة',
-            onTap: () => Navigator.push<void>(
-              context,
-              MaterialPageRoute(
-                builder: (_) => const PrayerSettingsScreen(),
-              ),
-            ),
-          ),
-          _ShortcutRow(
-            title: 'ضبط مواقيت اقتراب الصلاة',
-            onTap: () => Navigator.push<void>(
-              context,
-              MaterialPageRoute(builder: (_) => const ApproachScreen()),
-            ),
-          ),
           const SizedBox(height: 18),
           _SectionHeader(title: 'المظهر'),
           Card(
@@ -1216,30 +1161,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       ],
                     ),
                   ),
-                  ListTile(
-                    contentPadding:
-                        const EdgeInsets.only(right: 16, left: 16, bottom: 4),
-                    leading: const SizedBox(width: 24),
-                    title: Text('وقت أول تنبيه',
-                        style: GoogleFonts.cairo(fontSize: 13)),
-                    trailing: TextButton(
-                      onPressed: _pickSalawatTime,
-                      child: Text(_formatTime(TimeOfDay(
-                          hour: _settings.salawatReminderHour,
-                          minute: _settings.salawatReminderMinute))),
-                    ),
-                  ),
-                  ListTile(
-                    contentPadding:
-                        const EdgeInsets.only(right: 16, left: 16, bottom: 4),
-                    leading: const SizedBox(width: 24),
-                    title: Text('العدد في التنبيه',
-                        style: GoogleFonts.cairo(fontSize: 13)),
-                    trailing: TextButton(
-                      onPressed: _editSalawatTarget,
-                      child: Text('${_settings.salawatTarget} مرة'),
-                    ),
-                  ),
+
                 ],
                 const Divider(height: 1),
                 Padding(
@@ -1652,7 +1574,7 @@ class _BannerRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: const Color(0xFF1B5E20),
+      color: Theme.of(context).colorScheme.primary,
       borderRadius: BorderRadius.circular(14),
       child: InkWell(
         borderRadius: BorderRadius.circular(14),

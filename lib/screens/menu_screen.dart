@@ -6,6 +6,7 @@ import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../models/app_settings.dart';
+import '../theme/app_theme.dart';
 import 'home_screen.dart';
 import 'mushaf_screen.dart';
 import 'prayer_azkar_screen.dart';
@@ -13,17 +14,21 @@ import 'qibla_screen.dart';
 import 'tasbeeh_hub_screen.dart';
 import 'tasbeeh_screen.dart';
 import 'prayer_dashboard_screen.dart';
-import 'prayer_settings_screen.dart';
+import 'donate_screen.dart';
 import 'salawat_screen.dart';
 import 'settings_screen.dart';
 
 /// The colours of the home grid: a warm gold ground, tiles a shade lighter,
 /// and one deep maroon for the borders, the icons and the labels.
 class HomePalette {
-  static const ground = [Color(0xFFDCEDDC), Color(0xFFF6FBF6), Color(0xFFE3F0E3)];
-  static const tile = [Color(0xFFFFFFFF), Color(0xFFE8F5E9)];
-  static const ink = Color(0xFF1B5E20);
-  static const header = Color(0xFF1B5E20);
+  static List<Color> ground(BuildContext c) => [
+        c.appSoft,
+        c.appGround,
+        c.appSoft,
+      ];
+  static List<Color> tile(BuildContext c) => [c.appCard, c.appSoft];
+  static Color ink(BuildContext c) => c.appPrimary;
+  static Color header(BuildContext c) => c.appPrimary;
 }
 
 /// The home menu: a grid of labelled tiles, one per thing the app really does,
@@ -95,9 +100,12 @@ class MenuScreen extends StatelessWidget {
         onTap: () => _push(context, const QiblaScreen()),
       ),
       _MenuTile(
-        label: 'أوقات الصلاة',
-        icon: Icons.schedule_rounded,
-        onTap: () => _push(context, const PrayerSettingsScreen()),
+        label: 'تبرع',
+        icon: Icons.handshake_rounded,
+        onTap: () => _push(
+          context,
+          DonateScreen(onShare: _shareApp, onRate: _rateApp),
+        ),
       ),
       _MenuTile(
         label: 'المسحة الإلكترونية',
@@ -168,7 +176,7 @@ class MenuScreen extends StatelessWidget {
         extendBodyBehindAppBar: false,
         appBar: AppBar(
           title: const Text('أذكاري'),
-          backgroundColor: HomePalette.header,
+          backgroundColor: HomePalette.header(context),
           foregroundColor: Colors.white,
           elevation: 0,
         ),
@@ -222,24 +230,28 @@ class _HomeGround extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return DecoratedBox(
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: HomePalette.ground,
-          stops: [0.0, 0.45, 1.0],
+          colors: HomePalette.ground(context),
+          stops: const [0.0, 0.45, 1.0],
         ),
       ),
-      child: CustomPaint(painter: _PatternPainter()),
+      child: CustomPaint(painter: _PatternPainter(Theme.of(context).colorScheme.primary)),
     );
   }
 }
 
 class _PatternPainter extends CustomPainter {
+  final Color tint;
+
+  _PatternPainter(this.tint);
+
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
-      ..color = const Color(0x14FFFFFF)
+      ..color = tint.withValues(alpha: 0.07)
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.2;
 
@@ -285,7 +297,8 @@ class _PatternPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+  bool shouldRepaint(covariant _PatternPainter oldDelegate) =>
+      oldDelegate.tint != tint;
 }
 
 class _TileButton extends StatelessWidget {
@@ -308,19 +321,19 @@ class _TileButton extends StatelessWidget {
               child: Container(
                 width: double.infinity,
                 decoration: BoxDecoration(
-                  gradient: const LinearGradient(
+                  gradient: LinearGradient(
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
-                    colors: HomePalette.tile,
+                    colors: HomePalette.tile(context),
                   ),
                   borderRadius: BorderRadius.circular(18),
-                  border: Border.all(color: HomePalette.ink, width: 2),
+                  border: Border.all(color: HomePalette.ink(context), width: 2),
                 ),
                 child: Center(
                   child: Icon(
                     tile.icon,
                     size: 46,
-                    color: HomePalette.ink,
+                    color: HomePalette.ink(context),
                   ),
                 ),
               ),
@@ -329,13 +342,13 @@ class _TileButton extends StatelessWidget {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 5),
               decoration: BoxDecoration(
-                gradient: const LinearGradient(
+                gradient: LinearGradient(
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
-                  colors: HomePalette.tile,
+                  colors: HomePalette.tile(context),
                 ),
                 borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: HomePalette.ink, width: 1.6),
+                border: Border.all(color: HomePalette.ink(context), width: 1.6),
               ),
               child: Text(
                 // One space between words, no leading or trailing space, so the
@@ -347,7 +360,7 @@ class _TileButton extends StatelessWidget {
                 style: GoogleFonts.cairo(
                   fontSize: 11,
                   height: 1.15,
-                  color: HomePalette.ink,
+                  color: HomePalette.ink(context),
                   fontWeight: FontWeight.w600,
                 ),
               ),

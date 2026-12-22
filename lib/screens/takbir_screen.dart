@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-const _ink = Color(0xFF1B5E20);
+import '../theme/app_theme.dart';
+
 
 /// تكبيرات العيد والعشر من ذي الحجة: the takbir as it is reported from Ibn
 /// Mas'ud, with the citation under it, and a counter to keep count while he
@@ -54,7 +55,7 @@ class _TakbirScreenState extends State<TakbirScreen> {
                     style: GoogleFonts.cairo(
                       fontSize: 11.5,
                       height: 1.6,
-                      color: _ink.withValues(alpha: 0.85),
+                      color: context.appPrimary.withValues(alpha: 0.85),
                     ),
                   ),
                 ],
@@ -72,12 +73,12 @@ class _TakbirScreenState extends State<TakbirScreen> {
                     style: GoogleFonts.cairo(
                       fontSize: 44,
                       fontWeight: FontWeight.w700,
-                      color: _ink,
+                      color: context.appPrimary,
                     ),
                   ),
                   Text(
                     'مرة',
-                    style: GoogleFonts.cairo(fontSize: 12, color: _ink),
+                    style: GoogleFonts.cairo(fontSize: 12, color: context.appPrimary),
                   ),
                   const SizedBox(height: 12),
                   Row(
@@ -111,7 +112,7 @@ class _TakbirScreenState extends State<TakbirScreen> {
                 'الصفحة دي نص بس — مفيش صوت. لو بعت تسجيل تكبيرات، هنضيفه '
                 'للبيلد الشخصي زي ما عملنا مع تسجيلات الأذان.',
                 style: GoogleFonts.cairo(
-                    fontSize: 11.5, height: 1.6, color: _ink),
+                    fontSize: 11.5, height: 1.6, color: context.appPrimary),
               ),
             ),
           ),

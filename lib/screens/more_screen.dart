@@ -8,10 +8,9 @@ import 'special_reminder_screen.dart';
 import 'takbir_screen.dart';
 import 'home_screen.dart';
 import '../widgets/drawn_icons.dart';
+import '../theme/app_theme.dart';
 
 const _terracotta = Color(0xFF1B5E20);
-const _ground = [Color(0xFFF1F8F1), Color(0xFFE3F0E3)];
-const _ink = Color(0xFF1B5E20);
 
 /// المزيد: the extra sections, opened from the second banner in the settings
 /// screen. Only the rows that really open something are listed; a row that
@@ -29,7 +28,7 @@ class MoreScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: _ground.first,
+      backgroundColor: context.appGround,
       appBar: AppBar(
         backgroundColor: _terracotta,
         foregroundColor: Colors.white,
@@ -41,22 +40,8 @@ class MoreScreen extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
         children: [
           _MoreRow(
-            title: 'أذكار المسلم اليومية',
-            icon: const Icon(Icons.wb_sunny_outlined, color: _ink),
-            onTap: () => Navigator.push<void>(
-              context,
-              MaterialPageRoute(
-                builder: (_) => HomeScreen(
-                  settings: settings,
-                  onSettingsChanged: onSettingsChanged,
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(height: 12),
-          _MoreRow(
             title: 'قيام الليل',
-            icon: const Icon(Icons.nightlight_round, color: _ink),
+            icon: Icon(Icons.nightlight_round, color: context.appPrimary),
             onTap: () => Navigator.push<void>(
               context,
               MaterialPageRoute(
@@ -76,7 +61,7 @@ class MoreScreen extends StatelessWidget {
           const SizedBox(height: 12),
           _MoreRow(
             title: 'إعدادات يوم الجمعة',
-            icon: const Icon(Icons.event_available_outlined, color: _ink),
+            icon: Icon(Icons.event_available_outlined, color: context.appPrimary),
             onTap: () => Navigator.push<void>(
               context,
               MaterialPageRoute(
@@ -96,7 +81,7 @@ class MoreScreen extends StatelessWidget {
           const SizedBox(height: 12),
           _MoreRow(
             title: 'إعدادات رمضان',
-            icon: LanternIcon(color: _ink),
+            icon: LanternIcon(color: context.appPrimary),
             onTap: () => Navigator.push<void>(
               context,
               MaterialPageRoute(builder: (_) => const RamadanScreen()),
@@ -105,7 +90,7 @@ class MoreScreen extends StatelessWidget {
           const SizedBox(height: 12),
           _MoreRow(
             title: 'تكبيرات العيد والعشر من ذي الحجة',
-            icon: MosqueIcon(color: _ink),
+            icon: MosqueIcon(color: context.appPrimary),
             onTap: () => Navigator.push<void>(
               context,
               MaterialPageRoute(builder: (_) => const TakbirScreen()),
@@ -114,7 +99,7 @@ class MoreScreen extends StatelessWidget {
           const SizedBox(height: 12),
           _MoreRow(
             title: 'صيام التطوع',
-            icon: const Icon(Icons.no_food, color: _ink),
+            icon: Icon(Icons.no_food, color: context.appPrimary),
             onTap: () => Navigator.push<void>(
               context,
               MaterialPageRoute(builder: (_) => const FastingScreen()),
@@ -140,7 +125,7 @@ class _MoreRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: Colors.white.withValues(alpha: 0.75),
+      color: context.appCard.withValues(alpha: 0.9),
       borderRadius: BorderRadius.circular(18),
       child: ListTile(
         shape: RoundedRectangleBorder(
@@ -152,10 +137,10 @@ class _MoreRow extends StatelessWidget {
           style: GoogleFonts.cairo(
             fontSize: 15,
             fontWeight: FontWeight.w600,
-            color: _ink,
+            color: context.appInk,
           ),
         ),
-        trailing: const Icon(Icons.chevron_left_rounded, color: _ink),
+        trailing: Icon(Icons.chevron_left_rounded, color: context.appPrimary),
         onTap: onTap,
       ),
     );

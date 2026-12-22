@@ -6,13 +6,10 @@ import '../models/app_settings.dart';
 import '../models/section.dart';
 import '../models/zekr.dart';
 import '../services/storage_service.dart';
+import '../theme/app_theme.dart';
 import 'azkar_screen.dart';
 
 /// The colours the prayer-azkar section shares with the home grid.
-const _terracotta = Color(0xFF1B5E20);
-const _ground = [Color(0xFFF1F8F1), Color(0xFFE3F0E3)];
-const _pill = [Color(0xFFDCEDDC), Color(0xFFC3E2C3)];
-const _ink = Color(0xFF1B5E20);
 
 /// أذكار الصلاة: the categories index, a full-width pill per category, then the
 /// azkar of the chosen one with a counter and the source under each.
@@ -70,9 +67,9 @@ class PrayerAzkarScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: _ground.first,
+      backgroundColor: context.appGround,
       appBar: AppBar(
-        backgroundColor: _terracotta,
+        backgroundColor: context.appPrimary,
         foregroundColor: Colors.white,
         elevation: 0,
         title: Text(
@@ -81,11 +78,11 @@ class PrayerAzkarScreen extends StatelessWidget {
         ),
       ),
       body: Container(
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: _ground,
+            colors: [context.appSoft, context.appGround],
           ),
         ),
         child: ListView.separated(
@@ -149,9 +146,9 @@ class _CategoryPill extends StatelessWidget {
         borderRadius: BorderRadius.circular(26),
         child: Ink(
           decoration: BoxDecoration(
-            gradient: const LinearGradient(colors: _pill),
+            gradient: LinearGradient(colors: [context.appSoft, context.appGround]),
             borderRadius: BorderRadius.circular(26),
-            border: Border.all(color: _ink, width: 1.4),
+            border: Border.all(color: context.appPrimary, width: 1.4),
           ),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 15),
@@ -163,7 +160,7 @@ class _CategoryPill extends StatelessWidget {
                     textAlign: TextAlign.right,
                     style: GoogleFonts.cairo(
                       fontSize: 16,
-                      color: _ink,
+                      color: context.appPrimary,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -173,14 +170,14 @@ class _CategoryPill extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(
                         horizontal: 8, vertical: 2),
                     decoration: BoxDecoration(
-                      color: _ink.withValues(alpha: 0.12),
+                      color: context.appPrimary.withValues(alpha: 0.12),
                       borderRadius: BorderRadius.circular(10),
                     ),
                     child: Text(
                       '$count',
                       style: GoogleFonts.cairo(
                         fontSize: 12,
-                        color: _ink,
+                        color: context.appPrimary,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
@@ -210,9 +207,9 @@ class _CategoryScreenState extends State<_CategoryScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: _ground.first,
+      backgroundColor: context.appGround,
       appBar: AppBar(
-        backgroundColor: _terracotta,
+        backgroundColor: context.appPrimary,
         foregroundColor: Colors.white,
         elevation: 0,
         title: Text(
@@ -233,7 +230,7 @@ class _CategoryScreenState extends State<_CategoryScreen> {
             decoration: BoxDecoration(
               color: Colors.white.withValues(alpha: 0.75),
               borderRadius: BorderRadius.circular(18),
-              border: Border.all(color: _ink.withValues(alpha: 0.35)),
+              border: Border.all(color: context.appPrimary.withValues(alpha: 0.35)),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -254,7 +251,7 @@ class _CategoryScreenState extends State<_CategoryScreen> {
                   style: GoogleFonts.cairo(
                     fontSize: 11.5,
                     height: 1.5,
-                    color: _ink.withValues(alpha: 0.85),
+                    color: context.appPrimary.withValues(alpha: 0.85),
                   ),
                 ),
                 if (entry.repeat > 1) ...[
@@ -266,14 +263,14 @@ class _CategoryScreenState extends State<_CategoryScreen> {
                         '$said / ${entry.repeat}',
                         style: GoogleFonts.cairo(
                           fontSize: 13,
-                          color: _ink,
+                          color: context.appPrimary,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
                       const SizedBox(width: 10),
                       FilledButton(
                         style: FilledButton.styleFrom(
-                          backgroundColor: done ? Colors.grey : _terracotta,
+                          backgroundColor: done ? Colors.grey : context.appPrimary,
                         ),
                         onPressed: done
                             ? null

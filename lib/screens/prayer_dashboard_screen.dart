@@ -7,6 +7,7 @@ import 'package:google_fonts/google_fonts.dart';
 
 import '../services/prayer_service.dart';
 import 'prayer_settings_screen.dart';
+import 'prayer_month_screen.dart';
 
 /// Shown right after the splash: a digital mosque-clock style display with the
 /// live clock, the countdown to the next prayer, today's adhan and iqama
@@ -100,6 +101,14 @@ class _PrayerDashboardScreenState extends State<PrayerDashboardScreen> {
         title: const Text('مواقيت الصلاة'),
         actions: [
           IconButton(
+            tooltip: 'أوقات الشهر',
+            onPressed: () => Navigator.push<void>(
+              context,
+              MaterialPageRoute(builder: (_) => const PrayerMonthScreen()),
+            ),
+            icon: const Icon(Icons.calendar_month_rounded),
+          ),
+          IconButton(
             tooltip: 'إعدادات المواقيت',
             onPressed: _openSettings,
             icon: const Icon(Icons.tune_rounded),
@@ -135,6 +144,21 @@ class _PrayerDashboardScreenState extends State<PrayerDashboardScreen> {
               _datesPanel(theme, hijri),
               const SizedBox(height: 12),
               _timesPanel(theme, s, today, next),
+              const SizedBox(height: 10),
+              OutlinedButton.icon(
+                onPressed: () => Navigator.push<void>(
+                  context,
+                  MaterialPageRoute(
+                      builder: (_) => const PrayerMonthScreen()),
+                ),
+                icon: const Icon(Icons.calendar_month_rounded, size: 18),
+                label: Text('أوقات الشهر كامل',
+                    style: GoogleFonts.cairo(fontSize: 13)),
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: scheme.primary,
+                  padding: const EdgeInsets.symmetric(vertical: 12),
+                ),
+              ),
               const SizedBox(height: 10),
               Center(
                 child: Text(
@@ -282,8 +306,9 @@ class _PrayerDashboardScreenState extends State<PrayerDashboardScreen> {
   Widget _weekdayRow(ThemeData theme) {
     final scheme = theme.colorScheme;
     const names = ['السبت', 'الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة'];
-    // DateTime.weekday: Monday = 1 ... Sunday = 7.
-    final todayIndex = _now.weekday % 7; // Saturday = 0
+    // DateTime.weekday: Monday = 1 ... Sunday = 7, and this list starts on
+    // Saturday, so the dot sits on (weekday + 1) % 7.
+    final todayIndex = (_now.weekday + 1) % 7; // Saturday = 0
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [

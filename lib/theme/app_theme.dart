@@ -313,3 +313,39 @@ class AppTheme {
     );
   }
 }
+
+
+/// The one set of colours every screen reads, so a screen never keeps its own
+/// palette against the rest of the app. In light mode the ground and cards are
+/// tinted from the chosen colour; in dark mode they come from the dark scheme.
+extension AppPaletteX on BuildContext {
+  ColorScheme get scheme => Theme.of(this).colorScheme;
+
+  bool get isDarkTheme => Theme.of(this).brightness == Brightness.dark;
+
+  /// Headers, borders, icons: whatever the chosen colour is.
+  Color get appPrimary => Theme.of(this).colorScheme.primary;
+
+  /// The page behind the cards.
+  Color get appGround => Theme.of(this).scaffoldBackgroundColor;
+
+  /// A card or a tile.
+  Color get appCard => isDarkTheme
+      ? Theme.of(this).colorScheme.surfaceContainerHigh
+      : Colors.white;
+
+  /// Text on the ground.
+  Color get appInk => Theme.of(this).colorScheme.onSurface;
+
+  /// Secondary text.
+  Color get appInkSoft =>
+      Theme.of(this).colorScheme.onSurface.withValues(alpha: 0.6);
+
+  /// The soft tint used for chips, selected rows and the ground gradient.
+  Color get appSoft => isDarkTheme
+      ? Theme.of(this).colorScheme.surfaceContainer
+      : Color.alphaBlend(
+          Theme.of(this).colorScheme.primary.withValues(alpha: 0.07),
+          Colors.white,
+        );
+}

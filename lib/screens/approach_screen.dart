@@ -2,11 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../services/notification_service.dart';
+import '../theme/app_theme.dart';
 import '../services/prayer_service.dart';
 
-const _terracotta = Color(0xFFB45B3E);
-const _ground = [Color(0xFFF6EEDC), Color(0xFFEFE1C4)];
-const _ink = Color(0xFF7A4132);
 
 /// ضبط مواقيت اقتراب الصلاة: one switch for the whole thing, then a row per
 /// prayer with its own switch, its own number of minutes, and the prayer's time
@@ -68,9 +66,9 @@ class _ApproachScreenState extends State<ApproachScreen> {
   Widget build(BuildContext context) {
     final s = _s;
     return Scaffold(
-      backgroundColor: _ground.first,
+      backgroundColor: context.appGround,
       appBar: AppBar(
-        backgroundColor: _terracotta,
+        backgroundColor: context.appPrimary,
         foregroundColor: Colors.white,
         elevation: 0,
         title: Text(
@@ -100,7 +98,7 @@ class _ApproachScreenState extends State<ApproachScreen> {
                           style: GoogleFonts.cairo(fontSize: 12),
                         ),
                         value: s.approachEnabled,
-                        activeThumbColor: _terracotta,
+                        activeThumbColor: context.appPrimary,
                         onChanged: (v) =>
                             _update(s.copyWith(approachEnabled: v)),
                       ),
@@ -110,7 +108,7 @@ class _ApproachScreenState extends State<ApproachScreen> {
                           child: Row(
                             children: [
                               Icon(Icons.info_outline_rounded,
-                                  size: 16, color: _ink.withValues(alpha: 0.8)),
+                                  size: 16, color: context.appPrimary.withValues(alpha: 0.8)),
                               const SizedBox(width: 8),
                               Expanded(
                                 child: Text(
@@ -119,7 +117,7 @@ class _ApproachScreenState extends State<ApproachScreen> {
                                   style: GoogleFonts.cairo(
                                     fontSize: 11.5,
                                     height: 1.6,
-                                    color: _ink.withValues(alpha: 0.85),
+                                    color: context.appPrimary.withValues(alpha: 0.85),
                                   ),
                                 ),
                               ),
@@ -193,7 +191,7 @@ class _PrayerApproachCard extends StatelessWidget {
         color: Colors.white.withValues(alpha: active ? 0.85 : 0.5),
         borderRadius: BorderRadius.circular(18),
         border: Border.all(
-          color: _ink.withValues(alpha: active ? 0.45 : 0.2),
+          color: context.appPrimary.withValues(alpha: active ? 0.45 : 0.2),
         ),
       ),
       child: Column(
@@ -207,13 +205,13 @@ class _PrayerApproachCard extends StatelessWidget {
                   style: GoogleFonts.cairo(
                     fontSize: 15,
                     fontWeight: FontWeight.w600,
-                    color: _ink,
+                    color: context.appPrimary,
                   ),
                 ),
               ),
               Switch(
                 value: on,
-                activeThumbColor: _terracotta,
+                activeThumbColor: context.appPrimary,
                 onChanged: enabled ? onToggle : null,
               ),
             ],
@@ -235,14 +233,14 @@ class _PrayerApproachCard extends StatelessWidget {
                         fontSize: 30,
                         height: 1.1,
                         fontWeight: FontWeight.w700,
-                        color: active ? _ink : _ink.withValues(alpha: 0.45),
+                        color: active ? context.appPrimary : context.appPrimary.withValues(alpha: 0.45),
                       ),
                     ),
                     Text(
                       'دقيقة',
                       style: GoogleFonts.cairo(
                         fontSize: 11,
-                        color: _ink.withValues(alpha: 0.8),
+                        color: context.appPrimary.withValues(alpha: 0.8),
                       ),
                     ),
                   ],
@@ -259,7 +257,7 @@ class _PrayerApproachCard extends StatelessWidget {
             clock,
             style: GoogleFonts.cairo(
               fontSize: 12,
-              color: _ink.withValues(alpha: 0.85),
+              color: context.appPrimary.withValues(alpha: 0.85),
             ),
           ),
         ],
@@ -280,8 +278,8 @@ class _StepButton extends StatelessWidget {
       onPressed: onTap,
       icon: Icon(icon, size: 20),
       style: IconButton.styleFrom(
-        backgroundColor: _terracotta.withValues(alpha: onTap == null ? 0.1 : 0.18),
-        foregroundColor: _ink,
+        backgroundColor: context.appPrimary.withValues(alpha: onTap == null ? 0.1 : 0.18),
+        foregroundColor: context.appPrimary,
       ),
     );
   }

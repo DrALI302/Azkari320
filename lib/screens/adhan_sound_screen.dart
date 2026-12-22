@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../services/notification_service.dart';
+import '../theme/app_theme.dart';
 import '../services/prayer_service.dart';
 
-const _ink = Color(0xFF1B5E20);
 
 /// What sound the adhan plays, how loud, and whether the screen opens with it.
 ///
@@ -151,7 +151,7 @@ class _AdhanSoundScreenState extends State<AdhanSoundScreen> {
                           'لكل صلاة صوتها. التسجيلات المرخّصة موجودة دائماً، '
                           'وتسجيلاتك الخاصة تظهر في البيلد الشخصي.',
                           style: GoogleFonts.cairo(
-                              fontSize: 11.5, height: 1.6, color: _ink),
+                              fontSize: 11.5, height: 1.6, color: context.appPrimary),
                         ),
                         const SizedBox(height: 8),
                         for (final key in PrayerKey.values)
@@ -205,7 +205,7 @@ class _AdhanSoundScreenState extends State<AdhanSoundScreen> {
                         Text(
                           'مستوى صوت شاشة الأذان، منفصل عن صوت التنبيهات.',
                           style: GoogleFonts.cairo(
-                              fontSize: 11.5, height: 1.6, color: _ink),
+                              fontSize: 11.5, height: 1.6, color: context.appPrimary),
                         ),
                         Slider(
                           value: s.adhanVolume,

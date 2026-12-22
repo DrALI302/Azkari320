@@ -11,15 +11,16 @@ import 'package:azkari5/data/prayer_azkar.dart';
 import 'package:azkari5/models/app_settings.dart';
 import 'package:azkari5/screens/adhan_sound_screen.dart';
 import 'package:azkari5/screens/approach_screen.dart';
+import 'package:azkari5/screens/donate_screen.dart';
 import 'package:azkari5/screens/fasting_screen.dart';
 import 'package:azkari5/screens/menu_screen.dart';
 import 'package:azkari5/screens/more_screen.dart';
 import 'package:azkari5/screens/prayer_azkar_screen.dart';
+import 'package:azkari5/screens/prayer_month_screen.dart';
 import 'package:azkari5/screens/settings_screen.dart';
 import 'package:azkari5/models/section.dart';
 import 'package:azkari5/models/zekr.dart';
 import 'package:azkari5/screens/azkar_screen.dart';
-import 'package:azkari5/services/storage_service.dart';
 import 'package:azkari5/screens/takbir_screen.dart';
 import 'package:azkari5/theme/app_theme.dart';
 
@@ -213,6 +214,71 @@ void main() {
       tester,
       '10b-after-prayer',
       AzkarScreen(sectionId: section.id, settings: const AppSettings()),
+    );
+  });
+
+  testWidgets('prayer month table', (tester) async {
+    await render(tester, '11-month-table', const PrayerMonthScreen());
+  });
+
+  testWidgets('donate', (tester) async {
+    await render(
+      tester,
+      '12-donate',
+      DonateScreen(onShare: () {}, onRate: () {}),
+    );
+  });
+
+  testWidgets('prayer month table, hijri', (tester) async {
+    await render(tester, '11b-month-hijri', const PrayerMonthScreen());
+    await tester.tap(find.text('تقويم هجري'));
+    for (var i = 0; i < 6; i++) {
+      await tester.pump(const Duration(milliseconds: 120));
+    }
+    await expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile('renders/11b-month-hijri.png'),
+    );
+  });
+
+  testWidgets('salawat reminder settings, after removing the two rows', (tester) async {
+    await render(
+      tester,
+      '04b-salawat',
+      SettingsScreen(settings: const AppSettings(), onSettingsChanged: (_) {}),
+    );
+    // Scroll down to the الصلاة على النبي block, where the two removed rows
+    // used to sit.
+    for (var i = 0;
+        i < 14 && find.text('عدد التكرارات').evaluate().isEmpty;
+        i++) {
+      await tester.drag(find.byType(Scaffold).first, const Offset(0, -320));
+      await tester.pump(const Duration(milliseconds: 120));
+    }
+    for (var i = 0; i < 6; i++) {
+      await tester.pump(const Duration(milliseconds: 120));
+    }
+    await expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile('renders/04b-salawat.png'),
+    );
+  });
+
+  testWidgets('home grid, dark theme', (tester) async {
+    await render(
+      tester,
+      '01b-home-dark',
+      MenuScreen(settings: const AppSettings(), onSettingsChanged: (_) {}),
+      dark: true,
+    );
+  });
+
+  testWidgets('more, dark theme', (tester) async {
+    await render(
+      tester,
+      '05b-more-dark',
+      MoreScreen(settings: const AppSettings(), onSettingsChanged: (_) {}),
+      dark: true,
     );
   });
 }

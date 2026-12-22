@@ -4,8 +4,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../data/prayer_azkar.dart';
 import '../services/notification_service.dart';
+import '../theme/app_theme.dart';
 
-const _ink = Color(0xFF1B5E20);
 
 /// One of the extra sections from المزيد: a daily reminder with its own switch
 /// and time, and — where the text is sourced — the azkar that belong to it.
@@ -182,7 +182,7 @@ class _SpecialReminderScreenState extends State<SpecialReminderScreen> {
                                 style: GoogleFonts.cairo(
                                     fontSize: 11.5,
                                     height: 1.5,
-                                    color: _ink.withValues(alpha: 0.85)),
+                                    color: context.appPrimary.withValues(alpha: 0.85)),
                               ),
                             ],
                           ),

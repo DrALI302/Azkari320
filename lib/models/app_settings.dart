@@ -36,7 +36,7 @@ class AppSettings {
     this.fontWeight = FontWeight.w400,
     this.textAlign = TextAlign.right,
     this.hideCompleted = true,
-    this.isDark = true,
+    this.isDark = false,
     this.themeColor = AppThemeColor.green,
     this.morningReminderEnabled = false,
     this.morningReminderHour = 6,
@@ -154,7 +154,7 @@ class AppSettings {
       fontWeight: _weightFromString(json['fontWeight'] as String?),
       textAlign: _alignFromString(json['textAlign'] as String?),
       hideCompleted: json['hideCompleted'] as bool? ?? true,
-      isDark: json['isDark'] as bool? ?? true,
+      isDark: json['isDark'] as bool? ?? false,
       themeColor: _themeColorFromString(json['themeColor'] as String?),
       morningReminderEnabled:
           json['morningReminderEnabled'] as bool? ?? false,
