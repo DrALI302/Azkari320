@@ -23,21 +23,27 @@ class ClockText extends StatelessWidget {
     final m = time.minute.toString().padLeft(2, '0');
     final base = style ??
         GoogleFonts.cairo(fontSize: 15, fontWeight: FontWeight.w600);
-    return Directionality(
-      textDirection: TextDirection.ltr,
-      child: Row(
+    // English AM/PM is wider than ص/م, so the pair has to be able to shrink
+    // inside the narrow prayer cell instead of overflowing it.
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      alignment: Alignment.center,
+      child: Directionality(
+        textDirection: TextDirection.ltr,
+        child: Row(
         mainAxisSize: MainAxisSize.min,
         textDirection: TextDirection.ltr,
-        children: [
-          Text(
-            '$h:$m',
-            style: base.copyWith(
-              fontFeatures: const [FontFeature.tabularFigures()],
+          children: [
+            Text(
+              '$h:$m',
+              style: base.copyWith(
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
             ),
-          ),
-          const SizedBox(width: 3),
-          Text(formatClockMarker(time), style: base),
-        ],
+            const SizedBox(width: 3),
+            Text(formatClockMarker(time), style: base),
+          ],
+        ),
       ),
     );
   }
