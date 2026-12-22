@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:share_plus/share_plus.dart';
@@ -6,13 +8,26 @@ import 'package:url_launcher/url_launcher.dart';
 import '../models/app_settings.dart';
 import 'home_screen.dart';
 import 'mushaf_screen.dart';
+import 'prayer_azkar_screen.dart';
 import 'qibla_screen.dart';
 import 'tasbeeh_hub_screen.dart';
+import 'tasbeeh_screen.dart';
 import 'prayer_dashboard_screen.dart';
+import 'prayer_settings_screen.dart';
 import 'salawat_screen.dart';
 import 'settings_screen.dart';
 
-/// The home menu: a grid of labelled tiles, one per thing the app really does.
+/// The colours of the home grid: a warm gold ground, tiles a shade lighter,
+/// and one deep maroon for the borders, the icons and the labels.
+class HomePalette {
+  static const ground = [Color(0xFFB7A45E), Color(0xFFEFE3C2), Color(0xFFC9A24B)];
+  static const tile = [Color(0xFFF2DCA9), Color(0xFFE2C084)];
+  static const ink = Color(0xFF8A4B3A);
+  static const header = Color(0xFFC0614A);
+}
+
+/// The home menu: a grid of labelled tiles, one per thing the app really does,
+/// in the order he arranged them.
 class MenuScreen extends StatelessWidget {
   final AppSettings settings;
   final ValueChanged<AppSettings> onSettingsChanged;
@@ -62,13 +77,10 @@ class MenuScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
-
     final tiles = <_MenuTile>[
       _MenuTile(
         label: 'مواقيت الصلاة',
-        icon: Icons.access_time_filled_rounded,
+        icon: Icons.mosque_rounded,
         onTap: () => _push(
           context,
           PrayerDashboardScreen(
@@ -78,8 +90,28 @@ class MenuScreen extends StatelessWidget {
         ),
       ),
       _MenuTile(
-        label: 'الأذكار',
+        label: 'اتجاه القبلة',
+        icon: Icons.explore_rounded,
+        onTap: () => _push(context, const QiblaScreen()),
+      ),
+      _MenuTile(
+        label: 'اوقات الصلاة',
+        icon: Icons.schedule_rounded,
+        onTap: () => _push(context, const PrayerSettingsScreen()),
+      ),
+      _MenuTile(
+        label: 'المسحة الإلكترونية',
+        icon: Icons.touch_app_rounded,
+        onTap: () => _push(context, const TasbeehScreen()),
+      ),
+      _MenuTile(
+        label: 'خاتم القرآن',
         icon: Icons.menu_book_rounded,
+        onTap: () => _push(context, const MushafScreen()),
+      ),
+      _MenuTile(
+        label: 'أذكار المسلم',
+        icon: Icons.volunteer_activism_rounded,
         onTap: () => _push(
           context,
           HomeScreen(
@@ -89,19 +121,9 @@ class MenuScreen extends StatelessWidget {
         ),
       ),
       _MenuTile(
-        label: 'اتجاه القبلة',
-        icon: Icons.explore_rounded,
-        onTap: () => _push(context, const QiblaScreen()),
-      ),
-      _MenuTile(
-        label: 'المصحف',
-        icon: Icons.auto_stories_rounded,
-        onTap: () => _push(context, const MushafScreen()),
-      ),
-      _MenuTile(
-        label: 'التسبيح',
-        icon: Icons.radio_button_checked_rounded,
-        onTap: () => _push(context, const TasbeehHubScreen()),
+        label: 'مشاركة التطبيق',
+        icon: Icons.share_rounded,
+        onTap: _shareApp,
       ),
       _MenuTile(
         label: 'الصلاة على النبي',
@@ -109,17 +131,22 @@ class MenuScreen extends StatelessWidget {
         onTap: () => _push(context, const SalawatScreen()),
       ),
       _MenuTile(
-        label: 'مشاركة التطبيق',
-        icon: Icons.share_rounded,
-        onTap: _shareApp,
+        label: 'أذكار الصلاة',
+        icon: Icons.self_improvement_rounded,
+        onTap: () => _push(context, const PrayerAzkarScreen()),
       ),
       _MenuTile(
-        label: 'تقييم التطبيق',
+        label: 'تقيم التطبيق',
         icon: Icons.star_rounded,
         onTap: _rateApp,
       ),
       _MenuTile(
-        label: 'الإعدادات',
+        label: 'تسبيح',
+        icon: Icons.radio_button_checked_rounded,
+        onTap: () => _push(context, const TasbeehHubScreen()),
+      ),
+      _MenuTile(
+        label: 'اعدادات',
         icon: Icons.settings_rounded,
         onTap: () => _push(
           context,
@@ -138,25 +165,38 @@ class MenuScreen extends StatelessWidget {
         onBack?.call();
       },
       child: Scaffold(
-      appBar: AppBar(title: const Text('أذكاري')),
-      body: SafeArea(
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            final columns = constraints.maxWidth > 600 ? 4 : 3;
-            return GridView.count(
-              padding: const EdgeInsets.all(16),
-              crossAxisCount: columns,
-              mainAxisSpacing: 14,
-              crossAxisSpacing: 14,
-              childAspectRatio: 0.82,
-              children: [
-                for (final tile in tiles)
-                  _TileButton(tile: tile, scheme: scheme),
-              ],
-            );
-          },
+        extendBodyBehindAppBar: false,
+        appBar: AppBar(
+          title: const Text('أذكاري'),
+          backgroundColor: HomePalette.header,
+          foregroundColor: Colors.white,
+          elevation: 0,
         ),
-      ),
+        body: Stack(
+          children: [
+            const Positioned.fill(child: _HomeGround()),
+            SafeArea(
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  final columns = constraints.maxWidth > 600 ? 4 : 3;
+                  return GridView.builder(
+                    padding: const EdgeInsets.fromLTRB(16, 18, 16, 24),
+                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: columns,
+                      mainAxisSpacing: 18,
+                      crossAxisSpacing: 12,
+                      // Square icon plus the pill underneath.
+                      childAspectRatio: 0.74,
+                    ),
+                    itemCount: tiles.length,
+                    itemBuilder: (context, index) =>
+                        _TileButton(tile: tiles[index]),
+                  );
+                },
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -174,48 +214,143 @@ class _MenuTile {
   });
 }
 
-class _TileButton extends StatelessWidget {
-  final _MenuTile tile;
-  final ColorScheme scheme;
-
-  const _TileButton({required this.tile, required this.scheme});
+/// The gold ground with a faint geometric pattern, drawn rather than shipped as
+/// an image so it stays sharp at every size and adds nothing to the APK.
+class _HomeGround extends StatelessWidget {
+  const _HomeGround();
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: scheme.primaryContainer.withValues(alpha: 0.35),
-      borderRadius: BorderRadius.circular(22),
+    return DecoratedBox(
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: HomePalette.ground,
+          stops: [0.0, 0.45, 1.0],
+        ),
+      ),
+      child: CustomPaint(painter: _PatternPainter()),
+    );
+  }
+}
+
+class _PatternPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = const Color(0x14FFFFFF)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.2;
+
+    // Interlocking eight-point stars on a diagonal lattice: quiet, tileable,
+    // and unmistakably a pattern rather than a picture.
+    const step = 64.0;
+    for (double y = -step; y < size.height + step; y += step) {
+      for (double x = -step; x < size.width + step; x += step) {
+        final ox = ((y / step).round().isEven) ? 0.0 : step / 2;
+        _star(canvas, Offset(x + ox, y), step * 0.34, paint);
+      }
+    }
+
+    // A soft light down the middle, so the grid reads against the pattern.
+    canvas.drawRect(
+      Rect.fromLTWH(0, 0, size.width, size.height),
+      Paint()
+        ..shader = const RadialGradient(
+          center: Alignment(0, -0.15),
+          radius: 1.1,
+          colors: [Color(0x22FFFFFF), Color(0x00FFFFFF)],
+        ).createShader(Rect.fromLTWH(0, 0, size.width, size.height)),
+    );
+  }
+
+  void _star(Canvas canvas, Offset c, double r, Paint paint) {
+    final path = Path();
+    for (var i = 0; i < 16; i++) {
+      final angle = (i * math.pi) / 8 - math.pi / 2;
+      final radius = i.isEven ? r : r * 0.52;
+      final p = Offset(
+        c.dx + radius * math.cos(angle),
+        c.dy + radius * math.sin(angle),
+      );
+      if (i == 0) {
+        path.moveTo(p.dx, p.dy);
+      } else {
+        path.lineTo(p.dx, p.dy);
+      }
+    }
+    path.close();
+    canvas.drawPath(path, paint);
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+
+class _TileButton extends StatelessWidget {
+  final _MenuTile tile;
+
+  const _TileButton({required this.tile});
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      label: tile.label,
       child: InkWell(
-        borderRadius: BorderRadius.circular(22),
         onTap: tile.onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(10),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Container(
-                width: 54,
-                height: 54,
+        borderRadius: BorderRadius.circular(18),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Expanded(
+              child: Container(
+                width: double.infinity,
                 decoration: BoxDecoration(
-                  color: scheme.primary.withValues(alpha: 0.12),
+                  gradient: const LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: HomePalette.tile,
+                  ),
                   borderRadius: BorderRadius.circular(18),
+                  border: Border.all(color: HomePalette.ink, width: 2),
                 ),
-                child: Icon(tile.icon, size: 30, color: scheme.primary),
+                child: Center(
+                  child: Icon(
+                    tile.icon,
+                    size: 46,
+                    color: HomePalette.ink,
+                  ),
+                ),
               ),
-              const SizedBox(height: 8),
-              Text(
+            ),
+            const SizedBox(height: 6),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 5),
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: HomePalette.tile,
+                ),
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: HomePalette.ink, width: 1.6),
+              ),
+              child: Text(
                 tile.label,
-                textAlign: TextAlign.center,
-                maxLines: 2,
+                maxLines: 1,
                 overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.center,
                 style: GoogleFonts.cairo(
-                  fontSize: 12.5,
+                  fontSize: 12,
+                  height: 1.1,
+                  color: HomePalette.ink,
                   fontWeight: FontWeight.w600,
-                  color: scheme.onSurface,
                 ),
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
