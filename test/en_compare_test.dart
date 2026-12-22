@@ -71,8 +71,10 @@ void main() {
       MaterialApp(
         debugShowCheckedModeBanner: false,
         theme: AppTheme.light(),
+        // The app pins the layout to left-to-right for both languages, so the
+        // harness has to do the same or it renders a mirror of the real app.
         builder: (context, widget) => Directionality(
-          textDirection: TextDirection.rtl,
+          textDirection: TextDirection.ltr,
           child: widget ?? const SizedBox.shrink(),
         ),
         home: child,

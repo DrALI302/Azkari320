@@ -27,6 +27,15 @@ import 'more_screen.dart';
 String _failed(String ar, String en, String? err) =>
     '${L.pick(ar, en)}: ${err ?? L.pick('خطأ غير معروف', 'unknown error')}';
 
+/// A segmented-button label that shrinks rather than wrapping onto two lines.
+Widget _segmentLabel(BuildContext context, String text) => Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 2),
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Text(text, maxLines: 1),
+      ),
+    );
+
 class SettingsScreen extends StatefulWidget {
   final AppSettings settings;
   final ValueChanged<AppSettings> onSettingsChanged;
@@ -713,19 +722,19 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     segments: [
                       ButtonSegment(
                         value: FontWeight.w400,
-                        label: Text(L.pick('خفيف', "Light")),
+                        label: _segmentLabel(context, L.pick('خفيف', "Light")),
                       ),
                       ButtonSegment(
                         value: FontWeight.w400,
-                        label: Text(L.pick('عادي', "Regular")),
+                        label: _segmentLabel(context, L.pick('عادي', "Regular")),
                       ),
                       ButtonSegment(
                         value: FontWeight.w600,
-                        label: Text(L.pick('متوسط', "Medium")),
+                        label: _segmentLabel(context, L.pick('متوسط', "Medium")),
                       ),
                       ButtonSegment(
                         value: FontWeight.w700,
-                        label: Text(L.pick('عريض', "Bold")),
+                        label: _segmentLabel(context, L.pick('عريض', "Bold")),
                       ),
                     ],
                     selected: {_settings.fontWeight},
@@ -833,17 +842,17 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       ButtonSegment(
                         value: TextAlign.right,
                         icon: Icon(Icons.format_align_right),
-                        label: Text(L.pick('يمين', "Right")),
+                        label: _segmentLabel(context, L.pick('يمين', "Right")),
                       ),
                       ButtonSegment(
                         value: TextAlign.center,
                         icon: Icon(Icons.format_align_center),
-                        label: Text(L.pick('وسط', "Centre")),
+                        label: _segmentLabel(context, L.pick('وسط', "Centre")),
                       ),
                       ButtonSegment(
                         value: TextAlign.left,
                         icon: Icon(Icons.format_align_left),
-                        label: Text(L.pick('يسار', "Left")),
+                        label: _segmentLabel(context, L.pick('يسار', "Left")),
                       ),
                     ],
                     selected: {_settings.textAlign},
