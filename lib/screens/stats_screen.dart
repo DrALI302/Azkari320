@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../services/stats_service.dart';
+import '../l10n/app_strings.dart';
 
 class StatsScreen extends StatefulWidget {
   const StatsScreen({super.key});
@@ -30,7 +31,7 @@ class _StatsScreenState extends State<StatsScreen> {
     });
   }
 
-  static const _weekdayLabels = ['اثنين', 'ثلاثاء', 'أربعاء', 'خميس', 'جمعة', 'سبت', 'أحد'];
+  static final _weekdayLabels = [L.pick('اثنين', "Mon"), L.pick('ثلاثاء', "Tue"), L.pick('أربعاء', "Wed"), L.pick('خميس', "Thu"), L.pick('جمعة', "Fri"), L.pick('سبت', "Sat"), L.pick('أحد', "Sun")];
 
   String _weekdayLabel(DateTime day) => _weekdayLabels[day.weekday - 1];
 
@@ -39,7 +40,7 @@ class _StatsScreenState extends State<StatsScreen> {
     final theme = Theme.of(context);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('الإحصائيات')),
+      appBar: AppBar(title: Text(L.pick('الإحصائيات', "Statistics"))),
       body: _isLoading
           ? const Center(child: CircularProgressIndicator())
           : RefreshIndicator(
@@ -52,7 +53,7 @@ class _StatsScreenState extends State<StatsScreen> {
                       Expanded(
                         child: _StatCard(
                           icon: Icons.today_rounded,
-                          label: 'اليوم',
+                          label: L.pick('اليوم', "Today"),
                           value: '${_summary.todayCount}',
                           color: theme.colorScheme.primary,
                         ),
@@ -61,7 +62,7 @@ class _StatsScreenState extends State<StatsScreen> {
                       Expanded(
                         child: _StatCard(
                           icon: Icons.calendar_view_week_rounded,
-                          label: 'هذا الأسبوع',
+                          label: L.pick('هذا الأسبوع', "This week"),
                           value: '${_summary.last7DaysCount}',
                           color: theme.colorScheme.primary,
                         ),
@@ -71,14 +72,14 @@ class _StatsScreenState extends State<StatsScreen> {
                   const SizedBox(height: 12),
                   _StatCard(
                     icon: Icons.emoji_events_rounded,
-                    label: 'إجمالي الأذكار المكتملة',
+                    label: L.pick('إجمالي الأذكار المكتملة', "Total azkar completed"),
                     value: '${_summary.totalCompleted}',
                     color: Colors.amber.shade700,
                     isWide: true,
                   ),
                   const SizedBox(height: 20),
                   Text(
-                    'النشاط خلال ٧ أيام',
+                    L.pick('النشاط خلال ٧ أيام', "Activity over 7 days"),
                     style: GoogleFonts.cairo(
                       fontSize: 15,
                       fontWeight: FontWeight.bold,
@@ -99,9 +100,9 @@ class _StatsScreenState extends State<StatsScreen> {
                   if (_summary.mostUsedSection != null)
                     _RankedCard(
                       icon: Icons.folder_special_rounded,
-                      title: 'الأكثر استخداماً',
+                      title: L.pick('الأكثر استخداماً', "Most used"),
                       stat: _summary.mostUsedSection!,
-                      unitLabel: 'مرة',
+                      unitLabel: L.pick('مرة', "times"),
                       color: theme.colorScheme.primary,
                     ),
                   if (_summary.mostUsedSection != null)
@@ -109,9 +110,9 @@ class _StatsScreenState extends State<StatsScreen> {
                   if (_summary.mostRepeatedZekr != null)
                     _RankedCard(
                       icon: Icons.repeat_rounded,
-                      title: 'الأكثر تكراراً',
+                      title: L.pick('الأكثر تكراراً', "Most repeated"),
                       stat: _summary.mostRepeatedZekr!,
-                      unitLabel: 'مرة',
+                      unitLabel: L.pick('مرة', "times"),
                       color: theme.colorScheme.primary,
                     ),
                   if (_summary.totalCompleted == 0)
@@ -127,7 +128,7 @@ class _StatsScreenState extends State<StatsScreen> {
                           ),
                           const SizedBox(height: 12),
                           Text(
-                            'ابدأ بذكر الله وستظهر إحصائياتك هنا',
+                            L.pick('ابدأ بذكر الله وستظهر إحصائياتك هنا', "Start remembering Allah and your statistics will appear here"),
                             style: GoogleFonts.cairo(
                               color: theme.colorScheme.onSurface
                                   .withValues(alpha: 0.6),

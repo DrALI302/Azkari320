@@ -103,7 +103,7 @@ class MenuScreen extends StatelessWidget {
         onTap: () => _push(
           context,
           PrayerDashboardScreen(
-            continueLabel: 'رجوع',
+            continueLabel: L.pick('رجوع', "Back"),
             onContinue: () => Navigator.pop(context),
           ),
         ),

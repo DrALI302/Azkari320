@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import '../l10n/app_strings.dart';
 import '../services/prayer_service.dart';
 
 /// Qibla direction. The bearing to the Kaaba is pure maths and is shown as a
@@ -154,7 +155,7 @@ class _QiblaScreenState extends State<QiblaScreen> {
     final aligned = diff != null && diff.abs() <= 5;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('اتجاه القبلة')),
+      appBar: AppBar(title: Text(L.pick('اتجاه القبلة', "Qibla direction"))),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : ListView(
@@ -214,10 +215,10 @@ class _QiblaScreenState extends State<QiblaScreen> {
                   Center(
                     child: Text(
                       heading == null
-                          ? 'الجهاز مابيبعتش قراءة بوصلة، فاستخدم الرقم ده مع بوصلة أو خرائط'
+                          ? L.pick('الجهاز مابيبعتش قراءة بوصلة، فاستخدم الرقم ده مع بوصلة أو خرائط', "The device sends no compass reading, so use this number with a compass or a map")
                           : aligned
-                              ? 'أنت في اتجاه القبلة ✅'
-                              : 'لفّ الجهاز ${diff! > 0 ? 'يمين' : 'شمال'} '
+                              ? L.pick('أنت في اتجاه القبلة ✅', "You are facing the qibla ✅")
+                              : 'لفّ الجهاز ${diff! > 0 ? L.pick('يمين', "right") : L.pick('شمال', "left")} '
                                   '${diff.abs().toStringAsFixed(0)}°',
                       textAlign: TextAlign.center,
                       style: GoogleFonts.cairo(
@@ -317,7 +318,7 @@ class _Dial extends StatelessWidget {
           child: Padding(
             padding: const EdgeInsets.only(top: 30),
             child: Text(
-              'ش',
+              L.pick('ش', "N"),
               style: GoogleFonts.cairo(
                 fontSize: 16,
                 fontWeight: FontWeight.w700,

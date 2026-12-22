@@ -104,7 +104,7 @@ class _HomeScreenState extends State<HomeScreen> {
     if (name == null || !mounted) return;
 
     if (_sections.any((s) => s.name == name)) {
-      _showSnackBar('القسم موجود بالفعل');
+      _showSnackBar(L.pick('القسم موجود بالفعل', "That section already exists"));
       return;
     }
 
@@ -121,14 +121,14 @@ class _HomeScreenState extends State<HomeScreen> {
   Future<void> _editSection(Section section) async {
     final name = await showSectionSheet(
       context: context,
-      title: 'تعديل القسم',
+      title: L.pick('تعديل القسم', "Edit section"),
       initialName: section.name,
-      confirmLabel: 'حفظ',
+      confirmLabel: L.pick('حفظ', "Save"),
     );
     if (name == null || !mounted) return;
 
     if (_sections.any((s) => s.id != section.id && s.name == name)) {
-      _showSnackBar('القسم موجود بالفعل');
+      _showSnackBar(L.pick('القسم موجود بالفعل', "That section already exists"));
       return;
     }
 
@@ -141,7 +141,7 @@ class _HomeScreenState extends State<HomeScreen> {
   Future<void> _deleteSection(Section section) async {
     final confirmed = await showConfirmDialog(
       context: context,
-      title: 'حذف القسم',
+      title: L.pick('حذف القسم', "Delete section"),
       message: 'هل أنت متأكد من حذف "${section.name}" وجميع أذكاره؟',
     );
 
@@ -156,7 +156,7 @@ class _HomeScreenState extends State<HomeScreen> {
       SnackBar(
         content: Text('تم حذف "${section.name}"'),
         action: SnackBarAction(
-          label: 'تراجع',
+          label: L.pick('تراجع', "Undo"),
           onPressed: () => _undoDeleteSection(trashId),
         ),
       ),
@@ -226,23 +226,23 @@ class _HomeScreenState extends State<HomeScreen> {
                 textAlign: TextAlign.right,
                 style: const TextStyle(color: Colors.white),
                 cursorColor: Colors.white,
-                decoration: const InputDecoration(
-                  hintText: 'بحث في الأقسام والأذكار...',
-                  hintStyle: TextStyle(color: Colors.white70),
+                decoration: InputDecoration(
+                  hintText: L.pick('بحث في الأقسام والأذكار...', "Search sections and azkar..."),
+                  hintStyle: const TextStyle(color: Colors.white70),
                   border: InputBorder.none,
                 ),
               )
-            : const Text('أذكاري'),
+            : Text(L.pick('أذكاري', "My Azkar")),
         actions: [
           if (!_isReorderMode)
             IconButton(
-              tooltip: _isSearching ? 'إغلاق البحث' : 'بحث',
+              tooltip: _isSearching ? L.pick('إغلاق البحث', "Close search") : L.pick('بحث', "Search"),
               onPressed: _toggleSearch,
               icon: Icon(_isSearching ? Icons.close : Icons.search),
             ),
           if (!_isSearching && _sections.length > 1)
             IconButton(
-              tooltip: _isReorderMode ? 'إنهاء الترتيب' : 'ترتيب الأقسام',
+              tooltip: _isReorderMode ? L.pick('إنهاء الترتيب', "Finish reordering") : L.pick('ترتيب الأقسام', "Reorder sections"),
               onPressed: () {
                 if (_isReorderMode) {
                   _finishReorder();
@@ -254,7 +254,7 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           if (!_isSearching && !_isReorderMode)
             PopupMenuButton<String>(
-              tooltip: 'المزيد',
+              tooltip: L.pick('المزيد', "More"),
               icon: const Icon(Icons.more_vert),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(16),
@@ -269,26 +269,26 @@ class _HomeScreenState extends State<HomeScreen> {
                     _openRecycleBin();
                 }
               },
-              itemBuilder: (context) => const [
+              itemBuilder: (context) => [
                 PopupMenuItem(
                   value: 'favorites',
                   child: ListTile(
                     leading: Icon(Icons.star_outline_rounded),
-                    title: Text('المفضلة'),
+                    title: Text(L.pick('المفضلة', "Favourites")),
                   ),
                 ),
                 PopupMenuItem(
                   value: 'stats',
                   child: ListTile(
                     leading: Icon(Icons.bar_chart_rounded),
-                    title: Text('الإحصائيات'),
+                    title: Text(L.pick('الإحصائيات', "Statistics")),
                   ),
                 ),
                 PopupMenuItem(
                   value: 'trash',
                   child: ListTile(
                     leading: Icon(Icons.delete_outline),
-                    title: Text('سلة المحذوفات'),
+                    title: Text(L.pick('سلة المحذوفات', "Recycle bin")),
                   ),
                 ),
               ],

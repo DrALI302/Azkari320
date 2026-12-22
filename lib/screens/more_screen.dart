@@ -46,11 +46,11 @@ class MoreScreen extends StatelessWidget {
               MaterialPageRoute(
                 builder: (_) => SpecialReminderScreen(
                   title: L.t('more.qiyam'),
-                  subtitle: 'تذكير بالوتر وقيام الليل، مع أذكار الوتر بنصها ومصدرها',
-                  body: 'قم إلى الوتر — لا تنسَ وترك الليلة',
+                  subtitle: L.pick('تذكير بالوتر وقيام الليل، مع أذكار الوتر بنصها ومصدرها', "A reminder for Witr and the night prayer, with the Witr azkar in full and their source"),
+                  body: L.pick('قم إلى الوتر — لا تنسَ وترك الليلة', "Stand for Witr — do not forget your Witr tonight"),
                   notificationId: 1201,
                   channelId: 'azkari_qiyam_v1',
-                  channelName: 'قيام الليل',
+                  channelName: L.pick('قيام الليل', "Night prayer"),
                   defaultTime: TimeOfDay(hour: 22, minute: 0),
                   azkarCategoryIds: ['qunut', 'witr_after'],
                 ),
@@ -66,11 +66,11 @@ class MoreScreen extends StatelessWidget {
               MaterialPageRoute(
                 builder: (_) => SpecialReminderScreen(
                   title: L.t('more.friday'),
-                  subtitle: 'تذكير بقراءة سورة الكهف والصلاة على النبي ﷺ',
-                  body: 'يوم الجمعة — اقرأ سورة الكهف وصلّ على النبي ﷺ',
+                  subtitle: L.pick('تذكير بقراءة سورة الكهف والصلاة على النبي ﷺ', "A reminder to read Surat al-Kahf and send salawat on the Prophet ﷺ"),
+                  body: L.pick('يوم الجمعة — اقرأ سورة الكهف وصلّ على النبي ﷺ', "Friday — read Surat al-Kahf and send salawat on the Prophet ﷺ"),
                   notificationId: 1202,
                   channelId: 'azkari_friday_v1',
-                  channelName: 'تذكير يوم الجمعة',
+                  channelName: L.pick('تذكير يوم الجمعة', "Friday reminder"),
                   defaultTime: TimeOfDay(hour: 9, minute: 0),
                   azkarCategoryIds: ['salawat_after'],
                 ),
