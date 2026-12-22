@@ -33,6 +33,7 @@ void main() {
     for (final entry in {
       'Cairo': '/tmp/fonts/Cairo.ttf',
       'Amiri': '/tmp/fonts/Amiri-Regular.ttf',
+      'NotoNaskhArabic': '/tmp/fonts/NotoNaskhArabic.ttf',
       'MaterialIcons':
           '/tmp/flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf',
     }.entries) {

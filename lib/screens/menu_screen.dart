@@ -95,7 +95,7 @@ class MenuScreen extends StatelessWidget {
         onTap: () => _push(context, const QiblaScreen()),
       ),
       _MenuTile(
-        label: 'اوقات الصلاة',
+        label: 'أوقات الصلاة',
         icon: Icons.schedule_rounded,
         onTap: () => _push(context, const PrayerSettingsScreen()),
       ),
@@ -136,7 +136,7 @@ class MenuScreen extends StatelessWidget {
         onTap: () => _push(context, const PrayerAzkarScreen()),
       ),
       _MenuTile(
-        label: 'تقيم التطبيق',
+        label: 'تقييم التطبيق',
         icon: Icons.star_rounded,
         onTap: _rateApp,
       ),
@@ -146,7 +146,7 @@ class MenuScreen extends StatelessWidget {
         onTap: () => _push(context, const TasbeehHubScreen()),
       ),
       _MenuTile(
-        label: 'اعدادات',
+        label: 'إعدادات',
         icon: Icons.settings_rounded,
         onTap: () => _push(
           context,
@@ -338,8 +338,10 @@ class _TileButton extends StatelessWidget {
                 border: Border.all(color: HomePalette.ink, width: 1.6),
               ),
               child: Text(
-                tile.label,
-                maxLines: 2,
+                // One space between words, no leading or trailing space, so the
+                // pill always centres the same way.
+                tile.label.replaceAll(RegExp(r'\s+'), ' ').trim(),
+                maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 textAlign: TextAlign.center,
                 style: GoogleFonts.cairo(
