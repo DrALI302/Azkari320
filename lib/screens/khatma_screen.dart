@@ -3,7 +3,6 @@ import 'package:google_fonts/google_fonts.dart';
 
 import '../l10n/app_strings.dart';
 import '../services/khatma_service.dart';
-import '../theme/app_theme.dart';
 
 /// A khatma plan: reading the whole Qur'an over a chosen number of days, with
 /// the juz he has finished kept, and a plain word when he is behind.

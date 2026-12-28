@@ -4,7 +4,6 @@ import 'package:share_plus/share_plus.dart';
 
 import '../data/situational_azkar.dart';
 import '../l10n/app_strings.dart';
-import '../theme/app_theme.dart';
 
 /// The situations, and the dhikr for the one he is in.
 class SituationalScreen extends StatelessWidget {

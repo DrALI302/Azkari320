@@ -7,7 +7,10 @@ import 'package:google_fonts/google_fonts.dart';
 
 import '../l10n/app_strings.dart';
 import '../widgets/clock_text.dart';
+import '../services/day_context.dart';
 import '../services/prayer_service.dart';
+import '../services/storage_service.dart';
+import '../services/wird_service.dart';
 import 'prayer_settings_screen.dart';
 import 'prayer_month_screen.dart';
 
@@ -39,6 +42,10 @@ class _PrayerDashboardScreenState extends State<PrayerDashboardScreen> {
   DateTime _now = DateTime.now();
   Timer? _timer;
   DateTime? _lastBackPress;
+
+  /// One line about where he stands today, and what belongs to this hour.
+  String _status = '';
+  DayMomentInfo? _moment;
 
   /// Second press within two seconds leaves the app, the first one only warns.
   void _handleBack() {
@@ -77,6 +84,62 @@ class _PrayerDashboardScreenState extends State<PrayerDashboardScreen> {
   Future<void> _load() async {
     final s = await _service.load();
     if (mounted) setState(() => _settings = s);
+    _loadStatus(s);
+  }
+
+  Future<void> _loadStatus(PrayerSettings s) async {
+    try {
+      final sections = await StorageService.instance.loadSections();
+      await WirdService.instance.refresh(sections);
+      final status = await WirdService.instance.statusLine(sections);
+      if (!mounted) return;
+      setState(() {
+        _status = status;
+        _moment = DayContext.now(s);
+      });
+    } catch (_) {
+      // The dashboard works without it.
+    }
+  }
+
+  /// The first thing on the screen: a sentence, not a menu.
+  Widget _statusStrip(ThemeData theme) {
+    final scheme = theme.colorScheme;
+    final moment = _moment;
+    if (_status.isEmpty) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+        decoration: BoxDecoration(
+          color: scheme.primary.withValues(alpha: 0.07),
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: scheme.primary.withValues(alpha: 0.22)),
+        ),
+        child: Row(
+          children: [
+            Icon(
+              moment?.moment == DayMoment.idle
+                  ? Icons.check_circle_outline_rounded
+                  : (moment?.icon ?? Icons.circle_outlined),
+              color: scheme.primary,
+              size: 20,
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                _status,
+                style: GoogleFonts.cairo(
+                  fontSize: 13,
+                  height: 1.5,
+                  color: scheme.onSurface,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 
   Future<void> _openSettings() async {
@@ -137,6 +200,7 @@ class _PrayerDashboardScreenState extends State<PrayerDashboardScreen> {
           child: ListView(
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
             children: [
+              _statusStrip(theme),
               _clockPanel(theme, s),
               const SizedBox(height: 12),
               _countdownPanel(theme, next, remaining),
