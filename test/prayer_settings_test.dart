@@ -72,17 +72,28 @@ void main() {
     expect(PrayerSettings.fromJson(all.toJson()).toJson(), all.toJson());
   });
 
-  test('approach reminders are off until switched on, and sunrise is allowed', () {
-    const off = PrayerSettings();
+  // The day runs as one chain: the warning before the adhan, the adhan, the
+  // iqama, then the post-prayer adhkar. The warning is therefore on by default
+  // now, ten minutes before, and sunrise is included.
+  test('approach reminders are on by default, ten minutes, and sunrise is allowed', () {
+    const defaults = PrayerSettings();
+    expect(defaults.approachFor(PrayerKey.fajr), isTrue);
+    expect(defaults.approachFor(PrayerKey.sunrise), isTrue);
+    expect(defaults.approachMinutesFor(PrayerKey.isha), 10);
+
+    final off = defaults.copyWith(approachEnabled: false);
     expect(off.approachFor(PrayerKey.fajr), isFalse);
 
-    final on = off.copyWith(approachEnabled: true);
+    final on = defaults.copyWith(approachEnabled: true);
     expect(on.approachFor(PrayerKey.fajr), isTrue);
     expect(on.approachFor(PrayerKey.sunrise), isTrue);
-    expect(on.approachMinutesFor(PrayerKey.isha), 15);
+    expect(on.approachMinutesFor(PrayerKey.isha), 10);
 
     final silenced = on.copyWith(approachOn: const {'fajr': false});
     expect(silenced.approachFor(PrayerKey.fajr), isFalse);
     expect(silenced.approachFor(PrayerKey.dhuhr), isTrue);
+
+    final custom = on.copyWith(approachMinutes: const {'isha': 20});
+    expect(custom.approachMinutesFor(PrayerKey.isha), 20);
   });
 }
