@@ -471,36 +471,40 @@ class _DayCard extends StatelessWidget {
             const SizedBox(height: 12),
             Row(
               children: [
-                ...week.asMap().entries.map((entry) {
-                  final done = entry.value;
-                  return Padding(
-                    padding: const EdgeInsets.only(left: 5),
-                    child: Container(
-                      width: 20,
-                      height: 20,
-                      decoration: BoxDecoration(
-                        color: done ? ink : ink.withValues(alpha: 0.10),
-                        borderRadius: BorderRadius.circular(6),
-                        border: Border.all(color: ink.withValues(alpha: 0.35)),
-                      ),
-                    ),
-                  );
-                }),
-                const SizedBox(width: 10),
+                // The words take the room they need; the seven days and the
+                // catch-up button keep a fixed width beside them.
                 Expanded(
                   child: Text(
                     streak > 0
                         ? L.pick('$streak يوم ورا بعض', '$streak days in a row')
                         : L.pick('ابدأ الورد النهاردة', 'Start today'),
+                    maxLines: 2,
                     style: GoogleFonts.cairo(fontSize: 12, color: ink),
                   ),
                 ),
+                const SizedBox(width: 8),
+                ...week.asMap().entries.map((entry) {
+                  final done = entry.value;
+                  return Padding(
+                    padding: const EdgeInsets.only(right: 4),
+                    child: Container(
+                      width: 18,
+                      height: 18,
+                      decoration: BoxDecoration(
+                        color: done ? ink : ink.withValues(alpha: 0.10),
+                        borderRadius: BorderRadius.circular(5),
+                        border: Border.all(color: ink.withValues(alpha: 0.35)),
+                      ),
+                    ),
+                  );
+                }),
                 if (missed != null)
                   TextButton(
                     onPressed: onCatchUp,
                     style: TextButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(horizontal: 10),
-                      minimumSize: const Size(0, 30),
+                      padding: const EdgeInsets.symmetric(horizontal: 8),
+                      minimumSize: const Size(0, 28),
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                     ),
                     child: Text(
                       L.pick('الحقها', 'Catch up'),

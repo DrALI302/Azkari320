@@ -152,20 +152,22 @@ class _SituationDetailScreenState extends State<SituationDetailScreen> {
                     const SizedBox(height: 10),
                     Row(
                       children: [
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                          decoration: BoxDecoration(
-                            color: theme.colorScheme.primary.withValues(alpha: 0.12),
-                            borderRadius: BorderRadius.circular(20),
-                          ),
-                          child: Text(
-                            done ? L.pick('تم', 'Done') : '$left / ${zekr.repeat}',
-                            style: GoogleFonts.cairo(
-                              fontWeight: FontWeight.bold,
-                              color: theme.colorScheme.primary,
+                        if (done || zekr.repeat > 1)
+                          Container(
+                            padding:
+                                const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                            decoration: BoxDecoration(
+                              color: theme.colorScheme.primary.withValues(alpha: 0.12),
+                              borderRadius: BorderRadius.circular(20),
+                            ),
+                            child: Text(
+                              done ? L.pick('تم', 'Done') : '$left / ${zekr.repeat}',
+                              style: GoogleFonts.cairo(
+                                fontWeight: FontWeight.bold,
+                                color: theme.colorScheme.primary,
+                              ),
                             ),
                           ),
-                        ),
                         const Spacer(),
                         IconButton(
                           tooltip: L.pick('مشاركة', 'Share'),
