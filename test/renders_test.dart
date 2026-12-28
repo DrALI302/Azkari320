@@ -142,7 +142,38 @@ void main() {
     );
   }
 
+  /// Sections that are partly read, so the day card at the top of the home
+  /// screen has something true to say in the render.
+  String seededSections() => jsonEncode([
+        {
+          'id': 'morning',
+          'name': 'أذكار الصباح',
+          'lastModified': DateTime.now().toIso8601String(),
+          'azkar': [
+            {'id': 'm1', 'title': 'الصباح', 'text': 'أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ', 'repeat': 1, 'remaining': 0},
+            {'id': 'm2', 'title': 'التسبيح', 'text': 'سُبْحَانَ اللهِ وَبِحَمْدِهِ', 'repeat': 3, 'remaining': 2},
+          ],
+        },
+        {
+          'id': 'evening',
+          'name': 'أذكار المساء',
+          'lastModified': DateTime.now().toIso8601String(),
+          'azkar': [
+            {'id': 'e1', 'title': 'المساء', 'text': 'أَمْسَيْنَا وَأَمْسَى الْمُلْكُ لِلَّهِ', 'repeat': 1, 'remaining': 1},
+          ],
+        },
+      ]);
+
   testWidgets('home grid', (tester) async {
+    SharedPreferences.setMockInitialValues({
+      'prayer_settings_v1': jsonEncode({
+        'cityName': 'ملوي',
+        'cityGovernorate': 'المنيا',
+        'latitude': 27.7319,
+        'longitude': 30.8411,
+      }),
+      'sections_v2': seededSections(),
+    });
     await render(
       tester,
       '01-home',

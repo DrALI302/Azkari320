@@ -316,7 +316,8 @@ class _MenuScreenState extends State<MenuScreen> with WidgetsBindingObserver {
                   final columns = constraints.maxWidth > 600 ? 4 : 3;
                   return CustomScrollView(
                     slivers: [
-                      SliverPadding(
+                      if (_status.isNotEmpty || _week.isNotEmpty)
+                        SliverPadding(
                         padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
                         sliver: SliverToBoxAdapter(
                           child: _DayCard(
