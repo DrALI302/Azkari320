@@ -61,7 +61,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
   /// setting does not re-post the notification.
   late bool _barWasEnabled;
 
-  @override
   DateTime? _lastWatchdogCheck;
   bool? _batteryExempt;
   int _standbyBucket = -1;

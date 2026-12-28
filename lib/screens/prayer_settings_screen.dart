@@ -25,7 +25,6 @@ class _PrayerSettingsScreenState extends State<PrayerSettingsScreen> {
   final _latCtrl = TextEditingController();
   final _lngCtrl = TextEditingController();
 
-  @override
   bool? _fullScreenAllowed;
   List<String> _personalAdhanKeys = const [];
 
