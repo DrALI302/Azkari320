@@ -30,6 +30,11 @@ permissions:
 jobs:
   apk:
     runs-on: ubuntu-latest
+    env:
+      # android/app/src/personal/res/raw holds Ali's own four adhan recordings
+      # and Gradle only compiles that folder when this is true. Without it the
+      # build silently ships the fallback recording instead of his voices.
+      PERSONAL_ADHAN: "true"
     steps:
       - uses: actions/checkout@v4
 
@@ -93,6 +98,28 @@ jobs:
         run: |
           APKSIGNER=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort | tail -1)
           "$APKSIGNER" verify --print-certs azkari-arm64.apk | head -5
+
+      - name: Prove his four adhan recordings are inside the APK
+        run: |
+          python3 - <<'PY'
+          import sys, zipfile
+          # His four recordings, by size. A build that lost them ships the
+          # fallback voice instead, and he hears the wrong adhan.
+          want = {
+              888357: 'إسلام صبحي',
+              664031: 'ناصر القطامي',
+              1081009: 'محمد جازي',
+              979435: 'عمر هشام',
+          }
+          z = zipfile.ZipFile('azkari-arm64.apk')
+          sizes = {i.file_size for i in z.infolist() if i.filename.endswith('.ogg')}
+          missing = [name for size, name in want.items() if size not in sizes]
+          print('ogg sizes in the APK:', sorted(sizes))
+          if missing:
+              print('MISSING:', ', '.join(missing))
+              sys.exit(1)
+          print('all four of his recordings are in the APK')
+          PY
 
       - uses: actions/upload-artifact@v4
         with:
