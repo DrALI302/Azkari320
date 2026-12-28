@@ -112,6 +112,17 @@ class DigitalCounterService {
     return _toState(data);
   }
 
+  /// Re-reads the stored entry from disk.
+  ///
+  /// The notification bar and the home-screen widget write this same entry from
+  /// native code, and SharedPreferences keeps a cached copy per process, so the
+  /// cache can be behind by however many taps happened in the shade. Call this
+  /// before [load] whenever the app returns to the foreground.
+  Future<void> reloadFromDisk() async {
+    final p = await _p;
+    await p.reload();
+  }
+
   /// Registers one tap: bumps current/total/today counts, haptic-cycle
   /// completion is signalled via [CounterState.cyclesCompleted] increasing.
   Future<CounterState> increment() async {

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The widget's own colours, taken from the app's palette so the tile on the
+     home screen looks like the app rather than like a second app. -->
+<resources>
+    <color name="widget_bg">#FFFDF6</color>
+    <color name="widget_ink">#1B5E20</color>
+    <color name="widget_ink_soft">#6B7A6D</color>
+    <color name="widget_gold">#8D6E00</color>
+    <color name="widget_divider">#E3D9B8</color>
+    <color name="widget_btn_ink">#FFFDF6</color>
+    <color name="widget_btn_bg">#1B5E20</color>
+</resources>

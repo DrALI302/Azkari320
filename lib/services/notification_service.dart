@@ -584,6 +584,8 @@ class NotificationService {
     required String sound,
     required double volume,
     String path = '',
+    DateTime? prayerTime,
+    int iqamaMinutes = 15,
   }) async {
     try {
       final ok = await _powerChannel.invokeMethod<bool>('showAdhanScreen', {
@@ -591,6 +593,10 @@ class NotificationService {
         'sound': sound,
         'volume': volume,
         'path': path,
+        // The screen counts down to the iqama from the prayer itself, so a
+        // recording that starts late never pushes the iqama back.
+        'prayerAt': prayerTime?.millisecondsSinceEpoch ?? 0,
+        'iqamaMinutes': iqamaMinutes,
       });
       return ok ?? false;
     } catch (e) {

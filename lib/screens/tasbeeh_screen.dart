@@ -14,6 +14,7 @@ class TasbeehScreen extends StatelessWidget {
       dhikrText: 'سُبْحَانَ اللهِ وَبِحَمْدِهِ',
       service: DigitalCounterService('tasbeeh_counter_v1', defaultTarget: 33),
       targetPresets: const [33, 99, 100, 500, 1000],
+      notificationBar: true,
     );
   }
 }

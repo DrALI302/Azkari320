@@ -145,7 +145,7 @@ class PrayerSettings {
   final Map<String, bool> approachOn;
   final Map<String, int> approachMinutes;
 
-  static const int defaultApproachMinutes = 15;
+  static const int defaultApproachMinutes = 10;
 
   /// Sunrise is included on purpose: «قبل شروق الشمس» is one of the rows he
   /// pointed at, and a notice before sunrise is useful even though sunrise
@@ -193,7 +193,7 @@ class PrayerSettings {
         adhanCustomFile = const {},
         adhanFullScreen = true,
         adhanVolume = 0.9,
-        approachEnabled = false,
+        approachEnabled = true,
         approachOn = const {},
         approachMinutes = const {};
 
@@ -213,7 +213,7 @@ class PrayerSettings {
     this.adhanCustomFile = const {},
     this.adhanFullScreen = true,
     this.adhanVolume = 0.9,
-    this.approachEnabled = false,
+    this.approachEnabled = true,
     this.approachOn = const {},
     this.approachMinutes = const {},
   });
@@ -451,7 +451,20 @@ class PrayerService {
     final raw = p.getString(_key);
     if (raw == null) return const PrayerSettings();
     try {
-      return PrayerSettings.fromJson(jsonDecode(raw) as Map<String, dynamic>);
+      var settings =
+          PrayerSettings.fromJson(jsonDecode(raw) as Map<String, dynamic>);
+      // The day now runs as one chain: a short warning before the adhan, the
+      // adhan, the iqama, then the post-prayer adhkar. The chain needs the
+      // warning switch on, and settings saved before it existed have it off,
+      // so turn it on once - his own minutes are kept if he ever set them.
+      if (!(p.getBool('approach_chain_migrated') ?? false)) {
+        await p.setBool('approach_chain_migrated', true);
+        if (!settings.approachEnabled) {
+          settings = settings.copyWith(approachEnabled: true);
+          await save(settings);
+        }
+      }
+      return settings;
     } catch (_) {
       return const PrayerSettings();
     }

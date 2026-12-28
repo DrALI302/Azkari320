@@ -25,6 +25,22 @@ import io.flutter.plugin.common.MethodChannel
 class MainActivity : FlutterActivity(), SensorEventListener {
     private val channelName = "azkari/power"
     private val compassChannelName = "azkari/compass"
+    private val widgetChannelName = "azkari/widget"
+
+    /**
+     * A tap on the widget or the tasbeeh bar lands here with a route, because
+     * the app may have been closed when the tap happened. Flutter asks for it
+     * once it is up, and again through [widgetChannel] when it is already
+     * running.
+     */
+    private var widgetChannel: MethodChannel? = null
+    private var pendingRoute: String? = null
+
+    companion object {
+        const val EXTRA_ROUTE = "azkari_route"
+    }
+
+    private fun routeFrom(intent: Intent?): String? = intent?.getStringExtra(EXTRA_ROUTE)
 
     private var compassSink: EventChannel.EventSink? = null
     private var sensorManager: SensorManager? = null
@@ -98,7 +114,9 @@ class MainActivity : FlutterActivity(), SensorEventListener {
 
     override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) {}
 
+
     override fun onCreate(savedInstanceState: Bundle?) {
+        pendingRoute = routeFrom(intent)
         super.onCreate(savedInstanceState)
         try {
             ReminderWorker.enqueue(this)
@@ -107,8 +125,46 @@ class MainActivity : FlutterActivity(), SensorEventListener {
         }
     }
 
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        val route = routeFrom(intent)
+        if (route != null) {
+            pendingRoute = route
+            widgetChannel?.invokeMethod("route", route)
+        }
+    }
+
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, widgetChannelName)
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "updateWidgets" -> {
+                        AzkariWidgetProvider.updateAll(this)
+                        result.success(true)
+                    }
+                    "showTasbeehBar" -> {
+                        TasbeehBar.show(this)
+                        result.success(true)
+                    }
+                    "hideTasbeehBar" -> {
+                        TasbeehBar.hide(this)
+                        result.success(true)
+                    }
+                    "refreshTasbeehBar" -> {
+                        TasbeehBar.update(this)
+                        result.success(true)
+                    }
+                    "consumeRoute" -> {
+                        val route = pendingRoute
+                        pendingRoute = null
+                        result.success(route)
+                    }
+                    else -> result.notImplemented()
+                }
+            }
+            .also { widgetChannel = it }
         EventChannel(flutterEngine.dartExecutor.binaryMessenger, compassChannelName)
             .setStreamHandler(object : EventChannel.StreamHandler {
                 override fun onListen(arguments: Any?, events: EventChannel.EventSink?) {
@@ -235,6 +291,14 @@ class MainActivity : FlutterActivity(), SensorEventListener {
                                 putExtra(
                                     "volume",
                                     (call.argument<Double>("volume") ?: 0.9).toFloat()
+                                )
+                                putExtra(
+                                    "prayerAt",
+                                    (call.argument<Number>("prayerAt") ?: 0L).toLong()
+                                )
+                                putExtra(
+                                    "iqamaMinutes",
+                                    (call.argument<Number>("iqamaMinutes") ?: 15).toInt()
                                 )
                                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                             }

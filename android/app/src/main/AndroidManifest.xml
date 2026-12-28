@@ -72,6 +72,33 @@
         <receiver
             android:exported="false"
             android:name="com.dexterous.flutterlocalnotifications.ActionBroadcastReceiver" />
+        <!-- The home-screen widget: next prayer, the day's dhikr, the wird
+             streak and a tasbeeh button that counts with the app closed. -->
+        <receiver
+            android:name=".AzkariWidgetProvider"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="com.drali302.azkari.WIDGET_TASBEEH" />
+                <action android:name="com.drali302.azkari.WIDGET_TICK" />
+                <action android:name="com.drali302.azkari.WIDGET_REFRESH" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/azkari_widget_info" />
+        </receiver>
+        <!-- The buttons on the tasbeeh notification. They run without Flutter,
+             so the counter keeps working from inside another app. -->
+        <receiver
+            android:name=".TasbeehActionReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.drali302.azkari.TASBEEH_ADD" />
+                <action android:name="com.drali302.azkari.TASBEEH_RESET" />
+                <action android:name="com.drali302.azkari.TASBEEH_SHOW" />
+                <action android:name="com.drali302.azkari.TASBEEH_HIDE" />
+            </intent-filter>
+        </receiver>
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
         <meta-data

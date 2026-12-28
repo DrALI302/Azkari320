@@ -14,9 +14,11 @@ import 'package:url_launcher/url_launcher.dart';
 import '../l10n/app_strings.dart';
 import '../models/app_settings.dart';
 import '../services/haptics.dart';
+import '../services/home_widget_service.dart';
 import '../services/notification_service.dart';
 import '../services/reminder_time.dart';
 import '../services/storage_service.dart';
+import '../services/tasbeeh_bar_service.dart';
 import '../theme/app_theme.dart';
 import 'about_screen.dart';
 import 'prayer_dashboard_screen.dart';
@@ -55,6 +57,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
   late AppSettings _settings;
   bool _isBackupBusy = false;
 
+  /// Only touched when the bar switch actually changes, so an unrelated
+  /// setting does not re-post the notification.
+  late bool _barWasEnabled;
+
   @override
   DateTime? _lastWatchdogCheck;
   bool? _batteryExempt;
@@ -63,6 +69,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   void initState() {
     super.initState();
     _settings = widget.settings;
+    _barWasEnabled = _settings.tasbeehBarEnabled;
     _loadWatchdogCheck();
     _loadArmedNext();
     _loadSystemState();
@@ -190,6 +197,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
     setState(() => _settings = updated);
     await _storage.saveSettings(updated);
     widget.onSettingsChanged(updated);
+    if (updated.tasbeehBarEnabled != _barWasEnabled) {
+      _barWasEnabled = updated.tasbeehBarEnabled;
+      await TasbeehBarService.apply(updated.tasbeehBarEnabled);
+    }
+    await HomeWidgetService.refresh();
     await _loadArmedNext();
     await _loadWatchdogCheck();
   }
@@ -931,6 +943,23 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   value: _settings.dailyResetEnabled,
                   onChanged: (value) => _updateSettings(
                     _settings.copyWith(dailyResetEnabled: value),
+                  ),
+                ),
+                const Divider(height: 1),
+                SwitchListTile(
+                  secondary: Icon(Icons.notifications_active_outlined,
+                      color: theme.colorScheme.primary),
+                  title: Text(L.pick('العدّاد في شريط الإشعارات', "The counter in the notification bar"),
+                      style: GoogleFonts.cairo()),
+                  subtitle: Text(
+                    L.pick(
+                        'سبّح وأنت في أي تطبيق تاني، من غير ما تفتح أذكاري',
+                        "Count from any other app, without opening Azkari"),
+                    style: GoogleFonts.cairo(fontSize: 12),
+                  ),
+                  value: _settings.tasbeehBarEnabled,
+                  onChanged: (value) => _updateSettings(
+                    _settings.copyWith(tasbeehBarEnabled: value),
                   ),
                 ),
                 const Divider(height: 1),

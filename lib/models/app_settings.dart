@@ -36,6 +36,10 @@ class AppSettings {
   final int vibrationLevel;
   final bool dailyResetEnabled;
 
+  /// The tasbeeh that sits in the notification shade, so he can count from
+  /// another app. On by default: it is the reason the counter gets used.
+  final bool tasbeehBarEnabled;
+
   const AppSettings({
     this.fontSize = 18,
     this.fontWeight = FontWeight.w400,
@@ -61,6 +65,7 @@ class AppSettings {
     this.eveningReminderMinute = 0,
     this.vibrationLevel = 1,
     this.dailyResetEnabled = true,
+    this.tasbeehBarEnabled = true,
   });
 
   TimeOfDay get morningReminderTime =>
@@ -94,6 +99,7 @@ class AppSettings {
     int? eveningReminderMinute,
     int? vibrationLevel,
     bool? dailyResetEnabled,
+    bool? tasbeehBarEnabled,
   }) {
     return AppSettings(
       fontSize: fontSize ?? this.fontSize,
@@ -127,6 +133,7 @@ class AppSettings {
       salawatTarget: salawatTarget ?? this.salawatTarget,
       vibrationLevel: vibrationLevel ?? this.vibrationLevel,
       dailyResetEnabled: dailyResetEnabled ?? this.dailyResetEnabled,
+      tasbeehBarEnabled: tasbeehBarEnabled ?? this.tasbeehBarEnabled,
     );
   }
 
@@ -155,6 +162,7 @@ class AppSettings {
         'eveningReminderMinute': eveningReminderMinute,
         'vibrationLevel': vibrationLevel,
         'dailyResetEnabled': dailyResetEnabled,
+        'tasbeehBarEnabled': tasbeehBarEnabled,
       };
 
   factory AppSettings.fromJson(Map<String, dynamic> json) {
@@ -192,6 +200,7 @@ class AppSettings {
       salawatTarget: (json['salawatTarget'] as num?)?.toInt() ?? 100,
       vibrationLevel: (json['vibrationLevel'] as num?)?.toInt() ?? 1,
       dailyResetEnabled: json['dailyResetEnabled'] as bool? ?? true,
+      tasbeehBarEnabled: json['tasbeehBarEnabled'] as bool? ?? true,
     );
   }
 

@@ -5,6 +5,7 @@ import 'package:google_fonts/google_fonts.dart';
 import '../services/digital_counter_service.dart';
 import '../l10n/app_strings.dart';
 import '../services/stats_service.dart' show DailyStat;
+import '../services/tasbeeh_bar_service.dart';
 
 class DigitalCounterScreen extends StatefulWidget {
   final String title;
@@ -13,6 +14,10 @@ class DigitalCounterScreen extends StatefulWidget {
   final List<int> targetPresets;
   final Color? accentColor;
 
+  /// The tasbeeh screen mirrors its count into the notification bar; the
+  /// salawat counter does not, because the bar belongs to the tasbeeh.
+  final bool notificationBar;
+
   const DigitalCounterScreen({
     super.key,
     required this.title,
@@ -20,6 +25,7 @@ class DigitalCounterScreen extends StatefulWidget {
     required this.service,
     this.targetPresets = const [33, 99, 100, 1000],
     this.accentColor,
+    this.notificationBar = false,
   });
 
   @override
@@ -27,7 +33,7 @@ class DigitalCounterScreen extends StatefulWidget {
 }
 
 class _DigitalCounterScreenState extends State<DigitalCounterScreen>
-    with SingleTickerProviderStateMixin {
+    with SingleTickerProviderStateMixin, WidgetsBindingObserver {
   CounterState _state = CounterState.empty;
   bool _isLoading = true;
   late AnimationController _tapController;
@@ -36,6 +42,7 @@ class _DigitalCounterScreenState extends State<DigitalCounterScreen>
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _tapController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 120),
@@ -48,11 +55,20 @@ class _DigitalCounterScreenState extends State<DigitalCounterScreen>
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _tapController.dispose();
     super.dispose();
   }
 
+  /// Taps in the notification shade happen while this screen is behind
+  /// another app, so the number has to be re-read, not trusted from memory.
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) _load();
+  }
+
   Future<void> _load() async {
+    await widget.service.reloadFromDisk();
     final state = await widget.service.load();
     if (!mounted) return;
     setState(() {
@@ -70,6 +86,7 @@ class _DigitalCounterScreenState extends State<DigitalCounterScreen>
     final state = await widget.service.increment();
     if (!mounted) return;
     setState(() => _state = state);
+    if (widget.notificationBar) TasbeehBarService.refresh();
 
     if (wasAboutToComplete) {
       Haptics.strong();
@@ -88,6 +105,7 @@ class _DigitalCounterScreenState extends State<DigitalCounterScreen>
     final state = await widget.service.resetProgress();
     if (!mounted) return;
     setState(() => _state = state);
+    if (widget.notificationBar) TasbeehBarService.refresh();
   }
 
   Future<void> _pickTarget() async {

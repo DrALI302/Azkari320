@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -10,13 +11,17 @@ import 'screens/azkar_screen.dart';
 import 'screens/home_screen.dart';
 import 'screens/menu_screen.dart';
 import 'screens/salawat_screen.dart';
+import 'screens/prayer_azkar_screen.dart';
+import 'screens/tasbeeh_screen.dart';
 import 'screens/prayer_dashboard_screen.dart';
 import 'screens/splash_screen.dart';
 import 'services/deep_links.dart';
 import 'services/haptics.dart';
+import 'services/home_widget_service.dart';
 import 'services/notification_service.dart';
 import 'services/prayer_service.dart';
 import 'services/storage_service.dart';
+import 'services/tasbeeh_bar_service.dart';
 import 'theme/app_theme.dart';
 
 void main() {
@@ -49,7 +54,56 @@ class _AzkariAppState extends State<AzkariApp> with WidgetsBindingObserver {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     DeepLinks.pending.addListener(_handleDeepLink);
+    // A tap on the widget or the tasbeeh bar can land while the app is already
+    // running; native pushes the route over this channel.
+    const MethodChannel('azkari/widget').setMethodCallHandler((call) async {
+      if (call.method == 'route') {
+        final route = call.arguments as String?;
+        if (route != null) _openRoute(route);
+      }
+      return null;
+    });
     _loadSettings();
+  }
+
+  /// Opens what a widget or notification-bar tap asked for.
+  void _openRoute(String route) {
+    final navigator = _navigatorKey.currentState;
+    if (navigator == null) return;
+    if (route == 'tasbeeh') {
+      navigator.push<void>(
+        MaterialPageRoute(builder: (_) => const TasbeehScreen()),
+      );
+    } else if (route == 'prayer_azkar') {
+      // The adhan screen hands over here once the iqama has passed.
+      navigator.push<void>(
+        MaterialPageRoute(builder: (_) => const PrayerAzkarScreen()),
+      );
+    } else if (route == 'prayer') {
+      navigator.push<void>(
+        MaterialPageRoute(
+          builder: (_) => PrayerDashboardScreen(
+            continueLabel: L.pick('رجوع', "Back"),
+            onContinue: () => navigator.pop(),
+          ),
+        ),
+      );
+    }
+  }
+
+  /// The widget's prayer countdown and the shade's counter are refreshed on
+  /// every launch and resume, so the home screen never shows yesterday's time.
+  Future<void> _syncWidgets(AppSettings settings) async {
+    await TasbeehBarService.syncFromSettings(settings.tasbeehBarEnabled);
+    await HomeWidgetService.refresh();
+  }
+
+  Future<void> _handleWidgetRoute() async {
+    final route = await HomeWidgetService.consumeRoute();
+    if (route == null || !mounted) return;
+    await Future<void>.delayed(const Duration(milliseconds: 350));
+    if (!mounted) return;
+    _openRoute(route);
   }
 
   @override
@@ -80,11 +134,24 @@ class _AzkariAppState extends State<AzkariApp> with WidgetsBindingObserver {
       for (final k in PrayerKey.values) {
         if (kPrayerNames[k] == prayer) key = k;
       }
+      // The prayer's own time and its iqama delay travel with the screen, so
+      // the iqama counts down from the prayer and not from when the recording
+      // happened to end.
+      DateTime? prayerAt;
+      if (key != null) {
+        for (final entry in PrayerService.instance.timesFor(DateTime.now(), settings)) {
+          if (entry.key == key) prayerAt = entry.time;
+        }
+      }
       await NotificationService.instance.showAdhanScreen(
         prayer: prayer,
         sound: key == null ? 'cc0' : settings.soundFor(key),
         volume: settings.adhanVolume,
         path: key == null ? '' : (settings.customFileFor(key) ?? ''),
+        prayerTime: prayerAt,
+        iqamaMinutes: key == null
+            ? PrayerSettings.defaultIqamaMinutes
+            : settings.iqamaMinutesFor(key),
       );
       return;
     }
@@ -141,6 +208,7 @@ class _AzkariAppState extends State<AzkariApp> with WidgetsBindingObserver {
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed && _settingsLoaded) {
       _dailyReset();
+      unawaited(_syncWidgets(_settings));
     }
   }
 
@@ -169,6 +237,8 @@ class _AzkariAppState extends State<AzkariApp> with WidgetsBindingObserver {
     unawaited(_syncAdhan());
     unawaited(_catchUpMissedReminder(settings));
     unawaited(_handleAdhanLaunch());
+    unawaited(_syncWidgets(settings));
+    unawaited(_handleWidgetRoute());
     unawaited(NotificationService.instance.handleNotificationRoute());
   }
 
