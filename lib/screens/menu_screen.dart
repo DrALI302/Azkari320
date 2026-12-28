@@ -13,6 +13,7 @@ import '../services/prayer_service.dart';
 import '../services/storage_service.dart';
 import '../services/wird_service.dart';
 import '../theme/app_theme.dart';
+import '../widgets/drawn_icons.dart';
 import 'home_screen.dart';
 import 'khatma_screen.dart';
 import 'mushaf_screen.dart';
@@ -194,7 +195,7 @@ class _MenuScreenState extends State<MenuScreen> with WidgetsBindingObserver {
     final tiles = <_MenuTile>[
       _MenuTile(
         label: L.t('home.prayerTimes'),
-        icon: Icons.mosque_rounded,
+        custom: (c) => MosqueIcon(color: c, size: 46),
         onTap: () => _push(
           context,
           PrayerDashboardScreen(
@@ -215,7 +216,7 @@ class _MenuScreenState extends State<MenuScreen> with WidgetsBindingObserver {
       ),
       _MenuTile(
         label: L.pick('أذكار المواقف', 'For the moment'),
-        icon: Icons.self_improvement_rounded,
+        custom: (c) => LanternIcon(color: c, size: 46),
         onTap: () => _push(context, const SituationalScreen()),
       ),
       _MenuTile(
@@ -225,7 +226,7 @@ class _MenuScreenState extends State<MenuScreen> with WidgetsBindingObserver {
       ),
       _MenuTile(
         label: L.t('home.qibla'),
-        icon: Icons.explore_rounded,
+        custom: (c) => KaabaIcon(color: c, size: 46),
         onTap: () => _push(context, const QiblaScreen()),
       ),
       _MenuTile(
@@ -256,7 +257,7 @@ class _MenuScreenState extends State<MenuScreen> with WidgetsBindingObserver {
       ),
       _MenuTile(
         label: L.t('home.tasbeeh'),
-        icon: Icons.radio_button_checked_rounded,
+        custom: (c) => PrayerBeadsIcon(color: c, size: 46),
         onTap: () => _push(context, const TasbeehHubScreen()),
       ),
       _MenuTile(
@@ -526,12 +527,19 @@ class _DayCard extends StatelessWidget {
 
 class _MenuTile {
   final String label;
-  final IconData icon;
+
+  /// A Material icon, or [custom] for one of the drawn ones. The drawn set
+  /// exists because a few Material glyphs read as something else entirely:
+  /// the meditating figure looked like a masonic mark, and a compass needle at
+  /// tile size looked like a star in a circle.
+  final IconData? icon;
+  final Widget Function(Color)? custom;
   final VoidCallback onTap;
 
   const _MenuTile({
     required this.label,
-    required this.icon,
+    this.icon,
+    this.custom,
     required this.onTap,
   });
 }
@@ -646,11 +654,12 @@ class _TileButton extends StatelessWidget {
                   border: Border.all(color: HomePalette.ink(context), width: 2),
                 ),
                 child: Center(
-                  child: Icon(
-                    tile.icon,
-                    size: 46,
-                    color: HomePalette.ink(context),
-                  ),
+                  child: tile.custom?.call(HomePalette.ink(context)) ??
+                      Icon(
+                        tile.icon,
+                        size: 46,
+                        color: HomePalette.ink(context),
+                      ),
                 ),
               ),
             ),

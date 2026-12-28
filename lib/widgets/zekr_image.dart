@@ -8,6 +8,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../l10n/app_strings.dart';
+import 'drawn_icons.dart';
 
 /// Turns a dhikr into a picture he can send to anyone: the app's own design,
 /// Arabic, on one card, saved to a file and handed to the share sheet.
@@ -144,7 +145,7 @@ class ZekrImageCard extends StatelessWidget {
           children: [
             Row(
               children: [
-                const Icon(Icons.auto_awesome, color: Color(0xFFD4AF37), size: 18),
+                const CrescentIcon(color: Color(0xFFD4AF37), size: 18),
                 const SizedBox(width: 8),
                 Text(
                   title.isEmpty ? 'أذكاري' : title,

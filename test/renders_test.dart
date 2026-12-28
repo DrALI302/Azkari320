@@ -26,9 +26,9 @@ import 'package:azkari5/screens/azkar_screen.dart';
 import 'package:azkari5/screens/takbir_screen.dart';
 import 'package:azkari5/data/situational_azkar.dart';
 import 'package:azkari5/screens/khatma_screen.dart';
-import 'package:azkari5/screens/listen_screen.dart';
 import 'package:azkari5/screens/search_screen.dart';
 import 'package:azkari5/screens/situational_screen.dart';
+import 'package:azkari5/widgets/drawn_icons.dart';
 import 'package:azkari5/widgets/zekr_image.dart';
 import 'package:azkari5/theme/app_theme.dart';
 
@@ -382,18 +382,45 @@ void main() {
     );
   });
 
-  testWidgets('listen', (tester) async {
+  /// The drawn icon set at the size the tiles use, so a wrong glyph is caught
+  /// by looking rather than by a report from the phone.
+  testWidgets('drawn icons', (tester) async {
     await render(
       tester,
-      '25-listen',
-      ListenScreen(
-        section: Section(
-          id: 'morning',
-          name: 'أذكار الصباح',
-          azkar: [
-            Zekr(id: 'a', title: 'الصباح', text: 'أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ', repeat: 1),
-            Zekr(id: 'b', title: 'التسبيح', text: 'سُبْحَانَ اللهِ وَبِحَمْدِهِ', repeat: 3),
-          ],
+      '26-icons',
+      Scaffold(
+        backgroundColor: const Color(0xFFF5FAF6),
+        body: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Wrap(
+                spacing: 28,
+                runSpacing: 28,
+                alignment: WrapAlignment.center,
+                children: [
+                  for (final entry in <String, Widget>{
+                    'مواقيت الصلاة': const MosqueIcon(color: Color(0xFF1B5E20), size: 96),
+                    'أذكار المواقف': const LanternIcon(color: Color(0xFF1B5E20), size: 96),
+                    'القبلة': const KaabaIcon(color: Color(0xFF1B5E20), size: 96),
+                    'تسيبح': const PrayerBeadsIcon(color: Color(0xFF1B5E20), size: 96),
+                    'هلال': const CrescentIcon(color: Color(0xFF8D6E00), size: 96),
+                  }.entries)
+                    Column(
+                      children: [
+                        entry.value,
+                        const SizedBox(height: 8),
+                        Text(
+                          entry.key,
+                          style: GoogleFonts.cairo(fontSize: 13, color: const Color(0xFF1B5E20)),
+                        ),
+                      ],
+                    ),
+                ],
+              ),
+            ],
+          ),
         ),
       ),
     );
