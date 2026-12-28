@@ -113,22 +113,33 @@ class _LanternPainter extends CustomPainter {
     final p = _stroke(color);
     final w = size.width;
     final h = size.height;
-    // ring
-    canvas.drawCircle(Offset(w * 0.5, h * 0.14), w * 0.07, p);
-    // cap
-    canvas.drawLine(Offset(w * 0.34, h * 0.24), Offset(w * 0.66, h * 0.24), p);
-    // body: two shoulders and a waist
+
+    // The ring it hangs from.
+    canvas.drawCircle(Offset(w * 0.5, h * 0.11), w * 0.055, p);
+
+    // A pointed cap.
+    final cap = Path()
+      ..moveTo(w * 0.5, h * 0.16)
+      ..lineTo(w * 0.62, h * 0.27)
+      ..lineTo(w * 0.38, h * 0.27)
+      ..close();
+    canvas.drawPath(cap, p);
+
+    // The body: shoulders, a waist, and a foot, with two ribs across it.
     final body = Path()
-      ..moveTo(w * 0.32, h * 0.26)
-      ..lineTo(w * 0.68, h * 0.26)
-      ..lineTo(w * 0.62, h * 0.74)
-      ..lineTo(w * 0.38, h * 0.74)
+      ..moveTo(w * 0.36, h * 0.29)
+      ..lineTo(w * 0.64, h * 0.29)
+      ..lineTo(w * 0.60, h * 0.74)
+      ..lineTo(w * 0.40, h * 0.74)
       ..close();
     canvas.drawPath(body, p);
-    // base
-    canvas.drawLine(Offset(w * 0.34, h * 0.80), Offset(w * 0.66, h * 0.80), p);
-    // drop
-    canvas.drawLine(Offset(w * 0.5, h * 0.80), Offset(w * 0.5, h * 0.90), p);
+    canvas.drawLine(Offset(w * 0.38, h * 0.44), Offset(w * 0.62, h * 0.44), p);
+    canvas.drawLine(Offset(w * 0.39, h * 0.60), Offset(w * 0.61, h * 0.60), p);
+    canvas.drawLine(Offset(w * 0.5, h * 0.29), Offset(w * 0.5, h * 0.74), p);
+
+    // The foot and a small drop under it.
+    canvas.drawLine(Offset(w * 0.42, h * 0.79), Offset(w * 0.58, h * 0.79), p);
+    canvas.drawLine(Offset(w * 0.5, h * 0.79), Offset(w * 0.5, h * 0.88), p);
   }
 
   @override
@@ -144,30 +155,49 @@ class _MosquePainter extends CustomPainter {
     final p = _stroke(color);
     final w = size.width;
     final h = size.height;
-    // dome
+
+    // The prayer hall: a wide body with a rounded dome on top.
+    final body = Rect.fromLTWH(w * 0.24, h * 0.46, w * 0.52, h * 0.36);
+    canvas.drawRect(body, p);
     canvas.drawArc(
-      Rect.fromLTWH(w * 0.24, h * 0.22, w * 0.52, h * 0.52),
-      3.14159,
-      3.14159,
+      Rect.fromLTWH(w * 0.24, h * 0.24, w * 0.52, h * 0.44),
+      3.1415926,
+      3.1415926,
       false,
       p,
     );
-    // walls
-    canvas.drawLine(Offset(w * 0.24, h * 0.48), Offset(w * 0.24, h * 0.84), p);
-    canvas.drawLine(Offset(w * 0.76, h * 0.48), Offset(w * 0.76, h * 0.84), p);
-    // ground
-    canvas.drawLine(Offset(w * 0.14, h * 0.84), Offset(w * 0.86, h * 0.84), p);
-    // door
+
+    // A crescent finial on the dome, so the shape reads as a mosque and not a
+    // rounded building.
+    final c = Offset(w * 0.5, h * 0.20);
+    final r = w * 0.045;
+    final outer = Path()..addOval(Rect.fromCircle(center: c, radius: r));
+    final bite = Path()
+      ..addOval(Rect.fromCircle(
+        center: Offset(c.dx + r * 0.6, c.dy - r * 0.25),
+        radius: r * 0.9,
+      ));
+    canvas.drawPath(Path.combine(PathOperation.difference, outer, bite), _fill(color));
+
+    // The door, an arch in the middle of the wall.
     canvas.drawArc(
-      Rect.fromLTWH(w * 0.42, h * 0.62, w * 0.16, h * 0.44),
-      3.14159,
-      3.14159,
+      Rect.fromLTWH(w * 0.42, h * 0.62, w * 0.16, h * 0.40),
+      3.1415926,
+      3.1415926,
       false,
       p,
     );
-    // minaret
-    canvas.drawLine(Offset(w * 0.86, h * 0.30), Offset(w * 0.86, h * 0.84), p);
-    canvas.drawCircle(Offset(w * 0.86, h * 0.24), w * 0.05, p);
+    canvas.drawLine(Offset(w * 0.42, h * 0.72), Offset(w * 0.42, h * 0.82), p);
+    canvas.drawLine(Offset(w * 0.58, h * 0.72), Offset(w * 0.58, h * 0.82), p);
+
+    // Two short minarets, drawn as filled stems with a cap each.
+    for (final x in [w * 0.14, w * 0.86]) {
+      canvas.drawRect(Rect.fromLTWH(x - w * 0.025, h * 0.34, w * 0.05, h * 0.48), _fill(color));
+      canvas.drawCircle(Offset(x, h * 0.29), w * 0.045, _fill(color));
+    }
+
+    // The ground.
+    canvas.drawLine(Offset(w * 0.08, h * 0.82), Offset(w * 0.92, h * 0.82), p);
   }
 
   @override
