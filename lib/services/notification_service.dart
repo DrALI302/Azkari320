@@ -57,6 +57,7 @@ class NotificationService {
   static const int eveningNotificationId = 1002;
   static const int salawatNotificationId = 1005;
   static const int testNotificationId = 1003;
+  static const int comebackNotificationId = 1100;
   static const int backupTestNotificationId = 1004;
 
   /// One id per prayer: 3000 + the index in PrayerKey.
@@ -1091,6 +1092,40 @@ class NotificationService {
       await prefs.remove('reminder_next_$eveningNotificationId');
     } catch (_) {
       // Nothing to clear.
+    }
+  }
+
+  /// One light nudge, seven days after the app was last opened.
+  ///
+  /// Every launch re-arms it, so it can only ever arrive after a full quiet
+  /// week, and it is a single dhikr rather than a reminder of everything he
+  /// has not done. There is no daily version of this on purpose.
+  Future<void> scheduleComebackReminder() async {
+    try {
+      if (!await init()) return;
+      await _plugin.cancel(comebackNotificationId);
+      final inAWeek = tz.TZDateTime.now(tz.local).add(const Duration(days: 7));
+      final at = tz.TZDateTime(
+        tz.local,
+        inAWeek.year,
+        inAWeek.month,
+        inAWeek.day,
+        10,
+        0,
+      );
+      await _zonedSchedule(
+        id: comebackNotificationId,
+        when: at,
+        title: L.pick('أذكاري', 'Azkari'),
+        body: L.pick(
+          'سبحان الله وبحمده — دقيقة واحدة وترجع.',
+          'One dhikr, one minute.',
+        ),
+        repeatDaily: false,
+        sound: false,
+      );
+    } catch (_) {
+      // A reminder that cannot be armed is not worth a crash.
     }
   }
 

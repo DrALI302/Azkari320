@@ -425,7 +425,7 @@ class AdhanActivity : android.app.Activity() {
                 text = duaAfterAdhan
                 textSize = 17f
                 setTextColor(0xFFFFF3D6.toInt())
-                lineSpacingExtra = 8f
+                setLineSpacing(8f, 1f)
             }
         )
         val dialog = android.app.Dialog(this)

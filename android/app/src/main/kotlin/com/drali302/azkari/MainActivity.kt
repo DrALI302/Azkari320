@@ -137,8 +137,9 @@ class MainActivity : FlutterActivity(), SensorEventListener {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
-        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, widgetChannelName)
-            .setMethodCallHandler { call, result ->
+        val widgetChannelRef =
+            MethodChannel(flutterEngine.dartExecutor.binaryMessenger, widgetChannelName)
+        widgetChannelRef.setMethodCallHandler { call, result ->
                 when (call.method) {
                     "updateWidgets" -> {
                         AzkariWidgetProvider.updateAll(this)
@@ -163,8 +164,8 @@ class MainActivity : FlutterActivity(), SensorEventListener {
                     }
                     else -> result.notImplemented()
                 }
-            }
-            .also { widgetChannel = it }
+        }
+        widgetChannel = widgetChannelRef
         EventChannel(flutterEngine.dartExecutor.binaryMessenger, compassChannelName)
             .setStreamHandler(object : EventChannel.StreamHandler {
                 override fun onListen(arguments: Any?, events: EventChannel.EventSink?) {

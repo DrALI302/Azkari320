@@ -4,6 +4,8 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:share_plus/share_plus.dart';
 
+import 'zekr_image.dart';
+
 import '../models/zekr.dart';
 import '../l10n/app_strings.dart';
 
@@ -244,6 +246,12 @@ class _ZekrCardState extends State<ZekrCard>
                               _copy(context);
                             case 'share':
                               _share();
+                            case 'image':
+                              shareZekrAsImage(
+                                context,
+                                text: widget.zekr.text,
+                                title: widget.zekr.title,
+                              );
                             case 'delete':
                               widget.onDelete();
                           }
@@ -262,6 +270,8 @@ class _ZekrCardState extends State<ZekrCard>
                               Icons.refresh, L.pick('إعادة العداد', "Reset the counter"), 'reset', theme),
                           _menuItem(Icons.copy_rounded, L.pick('نسخ', "Copy"), 'copy', theme),
                           _menuItem(Icons.share_rounded, L.pick('مشاركة', "Share"), 'share', theme),
+                          _menuItem(Icons.image_outlined,
+                              L.pick('مشاركة كصورة', "Share as a picture"), 'image', theme),
                           if (widget.allowEditMoveDelete)
                             _menuItem(Icons.delete_outline, L.pick('حذف', "Delete"), 'delete',
                                 theme, isDestructive: true),

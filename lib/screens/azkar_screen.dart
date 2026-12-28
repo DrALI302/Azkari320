@@ -14,6 +14,7 @@ import '../widgets/confirm_dialog.dart';
 import '../widgets/empty_state.dart';
 import '../widgets/move_zekr_sheet.dart';
 import '../widgets/zekr_card.dart';
+import 'listen_screen.dart';
 
 class AzkarScreen extends StatefulWidget {
   final String sectionId;
@@ -39,6 +40,13 @@ class _AzkarScreenState extends State<AzkarScreen> {
   bool _isReorderMode = false;
   bool _isSearching = false;
   String _query = '';
+
+  /// Listening is offered where it belongs: the adhkar that are read as one
+  /// sitting - morning, evening and sleep - not every small section.
+  bool get _canListen {
+    final name = _section?.name ?? '';
+    return name.contains('صباح') || name.contains('مساء') || name.contains('نوم');
+  }
 
   @override
   void initState() {
@@ -375,6 +383,17 @@ class _AzkarScreenState extends State<AzkarScreen> {
               )
             : Text(section.name),
         actions: [
+          // The morning, evening and sleep adhkar can be listened to straight
+          // through, read by the phone's own Arabic voice.
+          if (!_isSearching && _canListen)
+            IconButton(
+              tooltip: L.pick('سماع', 'Listen'),
+              onPressed: () => Navigator.push<void>(
+                context,
+                MaterialPageRoute(builder: (_) => ListenScreen(section: section)),
+              ),
+              icon: const Icon(Icons.headphones_rounded),
+            ),
           if (!_isReorderMode)
             IconButton(
               tooltip: _isSearching ? L.t('azkar.closeSearch') : L.t('azkar.searchTooltip'),

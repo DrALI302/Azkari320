@@ -24,6 +24,12 @@ import 'package:azkari5/models/section.dart';
 import 'package:azkari5/models/zekr.dart';
 import 'package:azkari5/screens/azkar_screen.dart';
 import 'package:azkari5/screens/takbir_screen.dart';
+import 'package:azkari5/data/situational_azkar.dart';
+import 'package:azkari5/screens/khatma_screen.dart';
+import 'package:azkari5/screens/listen_screen.dart';
+import 'package:azkari5/screens/search_screen.dart';
+import 'package:azkari5/screens/situational_screen.dart';
+import 'package:azkari5/widgets/zekr_image.dart';
 import 'package:azkari5/theme/app_theme.dart';
 
 import 'preview/adhan_preview.dart';
@@ -288,6 +294,77 @@ void main() {
     await expectLater(
       find.byType(MaterialApp),
       matchesGoldenFile('renders/04b-salawat.png'),
+    );
+  });
+
+  testWidgets('search', (tester) async {
+    await render(tester, '20-search', SearchScreen(settings: const AppSettings()));
+  });
+
+  testWidgets('situational adhkar', (tester) async {
+    await render(tester, '21-situational', const SituationalScreen());
+  });
+
+  testWidgets('one situation', (tester) async {
+    await render(
+      tester,
+      '22-situation-detail',
+      SituationDetailScreen(situation: SituationalAzkar.all.first),
+    );
+  });
+
+  testWidgets('khatma start', (tester) async {
+    await render(tester, '23-khatma-start', const KhatmaScreen());
+  });
+
+  testWidgets('khatma in progress', (tester) async {
+    final start = DateTime.now().subtract(const Duration(days: 6));
+    SharedPreferences.setMockInitialValues({
+      'prayer_settings_v1': jsonEncode({'cityName': 'ملوي', 'latitude': 27.7319, 'longitude': 30.8411}),
+      'khatma_plan_v1': jsonEncode({
+        'start': start.toIso8601String(),
+        'days': 30,
+        'doneJuz': [1, 2, 3, 4],
+        'readDays': <String>[],
+      }),
+    });
+    await render(tester, '23b-khatma', const KhatmaScreen());
+  });
+
+  testWidgets('share card', (tester) async {
+    await render(
+      tester,
+      '24-share-card',
+      const Scaffold(
+        backgroundColor: Color(0xFFEDEDED),
+        body: Center(
+          child: Padding(
+            padding: EdgeInsets.all(24),
+            child: ZekrImageCard(
+              title: 'أذكار الصباح',
+              text: 'أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، '
+                  'لَا إِلَهَ إِلَّا اللهُ وَحْدَهُ لَا شَرِيكَ لَهُ',
+            ),
+          ),
+        ),
+      ),
+    );
+  });
+
+  testWidgets('listen', (tester) async {
+    await render(
+      tester,
+      '25-listen',
+      ListenScreen(
+        section: Section(
+          id: 'morning',
+          name: 'أذكار الصباح',
+          azkar: [
+            Zekr(id: 'a', title: 'الصباح', text: 'أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ', repeat: 1),
+            Zekr(id: 'b', title: 'التسبيح', text: 'سُبْحَانَ اللهِ وَبِحَمْدِهِ', repeat: 3),
+          ],
+        ),
+      ),
     );
   });
 

@@ -7,14 +7,23 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../l10n/app_strings.dart';
 import '../models/app_settings.dart';
+import '../models/section.dart';
+import '../services/day_context.dart';
+import '../services/prayer_service.dart';
+import '../services/storage_service.dart';
+import '../services/wird_service.dart';
 import '../theme/app_theme.dart';
 import 'home_screen.dart';
+import 'khatma_screen.dart';
 import 'mushaf_screen.dart';
 import 'prayer_azkar_screen.dart';
 import 'qibla_screen.dart';
+import 'search_screen.dart';
+import 'situational_screen.dart';
 import 'tasbeeh_hub_screen.dart';
 import 'tasbeeh_screen.dart';
 import 'prayer_dashboard_screen.dart';
+import 'azkar_screen.dart';
 import 'donate_screen.dart';
 import 'salawat_screen.dart';
 import 'settings_screen.dart';
@@ -32,9 +41,9 @@ class HomePalette {
   static Color header(BuildContext c) => c.appPrimary;
 }
 
-/// The home menu: a grid of labelled tiles, one per thing the app really does,
-/// in the order he arranged them.
-class MenuScreen extends StatelessWidget {
+/// The home menu: where he stands in his day, then a grid of labelled tiles,
+/// one per thing the app really does, in the order he arranged them.
+class MenuScreen extends StatefulWidget {
   final AppSettings settings;
   final ValueChanged<AppSettings> onSettingsChanged;
 
@@ -51,11 +60,98 @@ class MenuScreen extends StatelessWidget {
 
   static const _packageId = 'com.drali302.azkari';
 
+  @override
+  State<MenuScreen> createState() => _MenuScreenState();
+}
+
+class _MenuScreenState extends State<MenuScreen> with WidgetsBindingObserver {
+  final _storage = StorageService.instance;
+  final _wird = WirdService.instance;
+
+  List<Section> _sections = const [];
+  DayMomentInfo _moment = const DayMomentInfo(
+    moment: DayMoment.idle,
+    sectionNeedle: '',
+    postPrayer: false,
+    title: '',
+    subtitle: '',
+    action: '',
+    icon: Icons.circle_outlined,
+  );
+  String _status = '';
+  int _streak = 0;
+  List<bool> _week = const [];
+  DateTime? _missed;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _load();
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) _load();
+  }
+
+  Future<void> _load() async {
+    final settings = await PrayerService.instance.load();
+    final sections = await _storage.loadSections();
+    await _wird.refresh(sections);
+    final status = await _wird.statusLine(sections);
+    final streak = await _wird.streak();
+    final week = await _wird.lastSeven();
+    final missed = await _wird.missedDay();
+    if (!mounted) return;
+    setState(() {
+      _sections = sections;
+      _moment = DayContext.now(settings);
+      _status = status;
+      _streak = streak;
+      _week = week;
+      _missed = missed;
+    });
+  }
+
+  Section? _sectionFor(String needle) {
+    for (final section in _sections) {
+      if (section.name.contains(needle)) return section;
+    }
+    return null;
+  }
+
+  void _openMoment() {
+    if (_moment.postPrayer) {
+      _push(context, const PrayerAzkarScreen());
+      return;
+    }
+    final section = _sectionFor(_moment.sectionNeedle);
+    if (section == null) return;
+    _push(
+      context,
+      AzkarScreen(sectionId: section.id, settings: widget.settings),
+    );
+  }
+
+  Future<void> _catchUp() async {
+    final day = _missed;
+    if (day == null) return;
+    await _wird.catchUp(day);
+    await _load();
+  }
+
   Future<void> _shareApp() async {
     await SharePlus.instance.share(
       ShareParams(
         text: '${L.pick('تطبيق أذكاري — أذكار الصباح والمساء والنوم، مواقيت الصلاة، المصحف، والعدادات.', 'Azkari — the morning, evening and sleep azkar, prayer times, the mushaf and the counters.')}\n'
-            'https://play.google.com/store/apps/details?id=$_packageId',
+            'https://play.google.com/store/apps/details?id=${MenuScreen._packageId}',
       ),
     );
   }
@@ -65,9 +161,9 @@ class MenuScreen extends StatelessWidget {
   /// without Play (an AppGallery install) both fail, and the app then says so
   /// in plain words instead of leaving a dead button.
   Future<void> _rateApp(BuildContext context) async {
-    final market = Uri.parse('market://details?id=$_packageId');
-    final web =
-        Uri.parse('https://play.google.com/store/apps/details?id=$_packageId');
+    final market = Uri.parse('market://details?id=${MenuScreen._packageId}');
+    final web = Uri.parse(
+        'https://play.google.com/store/apps/details?id=${MenuScreen._packageId}');
     try {
       if (await launchUrl(market, mode: LaunchMode.externalApplication)) return;
     } catch (_) {
@@ -108,9 +204,60 @@ class MenuScreen extends StatelessWidget {
         ),
       ),
       _MenuTile(
+        label: L.t('home.digitalTasbeeh'),
+        icon: Icons.touch_app_rounded,
+        onTap: () => _push(context, const TasbeehScreen()),
+      ),
+      _MenuTile(
+        label: L.pick('الختمة', 'Khatma'),
+        icon: Icons.auto_stories_rounded,
+        onTap: () => _push(context, const KhatmaScreen()),
+      ),
+      _MenuTile(
+        label: L.pick('أذكار المواقف', 'For the moment'),
+        icon: Icons.self_improvement_rounded,
+        onTap: () => _push(context, const SituationalScreen()),
+      ),
+      _MenuTile(
+        label: L.pick('بحث', 'Search'),
+        icon: Icons.search_rounded,
+        onTap: () => _push(context, SearchScreen(settings: widget.settings)),
+      ),
+      _MenuTile(
         label: L.t('home.qibla'),
         icon: Icons.explore_rounded,
         onTap: () => _push(context, const QiblaScreen()),
+      ),
+      _MenuTile(
+        label: L.t('home.quranSeal'),
+        icon: Icons.book_rounded,
+        onTap: () => _push(context, const MushafScreen()),
+      ),
+      _MenuTile(
+        label: L.t('home.muslimAzkar'),
+        icon: Icons.menu_book_rounded,
+        onTap: () => _push(
+          context,
+          HomeScreen(
+            settings: widget.settings,
+            onSettingsChanged: widget.onSettingsChanged,
+          ),
+        ),
+      ),
+      _MenuTile(
+        label: L.t('home.salawat'),
+        icon: Icons.volunteer_activism_rounded,
+        onTap: () => _push(context, const SalawatScreen()),
+      ),
+      _MenuTile(
+        label: L.t('home.prayerAzkar'),
+        icon: Icons.nights_stay_rounded,
+        onTap: () => _push(context, const PrayerAzkarScreen()),
+      ),
+      _MenuTile(
+        label: L.t('home.tasbeeh'),
+        icon: Icons.radio_button_checked_rounded,
+        onTap: () => _push(context, const TasbeehHubScreen()),
       ),
       _MenuTile(
         label: L.t('home.donate'),
@@ -124,40 +271,9 @@ class MenuScreen extends StatelessWidget {
         ),
       ),
       _MenuTile(
-        label: L.t('home.digitalTasbeeh'),
-        icon: Icons.touch_app_rounded,
-        onTap: () => _push(context, const TasbeehScreen()),
-      ),
-      _MenuTile(
-        label: L.t('home.quranSeal'),
-        icon: Icons.book_rounded,
-        onTap: () => _push(context, const MushafScreen()),
-      ),
-      _MenuTile(
-        label: L.t('home.muslimAzkar'),
-        icon: Icons.menu_book_rounded,
-        onTap: () => _push(
-          context,
-          HomeScreen(
-            settings: settings,
-            onSettingsChanged: onSettingsChanged,
-          ),
-        ),
-      ),
-      _MenuTile(
         label: L.t('home.share'),
         icon: Icons.share_rounded,
         onTap: _shareApp,
-      ),
-      _MenuTile(
-        label: L.t('home.salawat'),
-        icon: Icons.volunteer_activism_rounded,
-        onTap: () => _push(context, const SalawatScreen()),
-      ),
-      _MenuTile(
-        label: L.t('home.prayerAzkar'),
-        icon: Icons.auto_stories_rounded,
-        onTap: () => _push(context, const PrayerAzkarScreen()),
       ),
       _MenuTile(
         label: L.t('home.rate'),
@@ -165,28 +281,23 @@ class MenuScreen extends StatelessWidget {
         onTap: () => _rateApp(context),
       ),
       _MenuTile(
-        label: L.t('home.tasbeeh'),
-        icon: Icons.radio_button_checked_rounded,
-        onTap: () => _push(context, const TasbeehHubScreen()),
-      ),
-      _MenuTile(
         label: L.t('home.settings'),
         icon: Icons.settings_rounded,
         onTap: () => _push(
           context,
           SettingsScreen(
-            settings: settings,
-            onSettingsChanged: onSettingsChanged,
+            settings: widget.settings,
+            onSettingsChanged: widget.onSettingsChanged,
           ),
         ),
       ),
     ];
 
     return PopScope(
-      canPop: onBack == null,
+      canPop: widget.onBack == null,
       onPopInvokedWithResult: (didPop, _) {
         if (didPop) return;
-        onBack?.call();
+        widget.onBack?.call();
       },
       child: Scaffold(
         extendBodyBehindAppBar: false,
@@ -203,24 +314,206 @@ class MenuScreen extends StatelessWidget {
               child: LayoutBuilder(
                 builder: (context, constraints) {
                   final columns = constraints.maxWidth > 600 ? 4 : 3;
-                  return GridView.builder(
-                    padding: const EdgeInsets.fromLTRB(16, 18, 16, 24),
-                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: columns,
-                      mainAxisSpacing: 18,
-                      crossAxisSpacing: 12,
-                      // Square icon plus the pill underneath.
-                      childAspectRatio: 0.74,
-                    ),
-                    itemCount: tiles.length,
-                    itemBuilder: (context, index) =>
-                        _TileButton(tile: tiles[index]),
+                  return CustomScrollView(
+                    slivers: [
+                      SliverPadding(
+                        padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
+                        sliver: SliverToBoxAdapter(
+                          child: _DayCard(
+                            status: _status,
+                            moment: _moment,
+                            streak: _streak,
+                            week: _week,
+                            missed: _missed,
+                            onStart: _openMoment,
+                            onCatchUp: _catchUp,
+                          ),
+                        ),
+                      ),
+                      SliverPadding(
+                        padding: const EdgeInsets.fromLTRB(16, 18, 16, 24),
+                        sliver: SliverGrid(
+                          gridDelegate:
+                              SliverGridDelegateWithFixedCrossAxisCount(
+                            crossAxisCount: columns,
+                            mainAxisSpacing: 18,
+                            crossAxisSpacing: 12,
+                            childAspectRatio: 0.74,
+                          ),
+                          delegate: SliverChildBuilderDelegate(
+                            (context, index) =>
+                                _TileButton(tile: tiles[index]),
+                            childCount: tiles.length,
+                          ),
+                        ),
+                      ),
+                    ],
                   );
                 },
               ),
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// The line at the top of the app: where he stands today, what belongs to this
+/// hour, and his streak. Nothing else competes with it.
+class _DayCard extends StatelessWidget {
+  final String status;
+  final DayMomentInfo moment;
+  final int streak;
+  final List<bool> week;
+  final DateTime? missed;
+  final VoidCallback onStart;
+  final VoidCallback onCatchUp;
+
+  const _DayCard({
+    required this.status,
+    required this.moment,
+    required this.streak,
+    required this.week,
+    required this.missed,
+    required this.onStart,
+    required this.onCatchUp,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final ink = HomePalette.ink(context);
+    final hasMoment = moment.moment != DayMoment.idle;
+
+    return Container(
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: HomePalette.tile(context),
+        ),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: ink.withValues(alpha: 0.35), width: 1.4),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            status,
+            style: GoogleFonts.cairo(
+              fontSize: 15,
+              fontWeight: FontWeight.w700,
+              color: ink,
+              height: 1.5,
+            ),
+          ),
+          if (hasMoment) ...[
+            const SizedBox(height: 10),
+            InkWell(
+              borderRadius: BorderRadius.circular(14),
+              onTap: onStart,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                decoration: BoxDecoration(
+                  color: ink.withValues(alpha: 0.09),
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Row(
+                  children: [
+                    Icon(moment.icon, color: ink, size: 22),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            moment.title,
+                            style: GoogleFonts.cairo(
+                              fontSize: 14,
+                              fontWeight: FontWeight.bold,
+                              color: ink,
+                            ),
+                          ),
+                          Text(
+                            moment.subtitle,
+                            style: GoogleFonts.cairo(
+                              fontSize: 11,
+                              color: theme.hintColor,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+                      decoration: BoxDecoration(
+                        color: ink,
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: Text(
+                        moment.action,
+                        style: GoogleFonts.cairo(
+                          fontSize: 12,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.white,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+          if (week.isNotEmpty) ...[
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                ...week.asMap().entries.map((entry) {
+                  final done = entry.value;
+                  return Padding(
+                    padding: const EdgeInsets.only(left: 5),
+                    child: Container(
+                      width: 20,
+                      height: 20,
+                      decoration: BoxDecoration(
+                        color: done ? ink : ink.withValues(alpha: 0.10),
+                        borderRadius: BorderRadius.circular(6),
+                        border: Border.all(color: ink.withValues(alpha: 0.35)),
+                      ),
+                    ),
+                  );
+                }),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    streak > 0
+                        ? L.pick('$streak يوم ورا بعض', '$streak days in a row')
+                        : L.pick('ابدأ الورد النهاردة', 'Start today'),
+                    style: GoogleFonts.cairo(fontSize: 12, color: ink),
+                  ),
+                ),
+                if (missed != null)
+                  TextButton(
+                    onPressed: onCatchUp,
+                    style: TextButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(horizontal: 10),
+                      minimumSize: const Size(0, 30),
+                    ),
+                    child: Text(
+                      L.pick('الحقها', 'Catch up'),
+                      style: GoogleFonts.cairo(
+                        fontSize: 12,
+                        fontWeight: FontWeight.bold,
+                        color: ink,
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ],
+        ],
       ),
     );
   }
@@ -254,7 +547,9 @@ class _HomeGround extends StatelessWidget {
           stops: const [0.0, 0.45, 1.0],
         ),
       ),
-      child: CustomPaint(painter: _PatternPainter(Theme.of(context).colorScheme.primary)),
+      child: CustomPaint(
+        painter: _PatternPainter(Theme.of(context).colorScheme.primary),
+      ),
     );
   }
 }

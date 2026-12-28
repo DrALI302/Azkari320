@@ -21,6 +21,7 @@ import 'services/home_widget_service.dart';
 import 'services/notification_service.dart';
 import 'services/prayer_service.dart';
 import 'services/storage_service.dart';
+import 'services/wird_service.dart';
 import 'services/tasbeeh_bar_service.dart';
 import 'theme/app_theme.dart';
 
@@ -95,7 +96,10 @@ class _AzkariAppState extends State<AzkariApp> with WidgetsBindingObserver {
   /// every launch and resume, so the home screen never shows yesterday's time.
   Future<void> _syncWidgets(AppSettings settings) async {
     await TasbeehBarService.syncFromSettings(settings.tasbeehBarEnabled);
-    await HomeWidgetService.refresh();
+    final sections = await StorageService.instance.loadSections();
+    await WirdService.instance.refresh(sections);
+    final streak = await WirdService.instance.streak();
+    await HomeWidgetService.refresh(wirdStreak: streak);
   }
 
   Future<void> _handleWidgetRoute() async {
@@ -239,6 +243,8 @@ class _AzkariAppState extends State<AzkariApp> with WidgetsBindingObserver {
     unawaited(_handleAdhanLaunch());
     unawaited(_syncWidgets(settings));
     unawaited(_handleWidgetRoute());
+    // Re-armed on every launch, so it can only land after a quiet week.
+    unawaited(NotificationService.instance.scheduleComebackReminder());
     unawaited(NotificationService.instance.handleNotificationRoute());
   }
 

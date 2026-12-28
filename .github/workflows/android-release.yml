@@ -63,11 +63,22 @@ jobs:
 
       - run: flutter analyze --no-fatal-infos
 
-      # The golden renders compare against images that are not committed, so
-      # this is a smoke test, not a gate: a red step here must not stop an APK
-      # the phone can install.
-      - run: flutter test --reporter compact
+      # Renders every screen to a PNG at phone size, so the layout can be
+      # looked at without installing anything. The images are not committed;
+      # they come back as an artifact next to the APK.
+      - name: Render the screens
         continue-on-error: true
+        run: |
+          mkdir -p /tmp/fonts
+          cp assets/google_fonts/Cairo-Regular.ttf /tmp/fonts/Cairo.ttf || true
+          cp assets/google_fonts/Amiri-Regular.ttf /tmp/fonts/Amiri-Regular.ttf || true
+          cp assets/google_fonts/NotoNaskhArabic-Regular.ttf /tmp/fonts/NotoNaskhArabic.ttf || true
+          ln -sfn "$FLUTTER_ROOT" /tmp/flutter
+          flutter test --update-goldens test/renders_test.dart
+
+      - name: Run the other tests
+        continue-on-error: true
+        run: flutter test --reporter compact test/reminder_time_test.dart test/settings_copy_test.dart test/prayer_settings_test.dart test/en_compare_test.dart
 
       - name: Build the universal APK
         run: flutter build apk --release
@@ -89,6 +100,12 @@ jobs:
           path: |
             azkari-universal.apk
             azkari-arm64.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: azkari-screens
+          path: test/renders/*.png
+          if-no-files-found: warn
 
       - name: Publish the release
         if: ${{ inputs.tag != '' }}
